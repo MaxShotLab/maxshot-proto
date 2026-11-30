@@ -17,7 +17,7 @@ maxshot-proto/
 │   ├── common/v1/types.proto              # 模态、Tier、资金桶顺序、Key 策略、拒绝码、预算周期、分页游标
 │   ├── provider_sync/v1/provider_sync.proto   # [跨仓] Provider 后端 <-> Gateway 后端（轻量事件流、快照/密文拉取、对账明细）
 │   ├── contract_grant/v1/contract_grant.proto # [跨仓] 合约后端 <-> Gateway 后端（Term同步、钱包资格、7天发放、合约状态）
-│   └── gateway_internal/v1/execution.proto    # [同机房] Go 数据面 / TS Studio / TS BFF / 运营台 <-> TS 计费核心（全模态账本 + 账号管理与运营后台）
+│   └── gateway_internal/v1/execution.proto    # [同机房] Go 数据面 / Studio / BFF / 运营台 <-> billing-service（Go 计费核心：全模态账本 + 账号管理与运营后台）
 ├── gen/go/                                # Go 预编译 Stubs (Client + Server)
 ├── gen/ts/                                # TypeScript 预编译 Stubs (@grpc/grpc-js Client + Server)
 ├── pkg/grpcauth/                          # Go Unary & Stream 双向 HMAC + ACL 拦截器
@@ -31,14 +31,16 @@ maxshot-proto/
 
 | Protobuf Package | gRPC Service | 服务端承载方（Server） | 允许调用方 `service_id`（Client） | 核心职责 |
 | --- | --- | --- | --- | --- |
-| `maxshot.provider_sync.v1` | `ProviderSyncService` | **Provider 后端**（Go 或 TS） | `gateway-dp`, `gateway-billing`, `gateway-studio`, `gateway-finance`, `gateway-bff`（仅目录拉取） | `WatchSyncEvents` 轻量版本号流（含权威版本头）、节点同步心跳（`node_role`: dataplane / billing / studio / finance / bff）、`GetCatalogSnapshot`（含精确十进制费率、`SourceGroup` / `TierGroup` / `ModelTierOverride`、媒体能力与计费公式、Curation、7天观测性能）、公钥注册与加密凭证拉取、分钟级直方图指标上报、账期结算单同步 |
-| `maxshot.provider_sync.v1` | `GatewayReconciliationService` | **Gateway 计费服务**（TS） | `provider-svc` | 按时间窗 / `offering_id` / `native_request_id` 按需分页拉取脱敏逐笔 `Attempt` 计量结算记录；接收 Provider Portal 确认的发票核对与争议调账并写入 Gateway Finance 差异账本（`PRV-R14 / ADM-R17 / ADM-R18`） |
-| `maxshot.contract_grant.v1` | `ContractBackendService` | **合约后端**（Go 或 TS） | `gateway-billing`, `gateway-admin` | 接收 Gateway 下发的权威 `FundedTerm` 配置与 1:1 钱包绑定/条款签署推送；向运营台与 BFF 提供只读合约暂停位、全局代币指标与单账户质押边界权益视图（`ADM-R20..R23`） |
-| `maxshot.contract_grant.v1` | `AitCreditGrantService` | **Gateway 计费服务**（TS） | `contract-svc` | 供合约后端启动/重连拉取 `FundedTerm` 与钱包资格增量，接收 7 天边界 `W(t)` 质押 `AIT Earned Credit` 批量入账（响应仅代表暂存，含边界批次完整性汇总与链上 finalized 区块锚点），并提供 `GetGrantBoundaryStatus` 供对端轮询边界与批次的实际入账状态 |
-| `maxshot.gateway_internal.v1` | `BillingExecutionService` | **Gateway 计费服务**（TS） | `gateway-dp`, `gateway-studio`, `gateway-bff`, `gateway-finance`, `gateway-admin` | 主体/限流/资格解析（支撑无 DB `/v1/models`、`EvaluateCatalogDiscovery` `/v1/discovery/models` 与 Redis 限流）、提交前 `PreviewQuote`（含 `/me/funding-estimate` 资金窗口/桶余额、5 分钟 Studio 锁价 `quote_id` 与 Dollar 确认）、全模态统一 `AuthorizeAndHold` / `MarkSending` / `ExtendExecutionLease` / `Settle`（含 `provider_actual` 计费、差额补扣与 24h 自动释放）及 `MarkUncertain` / `ResolveUncertain`（含文本 24h 恢复与媒体 `uncertain`）、`RecordAttemptObservation` 尝试观测上报、`ClaimExecutionRecovery` 失效执行认领恢复、`GetBillingCatalogState` 权威目录版本与冻结路由状态 |
-| `maxshot.gateway_internal.v1` | `AccountManagementService` | **Gateway 计费服务**（TS） | `gateway-bff` | Web 主站账号生命周期（全部方法为内部接口，`account_id` 取自已认证 Web principal，绝不信任公网请求体）：注册与身份供给、API Key 创建/更新/吊销/列表、订阅购买/续费/换计划/取消、发票查询、充值订单与 deposit 地址、Stripe 支付回执、钱包 1:1 绑定、`AcceptFundedTerm` 条款接受与查询、账号合并两阶段、用量与明细、站内通知、推荐返佣与归因 |
-| `maxshot.gateway_internal.v1` | `BillingAdminService` | **Gateway 计费服务**（TS） | `gateway-admin` | 运营台管理面：计划草稿/校验/影响预览/发布与销售开关、`SetSpendingLock` 消费锁、手工账本调整、充值审核与存款 Reorg 解挂、争议/退款裁决（`RefundSettledRequest`）、推荐奖励吊销、`FundedTerm` 上架与锁定、覆盖节流策略、系统设置与免费模型配额策略（变更需携带 `OperatorContext`，支持 TOTP / 钱包签名 step-up 验证与幂等键） |
-| `maxshot.gateway_internal.v1` | `StudioAdminService` | **Gateway 计费服务**（TS） | `gateway-admin` | Studio 运营裁决闭环：不确定作业人工裁决（`ResolveUncertainJob`）、素材审核（`ModerateMaterial`）与申诉处理（`ResolveAppeal`） |
+| `maxshot.provider_sync.v1` | `ProviderSyncService` | **Provider 后端**（Go 或 TS） | `gateway-dataplane`, `gateway-billing`, `gateway-studio`, `gateway-studio-worker`, `gateway-finance`, `gateway-bff`（仅目录拉取） | `WatchSyncEvents` 轻量版本号流（含权威版本头）、节点同步心跳（`node_role`: dataplane / billing / studio / finance / bff）、`GetCatalogSnapshot`（含精确十进制费率、`SourceGroup` / `TierGroup` / `ModelTierOverride`、媒体能力与计费公式、Curation、7天观测性能）、公钥注册与加密凭证拉取（凭证按 `target_node_roles` 仅下发 dataplane / studio / finance）、分钟级直方图指标上报、账期结算单同步 |
+| `maxshot.provider_sync.v1` | `GatewayReconciliationService` | **Gateway 计费服务**（`billing-service`，Go） | `provider-service` | 按时间窗 / `offering_id` / `native_request_id` 按需分页拉取脱敏逐笔 `Attempt` 计量结算记录；接收 Provider Portal 确认的发票核对与争议调账并写入 Gateway Finance 差异账本（`PRV-R14 / ADM-R17 / ADM-R18`） |
+| `maxshot.contract_grant.v1` | `ContractBackendService` | **合约后端**（Go 或 TS） | `gateway-billing`, `gateway-finance`, `gateway-admin` | 接收 Gateway 下发的权威 `FundedTerm` 配置与 1:1 钱包绑定/条款签署推送；供合约后端启动/断网恢复时按游标增量拉取补齐（`ListFundedTerms` / `PullWalletEligibilityUpdates`）；向运营台与 finance 提供只读合约暂停位、全局代币指标与单账户质押边界权益视图（`ADM-R20..R23`） |
+| `maxshot.contract_grant.v1` | `AitCreditGrantService` | **Gateway 计费服务**（`billing-service`，Go） | `contract-service` | 供合约后端启动/重连拉取 `FundedTerm` 与钱包资格增量，接收 7 天边界 `W(t)` 质押 `AIT Earned Credit` 批量入账（响应仅代表暂存 `STAGED`，含边界批次完整性汇总与链上 finalized 区块锚点），并提供 `GetGrantBoundaryStatus` 供对端轮询边界与批次的实际入账状态（调用方不得将暂存展示为已到账） |
+| `maxshot.gateway_internal.v1` | `BillingExecutionService` | **Gateway 计费服务**（`billing-service`，Go） | `gateway-dataplane`, `gateway-studio`, `gateway-studio-worker`, `gateway-bff`, `gateway-finance` | 主体/限流/资格解析（支撑无 DB `/v1/models`、`EvaluateCatalogDiscovery` `/v1/discovery/models` 与 Redis 限流）、提交前 `PreviewQuote`（含 `/me/funding-estimate` 资金窗口/桶余额、5 分钟 Studio 锁价 `quote_id` 与 Dollar 确认）、全模态统一 `AuthorizeAndHold` / `MarkSending` / `ExtendExecutionLease` / `Settle`（含 `provider_actual` 计费、差额补扣与分档自动释放：普通文本 30 分钟、实际成本文本与 Studio 24 小时）及 `MarkUncertain` / `ResolveUncertain`（Studio 运营裁决经 `studio-service` 携带操作者上下文调用，`gateway-finance` 仅自动裁决分支）、`RecordAttemptObservation` 尝试观测上报、`ClaimExecutionRecovery` 失效执行认领恢复、`GetBillingCatalogState` 权威目录版本与冻结路由状态 |
+| `maxshot.gateway_internal.v1` | `AccountManagementService` | **Gateway 计费服务**（`billing-service`，Go） | `gateway-bff` | Web 主站账号生命周期（全部方法为内部接口，`account_id` 取自已认证 Web principal，绝不信任公网请求体）：注册与身份供给、API Key 创建/更新/吊销/列表、订阅购买/续费/换计划/取消、发票查询、充值订单与 deposit 地址、Stripe 支付回执、钱包 1:1 绑定、`AcceptFundedTerm` 条款接受与查询、账号合并两阶段、用量与明细、站内通知、推荐返佣与归因 |
+| `maxshot.gateway_internal.v1` | `BillingAdminService` | **Gateway 计费服务**（`billing-service`，Go） | `gateway-admin` | 运营台管理面：计划草稿/校验/影响预览/发布与销售开关、`SetSpendingLock` 消费锁、手工账本调整、充值审核与存款 Reorg 解挂、争议/退款裁决（`RefundSettledRequest`）、推荐奖励吊销、`FundedTerm` 上架与锁定、覆盖节流策略、系统设置与免费模型配额策略（变更需携带 `OperatorContext`，支持 TOTP / 钱包签名 step-up 验证与幂等键） |
+| `maxshot.gateway_internal.v1` | `StudioAdminService` | **Gateway Studio 服务**（`studio-service`，Go） | `gateway-admin` | Studio 运营裁决闭环入口：不确定作业人工裁决（`ResolveUncertainJob`）、素材审核（`ModerateMaterial`）与申诉处理（`ResolveAppeal`）；`admin-service` 经此入口高敏写入，`studio-service` 再经 `BillingExecutionService.ResolveUncertain` 与账本同事务收敛 |
+
+> 注：本表为仓库级归属速查；精确到方法与身份裁决分支的 ACL 细则以 Gateway Tech PRD（`maxshot-gateway/docs/spec/2026-11-28-gateway-backend-tech-prd.zh-CN.md`）§10.2 为权威（dataplane、BFF、Studio API、Studio worker、finance、admin 使用独立服务身份和方法级 ACL，默认拒绝）。`service_id` 权威命名见 [ADR-0004](./adr/0004-gateway-pure-go-and-service-id-naming.md)。
 
 > 注：本表为仓库级归属速查；精确到方法与身份裁决分支的 ACL 细则以 Gateway Tech PRD §10.2 为准（dataplane、BFF、Studio API、Studio worker、finance、admin 使用独立服务身份和方法级 ACL）。
 
@@ -158,7 +160,7 @@ func startGoProviderServer(wireguardAddr string, secrets map[string]string) erro
 			return sec, ok
 		},
 		AllowedCallers: map[string][]string{
-			"/maxshot.provider_sync.v1.ProviderSyncService/*": {"gateway-dp", "gateway-billing", "gateway-finance"},
+			"/maxshot.provider_sync.v1.ProviderSyncService/*": {"gateway-dataplane", "gateway-billing", "gateway-finance"},
 		},
 	}
 	srv := grpc.NewServer(
@@ -190,7 +192,7 @@ export function startTsProviderServer(
         resolveSecret: (svcId, keyId) => secrets[`${svcId}:${keyId}`],
         allowedCallers: {
           "/maxshot.provider_sync.v1.ProviderSyncService/*": [
-            "gateway-dp",
+            "gateway-dataplane",
             "gateway-billing",
             "gateway-finance",
           ],
@@ -236,14 +238,14 @@ export function startTsProviderServer(
 }
 ```
 
-#### 组合 1C：`Gateway 后端` 订阅轻量事件流并按版本拉取（Go 数据面 & TS 计费）
+#### 组合 1C：`Gateway 后端` 订阅轻量事件流并按版本拉取（`gateway-dataplane` & `billing-service`，均 Go）
 
 - **Go Client（`gateway-dataplane` 订阅 `WatchSyncEvents` + 按版本拉取快照/密文 + 上报节点生效版本）**：
   ```go
   clientCfg := grpcauth.ClientConfig{
-      ServiceID: "gateway-dp",
+      ServiceID: "gateway-dataplane",
       KeyID:     "k1",
-      Secret:    os.Getenv("MS_HMAC_SECRET_GATEWAY_DP"),
+      Secret:    os.Getenv("MS_HMAC_SECRET_GATEWAY_DATAPLANE"),
   }
   conn, _ := grpc.NewClient(
       "provider.internal.wg:9090",
@@ -267,37 +269,39 @@ export function startTsProviderServer(
   })
   ```
 
-- **TypeScript Server & Client（`billing-account-service` 同步定价副本 + 暴露 `GatewayReconciliationService` 供 Provider 查争议明细）**：
-  ```ts
-  import * as grpc from "@grpc/grpc-js";
-  import { grpcauth, providerSyncV1 } from "@maxshot/proto";
-
+- **Go Server & Client（`billing-service` 同步定价副本 + 暴露 `GatewayReconciliationService` 供 Provider 查争议明细）**：
+  ```go
   // 1. 作为 Client 拉取快照写入 billing.catalog_snapshots_replica
-  const prvClient = new providerSyncV1.ProviderSyncServiceClient(
-    "provider.internal.wg:9090",
-    grpc.credentials.createSsl(),
-  );
-  const billingHmac = grpcauth.createHmacClientInterceptor({
-    serviceId: "gateway-billing",
-    keyId: "k1",
-    secret: process.env.MS_HMAC_SECRET_BILLING!,
-  });
-  prvClient.getCatalogSnapshot(
-    { catalogVersion: "" },
-    new grpc.Metadata(),
-    { interceptors: [billingHmac] },
-    (err, res) => {
-      if (err) throw err;
-      console.log("Synced catalog version:", res.snapshot?.catalogVersion);
-    },
-  );
+  billingCfg := grpcauth.ClientConfig{
+      ServiceID: "gateway-billing",
+      KeyID:     "k1",
+      Secret:    os.Getenv("MS_HMAC_SECRET_GATEWAY_BILLING"),
+  }
+  prvConn, _ := grpc.NewClient(
+      "provider.internal.wg:9090",
+      grpc.WithTransportCredentials(tlsCreds),
+      grpc.WithUnaryInterceptor(grpcauth.UnaryClientInterceptor(billingCfg)),
+      grpc.WithStreamInterceptor(grpcauth.StreamClientInterceptor(billingCfg)),
+  )
+  prvClient := providersyncv1.NewProviderSyncServiceClient(prvConn)
+  snapResp, _ := prvClient.GetCatalogSnapshot(ctx, &providersyncv1.GetCatalogSnapshotRequest{CatalogVersion: ""})
+  log.Printf("Synced catalog version: %s", snapResp.GetSnapshot().GetCatalogVersion())
 
-  // 2. 作为 Server 暴露脱敏 Attempt 明细按需查询（供 Provider 核查争议单）
-  server.addService(providerSyncV1.GatewayReconciliationServiceService, {
-    listOfferingAttemptRecords(call, callback) {
-      callback(null, { records: [], page: { nextCursor: "", hasMore: false } });
-    },
-  });
+  // 2. 作为 Server 暴露脱敏 Attempt 明细按需查询（供 Provider 核查争议单，仅放行 provider-service）
+  reconCfg := grpcauth.ServerConfig{
+      ResolveSecret: func(svcID, keyID string) (string, bool) {
+          sec, ok := secrets[svcID+":"+keyID]
+          return sec, ok
+      },
+      AllowedCallers: map[string][]string{
+          "/maxshot.provider_sync.v1.GatewayReconciliationService/*": {"provider-service"},
+      },
+  }
+  reconSrv := grpc.NewServer(
+      grpc.UnaryInterceptor(grpcauth.UnaryServerInterceptor(reconCfg)),
+      grpc.StreamInterceptor(grpcauth.StreamServerInterceptor(reconCfg)),
+  )
+  providersyncv1.RegisterGatewayReconciliationServiceServer(reconSrv, &reconciliationServer{})
   ```
 
 ---
@@ -387,7 +391,7 @@ contractServer.addService(contractGrantV1.ContractBackendServiceService, {
 
 // 2. 作为 Client 调用 Gateway Billing 推送 7 天质押额度
 const hmac = grpcauth.createHmacClientInterceptor({
-  serviceId: "contract-svc",
+  serviceId: "contract-service",
   keyId: "k1",
   secret: process.env.MS_HMAC_SECRET_CONTRACT!,
 });
@@ -413,7 +417,7 @@ grantClient.issueAitCreditGrants(
 - **Go `gateway-dataplane`（Client）**：
   - `GET /v1/models`：调用 `ResolvePrincipalScope` 获取 API Key 的 `allowed_catalog_ids` / `model_allowlist`（可做短 TTL Redis 缓存 + 吊销即时失效），零 PG 直连完成模型列表过滤；
   - 推理请求：依次执行 `AuthorizeAndHold` → `MarkSending` → `Settle`（缺失最终 Usage 时传 `SETTLEMENT_OUTCOME_PENDING_RECONCILIATION`，由账本打上 24 小时自动释放时间戳并交 `finance-worker` 补拉）。
-- **TS `studio-service` & `studio-worker` / `app-adapter`（Client）**：
+- **Go `studio-service` & `studio-worker` / `app-adapter`（Client）**：
   - 提交前报价：调用 `PreviewQuote` 获取预估、Hard Max、分项明细、`F` 免费模型超额回落提示以及 Studio 是否需弹窗确认 Dollar（`requires_dollar_confirmation`）；
   - 异步图/视频生成：`AuthorizeAndHold`（校验最多 3 个并发 Pending 视频）→ `MarkSending` → 长作业 `ExtendExecutionLease` → `Settle`（支持部分交付按实际完成项结算）；若超时未返回终态则调 `MarkUncertain` 进入人工队列，由运营台或 24h 自动释放任务调用 `ResolveUncertain` 闭环。
 
