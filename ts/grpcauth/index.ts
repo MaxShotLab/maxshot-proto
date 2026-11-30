@@ -4,7 +4,12 @@ import {
   AitCreditGrantServiceService,
   ContractBackendServiceService,
 } from "../../gen/ts/maxshot/contract_grant/v1/contract_grant.js";
-import { BillingExecutionServiceService } from "../../gen/ts/maxshot/gateway_internal/v1/execution.js";
+import {
+  AccountManagementServiceService,
+  BillingAdminServiceService,
+  BillingExecutionServiceService,
+  StudioAdminServiceService,
+} from "../../gen/ts/maxshot/gateway_internal/v1/execution.js";
 import {
   GatewayReconciliationServiceService,
   ProviderSyncServiceService,
@@ -145,6 +150,10 @@ export interface ReplayGuard {
   seenOrRecord(serviceId: string, nonce: string, ttlMs: number): boolean;
 }
 
+export interface SharedReplayGuard {
+  seenOrRecord(serviceId: string, nonce: string, ttlMs: number): Promise<boolean>;
+}
+
 export class MemoryReplayGuard implements ReplayGuard {
   private readonly entries = new Map<string, number>();
   constructor(private readonly nowMs: () => number = () => Date.now()) {}
@@ -172,6 +181,8 @@ export interface ServerHmacConfig {
   maxSkewSec?: number;
   nonceTtlMs?: number;
   replayGuard?: ReplayGuard;
+  sharedReplayGuard?: SharedReplayGuard;
+  requireSharedReplayGuard?: boolean;
   nowUnixSec?: () => number;
   extraServices?: readonly grpc.ServiceDefinition[];
 }
@@ -198,6 +209,9 @@ const BUILTIN_SERIALIZERS = collectSerializers([
   ContractBackendServiceService,
   AitCreditGrantServiceService,
   BillingExecutionServiceService,
+  AccountManagementServiceService,
+  BillingAdminServiceService,
+  StudioAdminServiceService,
 ]);
 
 function isCallerAllowed(
@@ -235,7 +249,7 @@ export function verifyIncomingCall(
 ): string {
   const nowSec = config.nowUnixSec ?? (() => Math.floor(Date.now() / 1000));
   const maxSkew = config.maxSkewSec ?? DEFAULT_MAX_SKEW_SEC;
-  const nonceTtl = config.nonceTtlMs ?? DEFAULT_NONCE_TTL_MS;
+  const nonceTtl = Math.max(config.nonceTtlMs ?? DEFAULT_NONCE_TTL_MS, maxSkew * 2_000);
 
   const serviceId = firstStringMeta(metadata, HEADER_SERVICE_ID);
   const keyId = firstStringMeta(metadata, HEADER_KEY_ID);
@@ -275,6 +289,11 @@ export function verifyIncomingCall(
   if (!verifySignature(secret, canonical, sig)) {
     return unauth("invalid hmac signature");
   }
+  if (config.sharedReplayGuard || config.requireSharedReplayGuard) {
+    throw Object.assign(new Error("use the interceptor for a shared replay guard"), {
+      code: grpc.status.UNAVAILABLE,
+    });
+  }
   if (config.replayGuard && config.replayGuard.seenOrRecord(serviceId, nonce, nonceTtl)) {
     return unauth("replayed nonce rejected");
   }
@@ -286,8 +305,33 @@ export function verifyIncomingCall(
  * that enforces HMAC + ACL + Skew + Nonce replay protection for all services on a TS gRPC Server.
  */
 export function createHmacServerInterceptor(config: ServerHmacConfig): grpc.ServerInterceptor {
-  const guard = config.replayGuard ?? new MemoryReplayGuard();
-  const resolvedCfg: ServerHmacConfig = { ...config, replayGuard: guard };
+  const shared = config.sharedReplayGuard;
+  const requireShared = config.requireSharedReplayGuard;
+  const guard = shared || requireShared ? undefined : config.replayGuard ?? new MemoryReplayGuard();
+  const resolvedCfg: ServerHmacConfig = {
+    ...config,
+    replayGuard: guard,
+    sharedReplayGuard: undefined,
+    requireSharedReplayGuard: false,
+  };
+  const ttl = Math.max(config.nonceTtlMs ?? DEFAULT_NONCE_TTL_MS, (config.maxSkewSec ?? DEFAULT_MAX_SKEW_SEC) * 2_000);
+
+  async function authenticate(fullMethod: string, metadata: grpc.Metadata, payload?: Buffer) {
+    const serviceId = verifyIncomingCall(resolvedCfg, fullMethod, metadata, payload);
+    if (!shared && !requireShared) return;
+    let seen: boolean;
+    try {
+      if (!shared) throw new Error("missing shared replay guard");
+      seen = await shared.seenOrRecord(serviceId, firstStringMeta(metadata, HEADER_NONCE), ttl);
+    } catch {
+      throw Object.assign(new Error("replay protection unavailable"), {
+        code: grpc.status.UNAVAILABLE,
+      });
+    }
+    if (seen) {
+      throw Object.assign(new Error("replayed nonce rejected"), { code: grpc.status.UNAUTHENTICATED });
+    }
+  }
   const serializers = new Map(BUILTIN_SERIALIZERS);
   if (config.extraServices) {
     for (const [k, v] of collectSerializers(
@@ -308,11 +352,11 @@ export function createHmacServerInterceptor(config: ServerHmacConfig): grpc.Serv
     return new grpc.ServerInterceptingCall(call, {
       start(next) {
         next({
-          onReceiveMetadata(metadata, mdNext) {
+          async onReceiveMetadata(metadata, mdNext) {
             incomingMeta = metadata;
             if (!isUnary) {
               try {
-                verifyIncomingCall(resolvedCfg, fullMethod, metadata);
+                await authenticate(fullMethod, metadata);
               } catch (err) {
                 const svcErr = err as grpc.ServiceError;
                 call.sendStatus({
@@ -325,7 +369,7 @@ export function createHmacServerInterceptor(config: ServerHmacConfig): grpc.Serv
             }
             mdNext(metadata);
           },
-          onReceiveMessage(message, msgNext) {
+          async onReceiveMessage(message, msgNext) {
             if (isUnary) {
               try {
                 const serialize = serializers.get(fullMethod);
@@ -335,12 +379,7 @@ export function createHmacServerInterceptor(config: ServerHmacConfig): grpc.Serv
                   });
                 }
                 const rawBytes = serialize(message);
-                verifyIncomingCall(
-                  resolvedCfg,
-                  fullMethod,
-                  incomingMeta ?? new grpc.Metadata(),
-                  rawBytes,
-                );
+                await authenticate(fullMethod, incomingMeta ?? new grpc.Metadata(), rawBytes);
               } catch (err) {
                 const svcErr = err as grpc.ServiceError;
                 call.sendStatus({

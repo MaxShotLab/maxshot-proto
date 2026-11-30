@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -17,6 +19,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
@@ -264,9 +267,9 @@ func TestExtendedContractsRoundTrip(t *testing.T) {
 	}
 
 	offering := &providersyncv1.OfferingRecord{
-		OfferingId:         "off-1",
-		CustomerChargeMode: commonv1.CustomerChargeMode_CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST,
-		HoldBufferBps:      11500,
+		OfferingId:          "off-1",
+		CustomerChargeMode:  commonv1.CustomerChargeMode_CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST,
+		HoldBufferBps:       11500,
 		MarkupMultiplierDec: "1.000000",
 		MandatoryReasoningPolicy: &providersyncv1.MandatoryReasoningPolicy{
 			Mandatory:        true,
@@ -301,5 +304,65 @@ func TestExtendedContractsRoundTrip(t *testing.T) {
 	}
 	if _, err := proto.Marshal(grantReq); err != nil {
 		t.Fatalf("marshal IssueAitCreditGrantsRequest: %v", err)
+	}
+}
+
+type sharedReplayGuard struct {
+	seen  bool
+	err   error
+	calls int
+}
+
+func (g *sharedReplayGuard) SeenOrRecord(_ context.Context, _, _ string, _ time.Duration) (bool, error) {
+	g.calls++
+	seen := g.seen
+	g.seen = true
+	return seen, g.err
+}
+
+func TestSharedReplayGuardAcrossReceivers(t *testing.T) {
+	req := &gatewayinternalv1.ClaimDataplaneNonceRequest{Nonce: "n", SignedAtUnixSec: 1}
+	raw, err := proto.Marshal(req)
+	if err != nil || hex.EncodeToString(raw) != "0a016e1001" {
+		t.Fatalf("unexpected wire bytes %x: %v", raw, err)
+	}
+	method := gatewayinternalv1.BillingExecutionService_ClaimDataplaneNonce_FullMethodName
+	now := time.Unix(1795670000, 0)
+	timestamp := strconv.FormatInt(now.Unix(), 10)
+	guard := &sharedReplayGuard{}
+	cfg := grpcauth.ServerConfig{
+		ResolveSecret:            func(_, _ string) (string, bool) { return "secret", true },
+		AllowedCallers:           map[string][]string{method: {"gateway-dataplane"}},
+		Now:                      func() time.Time { return now },
+		SharedReplayGuard:        guard,
+		RequireSharedReplayGuard: true,
+	}
+	signature := grpcauth.SignCanonical("secret", grpcauth.BuildCanonicalString(
+		method, "gateway-dataplane", "k1", timestamp, "nonce", grpcauth.PayloadHashHex(raw),
+	))
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs(
+		grpcauth.HeaderServiceID, "gateway-dataplane", grpcauth.HeaderKeyID, "k1",
+		grpcauth.HeaderTimestamp, timestamp, grpcauth.HeaderNonce, "nonce",
+		grpcauth.HeaderSignature, signature,
+	))
+	info := &grpc.UnaryServerInfo{FullMethod: method}
+	handler := func(context.Context, any) (any, error) { return nil, nil }
+	first, second := grpcauth.UnaryServerInterceptor(cfg), grpcauth.UnaryServerInterceptor(cfg)
+	if _, err := first(ctx, req, info, handler); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := second(ctx, req, info, handler); status.Code(err) != codes.Unauthenticated {
+		t.Fatalf("duplicate: %v", err)
+	}
+	guard.err = errors.New("store unavailable")
+	if _, err := second(ctx, req, info, handler); status.Code(err) != codes.Unavailable {
+		t.Fatalf("store failure: %v", err)
+	}
+	cfg.SharedReplayGuard = nil
+	if _, err := grpcauth.UnaryServerInterceptor(cfg)(ctx, req, info, handler); status.Code(err) != codes.Unavailable {
+		t.Fatalf("missing guard: %v", err)
+	}
+	if guard.calls != 3 {
+		t.Fatalf("got %d guard calls, want 3", guard.calls)
 	}
 }

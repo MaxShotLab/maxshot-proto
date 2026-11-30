@@ -500,21 +500,38 @@ message StreamCatalogSnapshotChunksResponse {
   bytes serialized_snapshot_chunk = 5;
 }
 
+enum CredentialRecipientRole {
+  CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED = 0;
+  CREDENTIAL_RECIPIENT_ROLE_DATAPLANE = 1;
+  CREDENTIAL_RECIPIENT_ROLE_STUDIO = 2;
+  CREDENTIAL_RECIPIENT_ROLE_FINANCE = 3;
+}
+
 message GatewayPublicKeyItem {
   string gateway_public_key_id = 1;
   PublicKeyAlgorithm algorithm = 2;
   bytes public_key_der = 3;
   bool active_for_new_encryption = 4;
+  // Required in role-scoped mode. IDs and key material must be distinct across roles.
+  optional CredentialRecipientRole recipient_role = 6;
   int64 created_at_unix_ms = 5;
 }
 
 message SyncGatewayPublicKeysRequest {
+  // A role-scoped request replaces each included role's full active/retiring key set atomically.
+  // Omitted roles are unchanged. Environment comes from the authenticated deployment.
   repeated GatewayPublicKeyItem keys = 1;
+}
+
+message ActiveGatewayRoleKey {
+  CredentialRecipientRole recipient_role = 1;
+  string gateway_public_key_id = 2;
 }
 
 message SyncGatewayPublicKeysResponse {
   bool accepted = 1;
-  string active_gateway_public_key_id = 2;
+  string active_gateway_public_key_id = 2; // Legacy mode only.
+  repeated ActiveGatewayRoleKey active_role_keys = 3;
 }
 
 message EncryptedCredentialItem {
@@ -530,15 +547,22 @@ message EncryptedCredentialItem {
   repeated string target_node_roles = 10; // e.g. ["dataplane", "studio", "finance"]
   // Optional expiry can shorten, but cannot extend, the Offering outage limit.
   optional int64 expires_at_unix_ms = 11;
+  // Role-scoped responses contain a separately wrapped DEK for this role only.
+  optional CredentialRecipientRole recipient_role = 12;
 }
 
 message SyncEncryptedCredentialsRequest {
+  // Empty requests a full current snapshot. Role-scoped cursors are opaque and environment-bound.
   string since_revision = 1;
+  // Must match the authenticated identity's role. No plaintext or shared-key fallback.
+  optional CredentialRecipientRole recipient_role = 2;
 }
 
 message SyncEncryptedCredentialsResponse {
   string current_revision = 1;
   repeated EncryptedCredentialItem credentials = 2;
+  // Clients requiring role isolation must reject absent or mismatching acknowledgments.
+  optional CredentialRecipientRole recipient_role = 3;
 }
 
 message LatencyHistogramBucket {

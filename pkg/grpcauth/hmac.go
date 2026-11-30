@@ -21,15 +21,15 @@ import (
 )
 
 const (
-	ProtocolVersion   = "v1"
-	HeaderServiceID   = "x-ms-service-id"
-	HeaderKeyID       = "x-ms-key-id"
-	HeaderTimestamp   = "x-ms-timestamp"
-	HeaderNonce       = "x-ms-nonce"
-	HeaderSignature   = "x-ms-signature"
-	DefaultMaxSkew    = 5 * time.Minute
-	DefaultNonceTTL   = 10 * time.Minute
-	EmptyPayloadHash  = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+	ProtocolVersion  = "v1"
+	HeaderServiceID  = "x-ms-service-id"
+	HeaderKeyID      = "x-ms-key-id"
+	HeaderTimestamp  = "x-ms-timestamp"
+	HeaderNonce      = "x-ms-nonce"
+	HeaderSignature  = "x-ms-signature"
+	DefaultMaxSkew   = 5 * time.Minute
+	DefaultNonceTTL  = 10 * time.Minute
+	EmptyPayloadHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 )
 
 type callerContextKey struct{}
@@ -167,6 +167,12 @@ type ReplayGuard interface {
 	SeenOrRecord(serviceID, nonce string, ttl time.Duration) bool
 }
 
+// SharedReplayGuard atomically claims a nonce across all receivers in one trust domain.
+// It reports storage errors separately from duplicate claims. It is scoped by deployment configuration.
+type SharedReplayGuard interface {
+	SeenOrRecord(ctx context.Context, serviceID, nonce string, ttl time.Duration) (bool, error)
+}
+
 // MemoryReplayGuard is a concurrency-safe in-memory ReplayGuard with lazy expiry cleanup.
 type MemoryReplayGuard struct {
 	mu      sync.Mutex
@@ -212,11 +218,14 @@ type ServerConfig struct {
 	ResolveSecret SecretResolver
 	// AllowedCallers maps full gRPC method (or service prefix "/pkg.Svc/*") -> allowed caller service_ids.
 	// If non-nil, unlisted methods or callers are rejected with codes.PermissionDenied.
-	AllowedCallers map[string][]string
-	MaxSkew        time.Duration
-	NonceTTL       time.Duration
-	ReplayGuard    ReplayGuard
-	Now            func() time.Time
+	AllowedCallers    map[string][]string
+	MaxSkew           time.Duration
+	NonceTTL          time.Duration
+	ReplayGuard       ReplayGuard
+	SharedReplayGuard SharedReplayGuard
+	// RequireSharedReplayGuard rejects authenticated calls unless a shared guard is configured.
+	RequireSharedReplayGuard bool
+	Now                      func() time.Time
 }
 
 func (c *ServerConfig) verifyContext(ctx context.Context, fullMethod, payloadHash string) (context.Context, error) {
@@ -254,6 +263,9 @@ func (c *ServerConfig) verifyContext(ctx context.Context, fullMethod, payloadHas
 		return ctx, status.Error(codes.Unauthenticated, "timestamp outside allowed skew window")
 	}
 
+	if c.ResolveSecret == nil {
+		return ctx, status.Error(codes.Unauthenticated, "unknown service_id or key_id")
+	}
 	secret, found := c.ResolveSecret(svcID, keyID)
 	if !found || secret == "" {
 		return ctx, status.Error(codes.Unauthenticated, "unknown service_id or key_id")
@@ -263,11 +275,21 @@ func (c *ServerConfig) verifyContext(ctx context.Context, fullMethod, payloadHas
 		return ctx, status.Error(codes.Unauthenticated, "invalid hmac signature")
 	}
 
-	if c.ReplayGuard != nil {
-		ttl := c.NonceTTL
-		if ttl <= 0 {
-			ttl = DefaultNonceTTL
+	ttl := c.NonceTTL
+	if ttl < 2*maxSkew {
+		ttl = max(DefaultNonceTTL, 2*maxSkew)
+	}
+	if c.SharedReplayGuard != nil {
+		seen, err := c.SharedReplayGuard.SeenOrRecord(ctx, svcID, nonce, ttl)
+		if err != nil {
+			return ctx, status.Error(codes.Unavailable, "replay protection unavailable")
 		}
+		if seen {
+			return ctx, status.Error(codes.Unauthenticated, "replayed nonce rejected")
+		}
+	} else if c.RequireSharedReplayGuard {
+		return ctx, status.Error(codes.Unavailable, "replay protection unavailable")
+	} else if c.ReplayGuard != nil {
 		if c.ReplayGuard.SeenOrRecord(svcID, nonce, ttl) {
 			return ctx, status.Error(codes.Unauthenticated, "replayed nonce rejected")
 		}
@@ -278,7 +300,7 @@ func (c *ServerConfig) verifyContext(ctx context.Context, fullMethod, payloadHas
 
 // UnaryServerInterceptor verifies inbound unary requests (ACL + skew + HMAC + payload SHA-256 + replay).
 func UnaryServerInterceptor(cfg ServerConfig) grpc.UnaryServerInterceptor {
-	if cfg.ReplayGuard == nil {
+	if cfg.ReplayGuard == nil && cfg.SharedReplayGuard == nil && !cfg.RequireSharedReplayGuard {
 		cfg.ReplayGuard = NewMemoryReplayGuard(cfg.Now)
 	}
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
@@ -296,7 +318,7 @@ func UnaryServerInterceptor(cfg ServerConfig) grpc.UnaryServerInterceptor {
 
 // StreamServerInterceptor verifies inbound stream handshakes (ACL + skew + HMAC + replay).
 func StreamServerInterceptor(cfg ServerConfig) grpc.StreamServerInterceptor {
-	if cfg.ReplayGuard == nil {
+	if cfg.ReplayGuard == nil && cfg.SharedReplayGuard == nil && !cfg.RequireSharedReplayGuard {
 		cfg.ReplayGuard = NewMemoryReplayGuard(cfg.Now)
 	}
 	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {

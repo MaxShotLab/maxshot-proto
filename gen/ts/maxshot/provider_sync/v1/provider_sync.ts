@@ -641,6 +641,51 @@ export function mediaPricingFormulaKindToJSON(object: MediaPricingFormulaKind): 
   }
 }
 
+export enum CredentialRecipientRole {
+  CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED = 0,
+  CREDENTIAL_RECIPIENT_ROLE_DATAPLANE = 1,
+  CREDENTIAL_RECIPIENT_ROLE_STUDIO = 2,
+  CREDENTIAL_RECIPIENT_ROLE_FINANCE = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function credentialRecipientRoleFromJSON(object: any): CredentialRecipientRole {
+  switch (object) {
+    case 0:
+    case "CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED":
+      return CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED;
+    case 1:
+    case "CREDENTIAL_RECIPIENT_ROLE_DATAPLANE":
+      return CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_DATAPLANE;
+    case 2:
+    case "CREDENTIAL_RECIPIENT_ROLE_STUDIO":
+      return CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_STUDIO;
+    case 3:
+    case "CREDENTIAL_RECIPIENT_ROLE_FINANCE":
+      return CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_FINANCE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return CredentialRecipientRole.UNRECOGNIZED;
+  }
+}
+
+export function credentialRecipientRoleToJSON(object: CredentialRecipientRole): string {
+  switch (object) {
+    case CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED:
+      return "CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED";
+    case CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_DATAPLANE:
+      return "CREDENTIAL_RECIPIENT_ROLE_DATAPLANE";
+    case CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_STUDIO:
+      return "CREDENTIAL_RECIPIENT_ROLE_STUDIO";
+    case CredentialRecipientRole.CREDENTIAL_RECIPIENT_ROLE_FINANCE:
+      return "CREDENTIAL_RECIPIENT_ROLE_FINANCE";
+    case CredentialRecipientRole.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export interface MediaResolutionPriceEntry {
   resolution: string;
   size: string;
@@ -1044,16 +1089,29 @@ export interface GatewayPublicKeyItem {
   algorithm: PublicKeyAlgorithm;
   publicKeyDer: Buffer;
   activeForNewEncryption: boolean;
+  /** Required in role-scoped mode. IDs and key material must be distinct across roles. */
+  recipientRole?: CredentialRecipientRole | undefined;
   createdAtUnixMs: bigint;
 }
 
 export interface SyncGatewayPublicKeysRequest {
+  /**
+   * A role-scoped request replaces each included role's full active/retiring key set atomically.
+   * Omitted roles are unchanged. Environment comes from the authenticated deployment.
+   */
   keys: GatewayPublicKeyItem[];
+}
+
+export interface ActiveGatewayRoleKey {
+  recipientRole: CredentialRecipientRole;
+  gatewayPublicKeyId: string;
 }
 
 export interface SyncGatewayPublicKeysResponse {
   accepted: boolean;
+  /** Legacy mode only. */
   activeGatewayPublicKeyId: string;
+  activeRoleKeys: ActiveGatewayRoleKey[];
 }
 
 export interface EncryptedCredentialItem {
@@ -1072,16 +1130,25 @@ export interface EncryptedCredentialItem {
   /** e.g. ["dataplane", "studio", "finance"] */
   targetNodeRoles: string[];
   /** Optional expiry can shorten, but cannot extend, the Offering outage limit. */
-  expiresAtUnixMs?: bigint | undefined;
+  expiresAtUnixMs?:
+    | bigint
+    | undefined;
+  /** Role-scoped responses contain a separately wrapped DEK for this role only. */
+  recipientRole?: CredentialRecipientRole | undefined;
 }
 
 export interface SyncEncryptedCredentialsRequest {
+  /** Empty requests a full current snapshot. Role-scoped cursors are opaque and environment-bound. */
   sinceRevision: string;
+  /** Must match the authenticated identity's role. No plaintext or shared-key fallback. */
+  recipientRole?: CredentialRecipientRole | undefined;
 }
 
 export interface SyncEncryptedCredentialsResponse {
   currentRevision: string;
   credentials: EncryptedCredentialItem[];
+  /** Clients requiring role isolation must reject absent or mismatching acknowledgments. */
+  recipientRole?: CredentialRecipientRole | undefined;
 }
 
 export interface LatencyHistogramBucket {
@@ -8214,6 +8281,7 @@ function createBaseGatewayPublicKeyItem(): GatewayPublicKeyItem {
     algorithm: 0,
     publicKeyDer: Buffer.alloc(0),
     activeForNewEncryption: false,
+    recipientRole: undefined,
     createdAtUnixMs: 0n,
   };
 }
@@ -8231,6 +8299,9 @@ export const GatewayPublicKeyItem: MessageFns<GatewayPublicKeyItem> = {
     }
     if (message.activeForNewEncryption !== false) {
       writer.uint32(32).bool(message.activeForNewEncryption);
+    }
+    if (message.recipientRole !== undefined) {
+      writer.uint32(48).int32(message.recipientRole);
     }
     if (message.createdAtUnixMs !== 0n) {
       if (BigInt.asIntN(64, message.createdAtUnixMs) !== message.createdAtUnixMs) {
@@ -8286,6 +8357,14 @@ export const GatewayPublicKeyItem: MessageFns<GatewayPublicKeyItem> = {
             message.activeForNewEncryption = reader.bool();
             continue;
           }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.recipientRole = reader.int32() as any;
+            continue;
+          }
           case 5: {
             if (tag !== 40) {
               break;
@@ -8324,6 +8403,11 @@ export const GatewayPublicKeyItem: MessageFns<GatewayPublicKeyItem> = {
         : isSet(object.active_for_new_encryption)
         ? globalThis.Boolean(object.active_for_new_encryption)
         : false,
+      recipientRole: isSet(object.recipientRole)
+        ? credentialRecipientRoleFromJSON(object.recipientRole)
+        : isSet(object.recipient_role)
+        ? credentialRecipientRoleFromJSON(object.recipient_role)
+        : undefined,
       createdAtUnixMs: isSet(object.createdAtUnixMs)
         ? BigInt(object.createdAtUnixMs)
         : isSet(object.created_at_unix_ms)
@@ -8346,6 +8430,9 @@ export const GatewayPublicKeyItem: MessageFns<GatewayPublicKeyItem> = {
     if (message.activeForNewEncryption !== false) {
       obj.activeForNewEncryption = message.activeForNewEncryption;
     }
+    if (message.recipientRole !== undefined) {
+      obj.recipientRole = credentialRecipientRoleToJSON(message.recipientRole);
+    }
     if (message.createdAtUnixMs !== 0n) {
       obj.createdAtUnixMs = message.createdAtUnixMs.toString();
     }
@@ -8361,6 +8448,7 @@ export const GatewayPublicKeyItem: MessageFns<GatewayPublicKeyItem> = {
     message.algorithm = object.algorithm ?? 0;
     message.publicKeyDer = object.publicKeyDer ?? Buffer.alloc(0);
     message.activeForNewEncryption = object.activeForNewEncryption ?? false;
+    message.recipientRole = object.recipientRole ?? undefined;
     message.createdAtUnixMs = (object.createdAtUnixMs !== undefined && object.createdAtUnixMs !== null)
       ? BigInt(object.createdAtUnixMs)
       : 0n;
@@ -8437,8 +8525,101 @@ export const SyncGatewayPublicKeysRequest: MessageFns<SyncGatewayPublicKeysReque
   },
 };
 
+function createBaseActiveGatewayRoleKey(): ActiveGatewayRoleKey {
+  return { recipientRole: 0, gatewayPublicKeyId: "" };
+}
+
+export const ActiveGatewayRoleKey: MessageFns<ActiveGatewayRoleKey> = {
+  encode(message: ActiveGatewayRoleKey, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.recipientRole !== 0) {
+      writer.uint32(8).int32(message.recipientRole);
+    }
+    if (message.gatewayPublicKeyId !== "") {
+      writer.uint32(18).string(message.gatewayPublicKeyId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ActiveGatewayRoleKey {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseActiveGatewayRoleKey();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.recipientRole = reader.int32() as any;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.gatewayPublicKeyId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ActiveGatewayRoleKey {
+    return {
+      recipientRole: isSet(object.recipientRole)
+        ? credentialRecipientRoleFromJSON(object.recipientRole)
+        : isSet(object.recipient_role)
+        ? credentialRecipientRoleFromJSON(object.recipient_role)
+        : 0,
+      gatewayPublicKeyId: isSet(object.gatewayPublicKeyId)
+        ? globalThis.String(object.gatewayPublicKeyId)
+        : isSet(object.gateway_public_key_id)
+        ? globalThis.String(object.gateway_public_key_id)
+        : "",
+    };
+  },
+
+  toJSON(message: ActiveGatewayRoleKey): unknown {
+    const obj: any = {};
+    if (message.recipientRole !== 0) {
+      obj.recipientRole = credentialRecipientRoleToJSON(message.recipientRole);
+    }
+    if (message.gatewayPublicKeyId !== "") {
+      obj.gatewayPublicKeyId = message.gatewayPublicKeyId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ActiveGatewayRoleKey>, I>>(base?: I): ActiveGatewayRoleKey {
+    return ActiveGatewayRoleKey.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ActiveGatewayRoleKey>, I>>(object: I): ActiveGatewayRoleKey {
+    const message = createBaseActiveGatewayRoleKey();
+    message.recipientRole = object.recipientRole ?? 0;
+    message.gatewayPublicKeyId = object.gatewayPublicKeyId ?? "";
+    return message;
+  },
+};
+
 function createBaseSyncGatewayPublicKeysResponse(): SyncGatewayPublicKeysResponse {
-  return { accepted: false, activeGatewayPublicKeyId: "" };
+  return { accepted: false, activeGatewayPublicKeyId: "", activeRoleKeys: [] };
 }
 
 export const SyncGatewayPublicKeysResponse: MessageFns<SyncGatewayPublicKeysResponse> = {
@@ -8448,6 +8629,9 @@ export const SyncGatewayPublicKeysResponse: MessageFns<SyncGatewayPublicKeysResp
     }
     if (message.activeGatewayPublicKeyId !== "") {
       writer.uint32(18).string(message.activeGatewayPublicKeyId);
+    }
+    for (const v of message.activeRoleKeys) {
+      ActiveGatewayRoleKey.encode(v!, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -8481,6 +8665,14 @@ export const SyncGatewayPublicKeysResponse: MessageFns<SyncGatewayPublicKeysResp
             message.activeGatewayPublicKeyId = reader.string();
             continue;
           }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.activeRoleKeys.push(ActiveGatewayRoleKey.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8501,6 +8693,11 @@ export const SyncGatewayPublicKeysResponse: MessageFns<SyncGatewayPublicKeysResp
         : isSet(object.active_gateway_public_key_id)
         ? globalThis.String(object.active_gateway_public_key_id)
         : "",
+      activeRoleKeys: globalThis.Array.isArray(object?.activeRoleKeys)
+        ? object.activeRoleKeys.map((e: any) => ActiveGatewayRoleKey.fromJSON(e))
+        : globalThis.Array.isArray(object?.active_role_keys)
+        ? object.active_role_keys.map((e: any) => ActiveGatewayRoleKey.fromJSON(e))
+        : [],
     };
   },
 
@@ -8511,6 +8708,9 @@ export const SyncGatewayPublicKeysResponse: MessageFns<SyncGatewayPublicKeysResp
     }
     if (message.activeGatewayPublicKeyId !== "") {
       obj.activeGatewayPublicKeyId = message.activeGatewayPublicKeyId;
+    }
+    if (message.activeRoleKeys?.length) {
+      obj.activeRoleKeys = message.activeRoleKeys.map((e) => ActiveGatewayRoleKey.toJSON(e));
     }
     return obj;
   },
@@ -8524,6 +8724,7 @@ export const SyncGatewayPublicKeysResponse: MessageFns<SyncGatewayPublicKeysResp
     const message = createBaseSyncGatewayPublicKeysResponse();
     message.accepted = object.accepted ?? false;
     message.activeGatewayPublicKeyId = object.activeGatewayPublicKeyId ?? "";
+    message.activeRoleKeys = object.activeRoleKeys?.map((e) => ActiveGatewayRoleKey.fromPartial(e)) || [];
     return message;
   },
 };
@@ -8541,6 +8742,7 @@ function createBaseEncryptedCredentialItem(): EncryptedCredentialItem {
     updatedAtUnixMs: 0n,
     targetNodeRoles: [],
     expiresAtUnixMs: undefined,
+    recipientRole: undefined,
   };
 }
 
@@ -8584,6 +8786,9 @@ export const EncryptedCredentialItem: MessageFns<EncryptedCredentialItem> = {
         throw new globalThis.Error("value provided for field message.expiresAtUnixMs of type int64 too large");
       }
       writer.uint32(88).int64(message.expiresAtUnixMs);
+    }
+    if (message.recipientRole !== undefined) {
+      writer.uint32(96).int32(message.recipientRole);
     }
     return writer;
   },
@@ -8689,6 +8894,14 @@ export const EncryptedCredentialItem: MessageFns<EncryptedCredentialItem> = {
             message.expiresAtUnixMs = reader.int64() as bigint;
             continue;
           }
+          case 12: {
+            if (tag !== 96) {
+              break;
+            }
+
+            message.recipientRole = reader.int32() as any;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8746,6 +8959,11 @@ export const EncryptedCredentialItem: MessageFns<EncryptedCredentialItem> = {
         : isSet(object.expires_at_unix_ms)
         ? BigInt(object.expires_at_unix_ms)
         : undefined,
+      recipientRole: isSet(object.recipientRole)
+        ? credentialRecipientRoleFromJSON(object.recipientRole)
+        : isSet(object.recipient_role)
+        ? credentialRecipientRoleFromJSON(object.recipient_role)
+        : undefined,
     };
   },
 
@@ -8784,6 +9002,9 @@ export const EncryptedCredentialItem: MessageFns<EncryptedCredentialItem> = {
     if (message.expiresAtUnixMs !== undefined) {
       obj.expiresAtUnixMs = message.expiresAtUnixMs.toString();
     }
+    if (message.recipientRole !== undefined) {
+      obj.recipientRole = credentialRecipientRoleToJSON(message.recipientRole);
+    }
     return obj;
   },
 
@@ -8807,18 +9028,22 @@ export const EncryptedCredentialItem: MessageFns<EncryptedCredentialItem> = {
     message.expiresAtUnixMs = (object.expiresAtUnixMs !== undefined && object.expiresAtUnixMs !== null)
       ? BigInt(object.expiresAtUnixMs)
       : undefined;
+    message.recipientRole = object.recipientRole ?? undefined;
     return message;
   },
 };
 
 function createBaseSyncEncryptedCredentialsRequest(): SyncEncryptedCredentialsRequest {
-  return { sinceRevision: "" };
+  return { sinceRevision: "", recipientRole: undefined };
 }
 
 export const SyncEncryptedCredentialsRequest: MessageFns<SyncEncryptedCredentialsRequest> = {
   encode(message: SyncEncryptedCredentialsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.sinceRevision !== "") {
       writer.uint32(10).string(message.sinceRevision);
+    }
+    if (message.recipientRole !== undefined) {
+      writer.uint32(16).int32(message.recipientRole);
     }
     return writer;
   },
@@ -8844,6 +9069,14 @@ export const SyncEncryptedCredentialsRequest: MessageFns<SyncEncryptedCredential
             message.sinceRevision = reader.string();
             continue;
           }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.recipientRole = reader.int32() as any;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8863,6 +9096,11 @@ export const SyncEncryptedCredentialsRequest: MessageFns<SyncEncryptedCredential
         : isSet(object.since_revision)
         ? globalThis.String(object.since_revision)
         : "",
+      recipientRole: isSet(object.recipientRole)
+        ? credentialRecipientRoleFromJSON(object.recipientRole)
+        : isSet(object.recipient_role)
+        ? credentialRecipientRoleFromJSON(object.recipient_role)
+        : undefined,
     };
   },
 
@@ -8870,6 +9108,9 @@ export const SyncEncryptedCredentialsRequest: MessageFns<SyncEncryptedCredential
     const obj: any = {};
     if (message.sinceRevision !== "") {
       obj.sinceRevision = message.sinceRevision;
+    }
+    if (message.recipientRole !== undefined) {
+      obj.recipientRole = credentialRecipientRoleToJSON(message.recipientRole);
     }
     return obj;
   },
@@ -8882,12 +9123,13 @@ export const SyncEncryptedCredentialsRequest: MessageFns<SyncEncryptedCredential
   ): SyncEncryptedCredentialsRequest {
     const message = createBaseSyncEncryptedCredentialsRequest();
     message.sinceRevision = object.sinceRevision ?? "";
+    message.recipientRole = object.recipientRole ?? undefined;
     return message;
   },
 };
 
 function createBaseSyncEncryptedCredentialsResponse(): SyncEncryptedCredentialsResponse {
-  return { currentRevision: "", credentials: [] };
+  return { currentRevision: "", credentials: [], recipientRole: undefined };
 }
 
 export const SyncEncryptedCredentialsResponse: MessageFns<SyncEncryptedCredentialsResponse> = {
@@ -8897,6 +9139,9 @@ export const SyncEncryptedCredentialsResponse: MessageFns<SyncEncryptedCredentia
     }
     for (const v of message.credentials) {
       EncryptedCredentialItem.encode(v!, writer.uint32(18).fork()).join();
+    }
+    if (message.recipientRole !== undefined) {
+      writer.uint32(24).int32(message.recipientRole);
     }
     return writer;
   },
@@ -8930,6 +9175,14 @@ export const SyncEncryptedCredentialsResponse: MessageFns<SyncEncryptedCredentia
             message.credentials.push(EncryptedCredentialItem.decode(reader, reader.uint32()));
             continue;
           }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.recipientRole = reader.int32() as any;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8952,6 +9205,11 @@ export const SyncEncryptedCredentialsResponse: MessageFns<SyncEncryptedCredentia
       credentials: globalThis.Array.isArray(object?.credentials)
         ? object.credentials.map((e: any) => EncryptedCredentialItem.fromJSON(e))
         : [],
+      recipientRole: isSet(object.recipientRole)
+        ? credentialRecipientRoleFromJSON(object.recipientRole)
+        : isSet(object.recipient_role)
+        ? credentialRecipientRoleFromJSON(object.recipient_role)
+        : undefined,
     };
   },
 
@@ -8962,6 +9220,9 @@ export const SyncEncryptedCredentialsResponse: MessageFns<SyncEncryptedCredentia
     }
     if (message.credentials?.length) {
       obj.credentials = message.credentials.map((e) => EncryptedCredentialItem.toJSON(e));
+    }
+    if (message.recipientRole !== undefined) {
+      obj.recipientRole = credentialRecipientRoleToJSON(message.recipientRole);
     }
     return obj;
   },
@@ -8977,6 +9238,7 @@ export const SyncEncryptedCredentialsResponse: MessageFns<SyncEncryptedCredentia
     const message = createBaseSyncEncryptedCredentialsResponse();
     message.currentRevision = object.currentRevision ?? "";
     message.credentials = object.credentials?.map((e) => EncryptedCredentialItem.fromPartial(e)) || [];
+    message.recipientRole = object.recipientRole ?? undefined;
     return message;
   },
 };

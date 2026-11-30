@@ -985,6 +985,17 @@ export interface AttemptCostRecord {
   dispatchKey?: string | undefined;
 }
 
+export interface ClaimDataplaneNonceRequest {
+  nonce: string;
+  /** Timestamp of the verified HTTP signature. Billing independently enforces the skew window. */
+  signedAtUnixSec: bigint;
+}
+
+export interface ClaimDataplaneNonceResponse {
+  /** True only for the first committed claim. Store failure is gRPC UNAVAILABLE. */
+  claimed: boolean;
+}
+
 export interface SettleRequest {
   requestId: string;
   settlementIdempotencyKey: string;
@@ -1024,7 +1035,15 @@ export interface SettleResponse {
   autoReleaseAtUnixMs: bigint;
   settledBuckets: BucketAllocationLine[];
   releasedBuckets: BucketAllocationLine[];
-  disposition?: SettlementDisposition | undefined;
+  disposition?:
+    | SettlementDisposition
+    | undefined;
+  /**
+   * True only after final evidence for this request and settlement idempotency key has committed.
+   * A repeated identical Settle returns the original committed result, even after lease expiry.
+   * Missing, pending, and lease-lost results do not authorize a successful stream terminator.
+   */
+  finalEvidenceCommitted?: boolean | undefined;
 }
 
 export interface MarkUncertainRequest {
@@ -8936,6 +8955,167 @@ export const AttemptCostRecord: MessageFns<AttemptCostRecord> = {
   },
 };
 
+function createBaseClaimDataplaneNonceRequest(): ClaimDataplaneNonceRequest {
+  return { nonce: "", signedAtUnixSec: 0n };
+}
+
+export const ClaimDataplaneNonceRequest: MessageFns<ClaimDataplaneNonceRequest> = {
+  encode(message: ClaimDataplaneNonceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.nonce !== "") {
+      writer.uint32(10).string(message.nonce);
+    }
+    if (message.signedAtUnixSec !== 0n) {
+      if (BigInt.asIntN(64, message.signedAtUnixSec) !== message.signedAtUnixSec) {
+        throw new globalThis.Error("value provided for field message.signedAtUnixSec of type int64 too large");
+      }
+      writer.uint32(16).int64(message.signedAtUnixSec);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ClaimDataplaneNonceRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseClaimDataplaneNonceRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.nonce = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.signedAtUnixSec = reader.int64() as bigint;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ClaimDataplaneNonceRequest {
+    return {
+      nonce: isSet(object.nonce) ? globalThis.String(object.nonce) : "",
+      signedAtUnixSec: isSet(object.signedAtUnixSec)
+        ? BigInt(object.signedAtUnixSec)
+        : isSet(object.signed_at_unix_sec)
+        ? BigInt(object.signed_at_unix_sec)
+        : 0n,
+    };
+  },
+
+  toJSON(message: ClaimDataplaneNonceRequest): unknown {
+    const obj: any = {};
+    if (message.nonce !== "") {
+      obj.nonce = message.nonce;
+    }
+    if (message.signedAtUnixSec !== 0n) {
+      obj.signedAtUnixSec = message.signedAtUnixSec.toString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ClaimDataplaneNonceRequest>, I>>(base?: I): ClaimDataplaneNonceRequest {
+    return ClaimDataplaneNonceRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ClaimDataplaneNonceRequest>, I>>(object: I): ClaimDataplaneNonceRequest {
+    const message = createBaseClaimDataplaneNonceRequest();
+    message.nonce = object.nonce ?? "";
+    message.signedAtUnixSec = (object.signedAtUnixSec !== undefined && object.signedAtUnixSec !== null)
+      ? BigInt(object.signedAtUnixSec)
+      : 0n;
+    return message;
+  },
+};
+
+function createBaseClaimDataplaneNonceResponse(): ClaimDataplaneNonceResponse {
+  return { claimed: false };
+}
+
+export const ClaimDataplaneNonceResponse: MessageFns<ClaimDataplaneNonceResponse> = {
+  encode(message: ClaimDataplaneNonceResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.claimed !== false) {
+      writer.uint32(8).bool(message.claimed);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ClaimDataplaneNonceResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseClaimDataplaneNonceResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.claimed = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ClaimDataplaneNonceResponse {
+    return { claimed: isSet(object.claimed) ? globalThis.Boolean(object.claimed) : false };
+  },
+
+  toJSON(message: ClaimDataplaneNonceResponse): unknown {
+    const obj: any = {};
+    if (message.claimed !== false) {
+      obj.claimed = message.claimed;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ClaimDataplaneNonceResponse>, I>>(base?: I): ClaimDataplaneNonceResponse {
+    return ClaimDataplaneNonceResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ClaimDataplaneNonceResponse>, I>>(object: I): ClaimDataplaneNonceResponse {
+    const message = createBaseClaimDataplaneNonceResponse();
+    message.claimed = object.claimed ?? false;
+    return message;
+  },
+};
+
 function createBaseSettleRequest(): SettleRequest {
   return {
     requestId: "",
@@ -9346,6 +9526,7 @@ function createBaseSettleResponse(): SettleResponse {
     settledBuckets: [],
     releasedBuckets: [],
     disposition: undefined,
+    finalEvidenceCommitted: undefined,
   };
 }
 
@@ -9416,6 +9597,9 @@ export const SettleResponse: MessageFns<SettleResponse> = {
     }
     if (message.disposition !== undefined) {
       writer.uint32(96).int32(message.disposition);
+    }
+    if (message.finalEvidenceCommitted !== undefined) {
+      writer.uint32(104).bool(message.finalEvidenceCommitted);
     }
     return writer;
   },
@@ -9529,6 +9713,14 @@ export const SettleResponse: MessageFns<SettleResponse> = {
             message.disposition = reader.int32() as any;
             continue;
           }
+          case 13: {
+            if (tag !== 104) {
+              break;
+            }
+
+            message.finalEvidenceCommitted = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9595,6 +9787,11 @@ export const SettleResponse: MessageFns<SettleResponse> = {
         ? object.released_buckets.map((e: any) => BucketAllocationLine.fromJSON(e))
         : [],
       disposition: isSet(object.disposition) ? settlementDispositionFromJSON(object.disposition) : undefined,
+      finalEvidenceCommitted: isSet(object.finalEvidenceCommitted)
+        ? globalThis.Boolean(object.finalEvidenceCommitted)
+        : isSet(object.final_evidence_committed)
+        ? globalThis.Boolean(object.final_evidence_committed)
+        : undefined,
     };
   },
 
@@ -9636,6 +9833,9 @@ export const SettleResponse: MessageFns<SettleResponse> = {
     if (message.disposition !== undefined) {
       obj.disposition = settlementDispositionToJSON(message.disposition);
     }
+    if (message.finalEvidenceCommitted !== undefined) {
+      obj.finalEvidenceCommitted = message.finalEvidenceCommitted;
+    }
     return obj;
   },
 
@@ -9676,6 +9876,7 @@ export const SettleResponse: MessageFns<SettleResponse> = {
     message.settledBuckets = object.settledBuckets?.map((e) => BucketAllocationLine.fromPartial(e)) || [];
     message.releasedBuckets = object.releasedBuckets?.map((e) => BucketAllocationLine.fromPartial(e)) || [];
     message.disposition = object.disposition ?? undefined;
+    message.finalEvidenceCommitted = object.finalEvidenceCommitted ?? undefined;
     return message;
   },
 };
@@ -23970,6 +24171,21 @@ export const BillingExecutionServiceService = {
     responseDeserialize: (value: Buffer): GetBillingCatalogStateResponse =>
       GetBillingCatalogStateResponse.decode(value),
   },
+  /**
+   * Only gateway-dataplane may claim a signature nonce already verified on its gateway-bff HTTP ingress.
+   * The receiving server fixes the trust domain and caller identity, independent of request contents.
+   */
+  claimDataplaneNonce: {
+    path: "/maxshot.gateway_internal.v1.BillingExecutionService/ClaimDataplaneNonce" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ClaimDataplaneNonceRequest): Buffer =>
+      Buffer.from(ClaimDataplaneNonceRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ClaimDataplaneNonceRequest => ClaimDataplaneNonceRequest.decode(value),
+    responseSerialize: (value: ClaimDataplaneNonceResponse): Buffer =>
+      Buffer.from(ClaimDataplaneNonceResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ClaimDataplaneNonceResponse => ClaimDataplaneNonceResponse.decode(value),
+  },
 } as const;
 
 export interface BillingExecutionServiceServer extends UntypedServiceImplementation {
@@ -24013,6 +24229,11 @@ export interface BillingExecutionServiceServer extends UntypedServiceImplementat
   claimExecutionRecovery: handleUnaryCall<ClaimExecutionRecoveryRequest, ClaimExecutionRecoveryResponse>;
   /** Reports the active, durably imported admission snapshot on the authoritative billing instance. */
   getBillingCatalogState: handleUnaryCall<GetBillingCatalogStateRequest, GetBillingCatalogStateResponse>;
+  /**
+   * Only gateway-dataplane may claim a signature nonce already verified on its gateway-bff HTTP ingress.
+   * The receiving server fixes the trust domain and caller identity, independent of request contents.
+   */
+  claimDataplaneNonce: handleUnaryCall<ClaimDataplaneNonceRequest, ClaimDataplaneNonceResponse>;
 }
 
 export interface BillingExecutionServiceClient extends Client {
@@ -24223,6 +24444,25 @@ export interface BillingExecutionServiceClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: GetBillingCatalogStateResponse) => void,
+  ): ClientUnaryCall;
+  /**
+   * Only gateway-dataplane may claim a signature nonce already verified on its gateway-bff HTTP ingress.
+   * The receiving server fixes the trust domain and caller identity, independent of request contents.
+   */
+  claimDataplaneNonce(
+    request: ClaimDataplaneNonceRequest,
+    callback: (error: ServiceError | null, response: ClaimDataplaneNonceResponse) => void,
+  ): ClientUnaryCall;
+  claimDataplaneNonce(
+    request: ClaimDataplaneNonceRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ClaimDataplaneNonceResponse) => void,
+  ): ClientUnaryCall;
+  claimDataplaneNonce(
+    request: ClaimDataplaneNonceRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ClaimDataplaneNonceResponse) => void,
   ): ClientUnaryCall;
 }
 

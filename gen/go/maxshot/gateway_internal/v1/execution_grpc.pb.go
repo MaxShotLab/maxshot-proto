@@ -31,6 +31,7 @@ const (
 	BillingExecutionService_RecordAttemptObservation_FullMethodName = "/maxshot.gateway_internal.v1.BillingExecutionService/RecordAttemptObservation"
 	BillingExecutionService_ClaimExecutionRecovery_FullMethodName   = "/maxshot.gateway_internal.v1.BillingExecutionService/ClaimExecutionRecovery"
 	BillingExecutionService_GetBillingCatalogState_FullMethodName   = "/maxshot.gateway_internal.v1.BillingExecutionService/GetBillingCatalogState"
+	BillingExecutionService_ClaimDataplaneNonce_FullMethodName      = "/maxshot.gateway_internal.v1.BillingExecutionService/ClaimDataplaneNonce"
 )
 
 // BillingExecutionServiceClient is the client API for BillingExecutionService service.
@@ -69,6 +70,9 @@ type BillingExecutionServiceClient interface {
 	ClaimExecutionRecovery(ctx context.Context, in *ClaimExecutionRecoveryRequest, opts ...grpc.CallOption) (*ClaimExecutionRecoveryResponse, error)
 	// Reports the active, durably imported admission snapshot on the authoritative billing instance.
 	GetBillingCatalogState(ctx context.Context, in *GetBillingCatalogStateRequest, opts ...grpc.CallOption) (*GetBillingCatalogStateResponse, error)
+	// Only gateway-dataplane may claim a signature nonce already verified on its gateway-bff HTTP ingress.
+	// The receiving server fixes the trust domain and caller identity, independent of request contents.
+	ClaimDataplaneNonce(ctx context.Context, in *ClaimDataplaneNonceRequest, opts ...grpc.CallOption) (*ClaimDataplaneNonceResponse, error)
 }
 
 type billingExecutionServiceClient struct {
@@ -199,6 +203,16 @@ func (c *billingExecutionServiceClient) GetBillingCatalogState(ctx context.Conte
 	return out, nil
 }
 
+func (c *billingExecutionServiceClient) ClaimDataplaneNonce(ctx context.Context, in *ClaimDataplaneNonceRequest, opts ...grpc.CallOption) (*ClaimDataplaneNonceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClaimDataplaneNonceResponse)
+	err := c.cc.Invoke(ctx, BillingExecutionService_ClaimDataplaneNonce_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BillingExecutionServiceServer is the server API for BillingExecutionService service.
 // All implementations must embed UnimplementedBillingExecutionServiceServer
 // for forward compatibility.
@@ -235,6 +249,9 @@ type BillingExecutionServiceServer interface {
 	ClaimExecutionRecovery(context.Context, *ClaimExecutionRecoveryRequest) (*ClaimExecutionRecoveryResponse, error)
 	// Reports the active, durably imported admission snapshot on the authoritative billing instance.
 	GetBillingCatalogState(context.Context, *GetBillingCatalogStateRequest) (*GetBillingCatalogStateResponse, error)
+	// Only gateway-dataplane may claim a signature nonce already verified on its gateway-bff HTTP ingress.
+	// The receiving server fixes the trust domain and caller identity, independent of request contents.
+	ClaimDataplaneNonce(context.Context, *ClaimDataplaneNonceRequest) (*ClaimDataplaneNonceResponse, error)
 	mustEmbedUnimplementedBillingExecutionServiceServer()
 }
 
@@ -280,6 +297,9 @@ func (UnimplementedBillingExecutionServiceServer) ClaimExecutionRecovery(context
 }
 func (UnimplementedBillingExecutionServiceServer) GetBillingCatalogState(context.Context, *GetBillingCatalogStateRequest) (*GetBillingCatalogStateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetBillingCatalogState not implemented")
+}
+func (UnimplementedBillingExecutionServiceServer) ClaimDataplaneNonce(context.Context, *ClaimDataplaneNonceRequest) (*ClaimDataplaneNonceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClaimDataplaneNonce not implemented")
 }
 func (UnimplementedBillingExecutionServiceServer) mustEmbedUnimplementedBillingExecutionServiceServer() {
 }
@@ -519,6 +539,24 @@ func _BillingExecutionService_GetBillingCatalogState_Handler(srv interface{}, ct
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BillingExecutionService_ClaimDataplaneNonce_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClaimDataplaneNonceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingExecutionServiceServer).ClaimDataplaneNonce(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingExecutionService_ClaimDataplaneNonce_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingExecutionServiceServer).ClaimDataplaneNonce(ctx, req.(*ClaimDataplaneNonceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BillingExecutionService_ServiceDesc is the grpc.ServiceDesc for BillingExecutionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -573,6 +611,10 @@ var BillingExecutionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetBillingCatalogState",
 			Handler:    _BillingExecutionService_GetBillingCatalogState_Handler,
+		},
+		{
+			MethodName: "ClaimDataplaneNonce",
+			Handler:    _BillingExecutionService_ClaimDataplaneNonce_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

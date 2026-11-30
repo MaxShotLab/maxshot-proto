@@ -46,7 +46,7 @@ flowchart TB
     end
 
     subgraph OverlayMesh["WireGuard 异地虚拟专网 (Headscale / WireGuard Mesh · 公网零暴露 gRPC 端口)"]
-        subgraph Repo1["仓1: maxshot-gateway (Gateway 后端 · 同机房内网)"]
+        subgraph Repo1["仓1: maxshot-gateway (Gateway 后端 · 活跃站点私网)"]
             GW_GO["gateway-dataplane (Go)<br/>Redis 边缘限流 / 内存快照路由<br/>本地私钥解密上游凭证 / SSE 透传<br/>本地落盘重试队列"]
             BILL["billing-service (Go)<br/>6+1 桶双分录账本 / 零信任重算<br/>客户+Key+供应商+平台+业务线预算<br/>钱包绑定与条款状态"]
             FIN_WK["finance-worker (Go)<br/>分档恢复 / 充值与续费<br/>发放前独立链上核验"]
@@ -77,11 +77,11 @@ flowchart TB
     U_VENDOR --> PRV_WEB
     PRV_WEB -->|"HTTPS"| PRV_GO
 
-    BFF -->|"同机房内网主体透传"| GW_GO
+    BFF -->|"站内私网内网主体透传"| GW_GO
     BFF --> BILL
     GW_GO --> REDIS_GW
-    GW_GO <-->|"同机房三步同步 gRPC:<br/>Hold / MarkSending / Settle"| BILL
-    STUDIO <-->|"同机房同步 gRPC"| BILL
+    GW_GO <-->|"站内私网三步同步 gRPC:<br/>Hold / MarkSending / Settle"| BILL
+    STUDIO <-->|"站内私网同步 gRPC"| BILL
     BILL --> PG_GW
     FIN_WK --> PG_GW
     STUDIO --> PG_GW
@@ -140,11 +140,13 @@ flowchart TB
 4. **观测指标与应付汇总回传（Gateway → Provider）**：
    - dataplane 和执行媒体的 Studio 节点经 `ReportOfferingMetrics` 回传分钟级直方图及错误分类。finance 经 `SyncProviderStatements` 推送对账单，Gateway 保留权威尝试明细与争议差异记录。
 
+角色密钥按环境分别为 dataplane、Studio 执行端和 finance 注册。Provider 从认证身份映射角色，为每个允许的角色独立封装，并只返回该角色的密文、撤销记录和版本头。注册须包含该角色完整 active/retiring 集，按请求原子应用。响应必须确认角色；Gateway 启用角色隔离后遇到旧协议响应即拒绝，目录订阅节点不领取凭证。角色游标作用域包含环境和角色，错用须重建快照且保持撤销、陈旧与就绪门禁。
+
 ### 3.2 Gateway 推理、计费和恢复
 
-1. dataplane 校验主体、幂等和边缘限流，基于同版本快照选择主备到同机房 billing。billing 重新计算各 Offering 可执行边界，原子校验资金和客户预算并建立 Hold。免费配额、AIT、Basic、Premium、Free、Referral、Dollar 按 PRD 的资格和确认规则使用。
+1. dataplane 校验主体、幂等和边缘限流，基于同版本快照选择主备到站内私网 billing。billing 重新计算各 Offering 可执行边界，原子校验资金和客户预算并建立 Hold。免费配额、AIT、Basic、Premium、Free、Referral、Dollar 按 PRD 的资格和确认规则使用。
 2. 每次供应商派发由 `MarkSending` 在同一事务持久化派发意图和尝试成本预留。仅新授予派发权的调用可发送。尽早记录上游受理状态和任务/请求 ID。未 Pin 且确定主尝试未受理或已终态失败、没有交付时，才允许另一次同模型尝试。已发送但结果未知时进入对账。
-3. 结算证据持久化到权威库或挂载卷 WAL。`finance-worker` 接管失效租约和遗漏终态，普通文本按受理 30 分钟、上游实际成本计费文本按受理 24 小时、Studio 按派发 24 小时处理客户预留。已受理请求保留原期限。释放与结算在同一账务锁下竞争，迟到供应商成本追加对账，客户不再扣费。
+3. 流可增量返回。只有 billing 确认最终证据已持久化后才发送协议成功结束信号。结果未知时可用相同结算幂等键核对，挂载卷 WAL 仅用于补传。`finance-worker` 接管失效租约和遗漏终态，普通文本按受理 30 分钟、上游实际成本计费文本按受理 24 小时、Studio 按派发 24 小时处理客户预留。已受理请求保留原期限。释放与结算在同一账务锁下竞争，迟到供应商成本追加对账，客户不再扣费。
 4. Studio 与 billing 分别持久化交付/裁决和账务。通过同一命令标识恢复跨服务结果，每个属主在本域事务同时提交动作和审计。Studio 报价绑定现金上限，报价不冻结资金。已超时的任务若未取消，可在核验成品后免费补交付。
 5. 主站短 JWT 和轮换刷新会话与第三方 App 契约分别管理。Gateway 迁移有效旧会话并按原授权兼容校验，跨仓 JWKS 服务仅接受新的受众限定凭证。
 
@@ -180,7 +182,7 @@ flowchart LR
     AUTO --> PIN
     PIN -->|"已指定 (Pin 模式)"| ONE["校验单一指定 Offering<br/>(不合格直接拒单, 严禁 Fallback)"]
     PIN -->|"未指定 (Auto 选供应商)"| TWO["筛合格节点 → 选最低供给成本 Primary<br/>+ ≤1 同模型 Backup"]
-    ONE --> HOLD["同机房三步同步 gRPC 对接 Go 计费<br/>(AuthorizeAndHold → MarkSending → Settle)"]
+    ONE --> HOLD["站内私网三步同步 gRPC 对接 Go 计费<br/>(AuthorizeAndHold → MarkSending → Settle)"]
     TWO --> HOLD
 ```
 
@@ -192,13 +194,16 @@ flowchart LR
 | --- | --- | --- |
 | Provider ↔ Gateway | [provider_sync.proto](../proto/maxshot/provider_sync/v1/provider_sync.proto) | 目录、心跳、角色限定的凭证、观测和结算。BFF 只可拉取目录，Provider 调用 Gateway 回写争议仅限对应 RPC。 |
 | 合约后端 ↔ Gateway | [contract_grant.proto](../proto/maxshot/contract_grant/v1/contract_grant.proto) | Gateway 推送 Term 和资格；合约后端拉取补齐，暂存发放与查询边界。批次与边界审核状态分别建模。 |
-| Gateway 同机房 | [execution.proto](../proto/maxshot/gateway_internal/v1/execution.proto) | `BillingExecutionService`、`AccountManagementService`、`BillingAdminService` 和 `StudioAdminService`。dataplane、BFF、Studio API、Studio worker、finance、admin 使用独立服务身份和方法 ACL。 |
+| Gateway 站内私网 | [execution.proto](../proto/maxshot/gateway_internal/v1/execution.proto) | `BillingExecutionService`、`AccountManagementService`、`BillingAdminService` 和 `StudioAdminService`。dataplane、BFF、Studio API、Studio worker、finance、admin 使用独立服务身份和方法 ACL。 |
 
-同机房使用 TLS + HMAC，跨仓额外使用 WireGuard。重放保护跨副本共享。具体允许的方法及按身份约束的裁决分支见 Gateway Tech PRD §10.2。所有 dev 对端锁定同一已验证契约提交。字段和 RPC 维持 wire 兼容，发放从即时入账改为暂存属于需联合验收的行为变动。
+站内私网使用 TLS + HMAC，跨仓额外使用 WireGuard。重放保护由各接收方的权威存储跨副本共享，独立于边缘 Redis。签名有效但 nonce 登记失败时返回 gRPC `UNAVAILABLE`，重复 nonce 返回 `UNAUTHENTICATED`。`ClaimDataplaneNonce` 仅允许 dataplane 为已验证的 BFF HTTP 签名登记 nonce。具体允许的方法及按身份约束的裁决分支见 Gateway Tech PRD §10.2。所有 dev 对端锁定同一已验证契约提交。字段和 RPC 维持 wire 兼容，发放从即时入账改为暂存属于需联合验收的行为变动。
 
 ---
 
 ## 5. Gateway 所有权与 dev 迁移
+
+- 首期 dev 和 prod 可单机运行，七个服务支持独立装配与相邻版本滚动升级。以后启用多机须在对应活跃拓扑验收；活跃站始终只使用一个 PostgreSQL 写主。
+- 热备至少跨独立机房，优先同城，异步复制且需人工隔离旧主、核对恢复点和接管。prod 首发前验收独立故障域的异地冷备恢复；实际热备启用前单独演练接管和回切。
 
 - Gateway 运行七个 Go 服务：`gateway-dataplane`、`billing-service`、`finance-worker`、`studio-service`、`studio-worker`、`app-adapter`、`admin-service`。迁移 CLI 单独运行。
 - PostgreSQL 16 四 Schema 为 `billing`、`studio`、`bff`、`ops`。服务按属主角色写入，跨域写入走 RPC，运营读取脱敏视图。finance 的周期任务通过该域独立受限权限运行。dataplane 不连接 PostgreSQL。
