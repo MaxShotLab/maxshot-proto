@@ -48,14 +48,14 @@ maxshot-proto/
 ```bash
 git submodule add ../maxshot-proto.git proto
 git -C proto fetch --tags
-git -C proto checkout v0.1.1
+git -C proto checkout v0.2.0
 git add .gitmodules proto
 ```
 
 - **Go 仓库绑定（`go.mod`）**：
 
 ```go
-require github.com/MaxShotLab/maxshot-proto v0.1.1
+require github.com/MaxShotLab/maxshot-proto v0.2.0
 
 replace github.com/MaxShotLab/maxshot-proto => ./proto
 ```
@@ -90,7 +90,7 @@ git add proto && git commit -m "chore(proto): bump maxshot-proto to v0.x.y"
 #### Go 仓库引入（配合 `GOPRIVATE=github.com/MaxShotLab/*`）
 
 ```bash
-go get github.com/MaxShotLab/maxshot-proto@v0.1.1
+go get github.com/MaxShotLab/maxshot-proto@v0.2.0
 ```
 
 #### TypeScript 仓库引入（拉取时会自动执行 `prepare` 编译 `dist/`）
@@ -99,7 +99,7 @@ go get github.com/MaxShotLab/maxshot-proto@v0.1.1
 {
   "dependencies": {
     "@grpc/grpc-js": "^1.12.4",
-    "@maxshot/proto": "github:MaxShotLab/maxshot-proto#v0.1.1"
+    "@maxshot/proto": "github:MaxShotLab/maxshot-proto#v0.2.0"
   }
 }
 ```
