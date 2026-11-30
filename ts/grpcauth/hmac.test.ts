@@ -17,6 +17,7 @@ import {
   type AitCreditGrantServiceServer,
 } from "../../gen/ts/maxshot/contract_grant/v1/contract_grant.js";
 import {
+  ClaimDataplaneNonceRequest,
   ResolvePrincipalScopeResponse,
 } from "../../gen/ts/maxshot/gateway_internal/v1/execution.js";
 import {
@@ -101,6 +102,8 @@ test("TS matches shared golden_vectors.json and Go protobuf wire bytes", () => {
 
 test("TS loopback gRPC server + client interceptors enforce HMAC, ACL, and streaming", async () => {
   const fixedUnixSec = 1795670000;
+  let replayStoreAvailable = true;
+  const seen = new Set<string>();
   const secrets: Record<string, string> = {
     "contract-svc:k1": "secret-contract-k1",
     "gateway-dp:k1": "secret-gateway-k1",
@@ -117,6 +120,17 @@ test("TS loopback gRPC server + client interceptors enforce HMAC, ACL, and strea
           "/maxshot.provider_sync.v1.ProviderSyncService/*": ["gateway-dp"],
         },
         nowUnixSec: () => fixedUnixSec,
+        requireSharedReplayGuard: true,
+        sharedReplayGuard: {
+          async seenOrRecord(serviceId, nonce, ttl) {
+            assert.equal(ttl, 600_000);
+            if (!replayStoreAvailable) throw new Error("store unavailable");
+            const key = JSON.stringify([serviceId, nonce]);
+            if (seen.has(key)) return true;
+            seen.add(key);
+            return false;
+          },
+        },
       }),
     ],
   });
@@ -193,6 +207,24 @@ test("TS loopback gRPC server + client interceptors enforce HMAC, ACL, and strea
       },
     );
     assert.equal(unaryResp.results[0]?.grantId, "batch-ts-1");
+    replayStoreAvailable = false;
+    await assert.rejects(
+      new Promise((resolve, reject) => {
+        contractClient.issueAitCreditGrants(
+          { batchId: "store-down", termId: "t1", boundaryIndex: 1, items: [] },
+          new grpc.Metadata(),
+          { interceptors: [createHmacClientInterceptor({
+            serviceId: "contract-svc",
+            keyId: "k1",
+            secret: "secret-contract-k1",
+            nowUnixSec: () => fixedUnixSec,
+          })] },
+          (err, res) => (err ? reject(err) : resolve(res)),
+        );
+      }),
+      { code: grpc.status.UNAVAILABLE },
+    );
+    replayStoreAvailable = true;
     contractClient.close();
 
     // 2. Disallowed caller triggers PERMISSION_DENIED
@@ -314,4 +346,9 @@ test("Extended 1A-8A contracts encode and decode cleanly in TS", () => {
     CustomerChargeMode.CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST,
   );
   assert.equal(decodedOffering.holdBufferBps, 11500);
+});
+
+test("dataplane nonce RPC uses the shared wire format", () => {
+  const wire = ClaimDataplaneNonceRequest.encode({ nonce: "n", signedAtUnixSec: 1n }).finish();
+  assert.equal(Buffer.from(wire).toString("hex"), "0a016e1001");
 });

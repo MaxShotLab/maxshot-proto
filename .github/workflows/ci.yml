@@ -15,21 +15,19 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
+          go-version-file: go.mod
 
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "pnpm"
+
+      - name: Install pnpm
+        run: npm install --global --ignore-scripts pnpm@10.0.0
 
       - name: Install Go protoc plugins
         run: |
-          GOBIN="$PWD/.bin" go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-          GOBIN="$PWD/.bin" go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+          GOBIN="$PWD/.bin" go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          GOBIN="$PWD/.bin" go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 
       - name: Install Node dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
@@ -37,9 +35,15 @@ jobs:
       - name: Buf lint
         run: pnpm proto:lint
 
-      - name: Buf breaking change check (PRs)
-        if: github.event_name == 'pull_request'
-        run: pnpm proto:breaking
+      - name: Check both released wire baselines
+        run: |
+          baseline_dir=$(mktemp -d)
+          trap 'rm -rf "$baseline_dir"' EXIT
+          for tag in v0.1.1 v0.2.0; do
+            mkdir "$baseline_dir/$tag"
+            git archive "$tag" buf.yaml proto | tar -x -C "$baseline_dir/$tag"
+            pnpm exec buf breaking --against "$baseline_dir/$tag"
+          done
 
       - name: Regenerate & verify gen/ is clean
         run: |

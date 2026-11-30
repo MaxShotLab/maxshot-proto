@@ -50,6 +50,10 @@ service BillingExecutionService {
 
   // Reports the active, durably imported admission snapshot on the authoritative billing instance.
   rpc GetBillingCatalogState(GetBillingCatalogStateRequest) returns (GetBillingCatalogStateResponse);
+
+  // Only gateway-dataplane may claim a signature nonce already verified on its gateway-bff HTTP ingress.
+  // The receiving server fixes the trust domain and caller identity, independent of request contents.
+  rpc ClaimDataplaneNonce(ClaimDataplaneNonceRequest) returns (ClaimDataplaneNonceResponse);
 }
 
 enum ExecutionChannel {
@@ -456,6 +460,17 @@ message AttemptCostRecord {
   optional string dispatch_key = 16;
 }
 
+message ClaimDataplaneNonceRequest {
+  string nonce = 1;
+  // Timestamp of the verified HTTP signature. Billing independently enforces the skew window.
+  int64 signed_at_unix_sec = 2;
+}
+
+message ClaimDataplaneNonceResponse {
+  // True only for the first committed claim. Store failure is gRPC UNAVAILABLE.
+  bool claimed = 1;
+}
+
 message SettleRequest {
   string request_id = 1;
   string settlement_idempotency_key = 2;
@@ -489,6 +504,10 @@ message SettleResponse {
   repeated BucketAllocationLine settled_buckets = 10;
   repeated BucketAllocationLine released_buckets = 11;
   optional SettlementDisposition disposition = 12;
+  // True only after final evidence for this request and settlement idempotency key has committed.
+  // A repeated identical Settle returns the original committed result, even after lease expiry.
+  // Missing, pending, and lease-lost results do not authorize a successful stream terminator.
+  optional bool final_evidence_committed = 13;
 }
 
 message MarkUncertainRequest {
