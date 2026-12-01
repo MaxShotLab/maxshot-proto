@@ -1,6 +1,6 @@
 {
   "name": "@maxshot/proto",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Shared Protobuf contracts, gRPC stubs, and HMAC authentication interceptors for Maxshot services (Go & TypeScript)",
   "type": "module",
   "main": "./dist/index.js",
