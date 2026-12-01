@@ -60,7 +60,7 @@ jobs:
 
           notes="$RUNNER_TEMP/release-notes.md"
           if [[ -n "$latest_tag" ]] && git diff --quiet "$latest_tag" "$source_sha"; then
-            printf 'Synchronize release metadata and installation examples.\n' > "$notes"
+            printf 'Synchronize release metadata.\n' > "$notes"
           else
             request=(--method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes"
               -f tag_name="$tag" -f target_commitish="$source_sha" --jq '.body')
@@ -76,12 +76,12 @@ jobs:
           remote_sha=$(git ls-remote --refs origin "$remote_ref" | cut -f1)
           if [[ -n "$remote_sha" ]] &&
             [[ "$(git rev-parse "$remote_sha^")" == "$source_sha" ]] &&
-            git diff --quiet "$remote_sha" -- package.json README.md CHANGELOG.md; then
+            git diff --quiet "$remote_sha" -- package.json CHANGELOG.md; then
             echo "Release branch already matches the generated files."
           else
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add package.json README.md CHANGELOG.md
+            git add package.json CHANGELOG.md
             git commit -m "chore(release): $tag"
             git push --force-with-lease="$remote_ref:$remote_sha" origin "HEAD:$remote_ref"
           fi

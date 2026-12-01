@@ -48,6 +48,14 @@ maxshot-proto/
 
 ## 2. 安装与引用方式
 
+在业务仓库根目录执行下面的命令，取得最新正式 tag。若需要指定版本，将 `PROTO_TAG` 设为 [Tags 页面](https://github.com/MaxShotLab/maxshot-proto/tags) 上已有的 tag。后续命令会将依赖固定到选中的版本。
+
+```bash
+PROTO_TAG=$(git ls-remote --tags --refs --sort=-version:refname https://github.com/MaxShotLab/maxshot-proto.git |
+  awk '$2 ~ /^refs\/tags\/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { sub(/^refs\/tags\//, "", $2); print $2; exit }')
+: "${PROTO_TAG:?No stable proto tag found}"
+```
+
 ### 方式一（推荐）：Git Submodule 挂载至 `./proto`（单仓自包含文档 + 免私库凭据构建）
 
 在业务仓库根目录使用**同 Org 相对路径**挂载本仓库并锁定语义化 Tag（自动继承主仓的 HTTPS/SSH/CI Token 鉴权，且 Docker Build 与 AI 开发环境可直接读取完整 `.proto`、架构总纲与测试向量）：
@@ -55,16 +63,15 @@ maxshot-proto/
 ```bash
 git submodule add ../maxshot-proto.git proto
 git -C proto fetch --tags
-git -C proto checkout v0.2.0
+git -C proto checkout "$PROTO_TAG"
 git add .gitmodules proto
 ```
 
 - **Go 仓库绑定（`go.mod`）**：
 
-```go
-require github.com/MaxShotLab/maxshot-proto v0.2.0
-
-replace github.com/MaxShotLab/maxshot-proto => ./proto
+```bash
+go mod edit -require="github.com/MaxShotLab/maxshot-proto@$PROTO_TAG"
+go mod edit -replace=github.com/MaxShotLab/maxshot-proto=./proto
 ```
 
 - **TypeScript 仓库绑定（`package.json`）**：
@@ -86,8 +93,8 @@ replace github.com/MaxShotLab/maxshot-proto => ./proto
 
 ```bash
 git -C proto fetch --tags
-git -C proto checkout v0.x.y
-git add proto && git commit -m "chore(proto): bump maxshot-proto to v0.x.y"
+git -C proto checkout "$PROTO_TAG"
+git add proto && git commit -m "chore(proto): bump maxshot-proto to $PROTO_TAG"
 ```
 
 ---
@@ -97,18 +104,13 @@ git add proto && git commit -m "chore(proto): bump maxshot-proto to v0.x.y"
 #### Go 仓库引入（配合 `GOPRIVATE=github.com/MaxShotLab/*`）
 
 ```bash
-go get github.com/MaxShotLab/maxshot-proto@v0.2.0
+go get "github.com/MaxShotLab/maxshot-proto@$PROTO_TAG"
 ```
 
 #### TypeScript 仓库引入（拉取时会自动执行 `prepare` 编译 `dist/`）
 
-```json
-{
-  "dependencies": {
-    "@grpc/grpc-js": "^1.12.4",
-    "@maxshot/proto": "github:MaxShotLab/maxshot-proto#v0.2.0"
-  }
-}
+```bash
+pnpm add "github:MaxShotLab/maxshot-proto#$PROTO_TAG" '@grpc/grpc-js@^1.12.4'
 ```
 
 ---
@@ -443,7 +445,7 @@ make test
 
 ## 5. 发布版本
 
-1. 在 GitHub Actions 的 **Release** 工作流中选择 `main`，手动运行并填写 `version`，例如 `0.4.0`。CI 根据最新正式 tag 校验版本，创建或更新版本 PR，同步 `package.json`、本 README 的安装示例和 [CHANGELOG.md](./CHANGELOG.md)。
+1. 打开 [Actions → Release](https://github.com/MaxShotLab/maxshot-proto/actions/workflows/release.yml)，点击右上方 **Run workflow**，选择 `main`，在 **Stable version without v (prepare a release PR)** 填写完整版本号（例如 `0.4.0`），**Merged release PR number (retry publishing)** 留空。再点击表单里的 **Run workflow**。CI 会检查版本号并创建或更新版本 PR，同步 `package.json` 和 [CHANGELOG.md](./CHANGELOG.md)。
 2. 核对版本 PR 的变更说明和 CI 结果。如果 GitHub 提示批准自动创建的 PR 所触发的工作流，先点击 **Approve workflows to run**。如 `main` 已合入其他改动，先用同一个版本号重新运行发布准备，再审核并手动合并版本 PR。
 3. 版本 PR 合并后，CI 在实际合入的提交上运行完整校验。通过后，GitHub Actions 在该提交创建 tag 和 GitHub Release。日常功能 PR 的合并会运行常规 CI。
 
