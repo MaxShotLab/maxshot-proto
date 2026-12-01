@@ -439,4 +439,12 @@ make generate
 make test
 ```
 
-**版本铁律**：禁止直接修改 `gen/` 目录下的生成代码；任何 `.proto` 修改必须执行 `make check` 确保 `gen/` 同步且单测全绿，合并 `main` 后打语义化版本 Tag（如 `v0.1.0`）。
+禁止直接修改 `gen/` 下的生成代码。修改 `.proto` 后执行 `make check`，确认生成代码同步且测试通过。CI 还会逐一对比所有正式版本 tag，检查 Protobuf 兼容性。
+
+## 5. 发布版本
+
+1. 在 GitHub Actions 的 **Release** 工作流中选择 `main`，手动运行并填写 `version`，例如 `0.4.0`。CI 根据最新正式 tag 校验版本，创建或更新版本 PR，同步 `package.json`、本 README 的安装示例和 [CHANGELOG.md](./CHANGELOG.md)。
+2. 核对版本 PR 的变更说明和 CI 结果。如果 GitHub 提示批准自动创建的 PR 所触发的工作流，先点击 **Approve workflows to run**。如 `main` 已合入其他改动，先用同一个版本号重新运行发布准备，再审核并手动合并版本 PR。
+3. 版本 PR 合并后，CI 在实际合入的提交上运行完整校验。通过后，GitHub Actions 在该提交创建 tag 和 GitHub Release。日常功能 PR 的合并会运行常规 CI。
+
+发布失败后可用同一工作流重试，留空 `version`，只填写已合并版本 PR 的编号 `release_pr`。如果合入的内容和审核过的版本 PR 不一致，使用相同版本号从当前 `main` 重新准备版本 PR。
