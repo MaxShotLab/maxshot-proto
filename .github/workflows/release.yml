@@ -1,0 +1,187 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version without v (prepare a release PR)
+        type: string
+      release_pr:
+        description: Merged release PR number (retry publishing)
+        type: string
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.release_pr
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: release-write
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          node .github/scripts/release.mjs check "$VERSION"
+          tag="v$VERSION"
+          branch="release/$tag"
+          source_sha=$(git rev-parse HEAD)
+          latest_tag=$(node .github/scripts/release.mjs tags | sed -n '1p')
+          open_branches=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=main \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .head.ref | select(startswith("release/v"))')
+          while IFS= read -r open_branch; do
+            if [[ -n "$open_branch" && "$open_branch" != "$branch" ]]; then
+              echo "::error::Close or merge the open release PR for $open_branch first."
+              exit 1
+            fi
+          done <<< "$open_branches"
+
+          notes="$RUNNER_TEMP/release-notes.md"
+          if [[ -n "$latest_tag" ]] && git diff --quiet "$latest_tag" "$source_sha"; then
+            printf 'Synchronize release metadata and installation examples.\n' > "$notes"
+          else
+            request=(--method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes"
+              -f tag_name="$tag" -f target_commitish="$source_sha" --jq '.body')
+            if [[ -n "$latest_tag" ]]; then
+              request+=(-f previous_tag_name="$latest_tag")
+            fi
+            gh api "${request[@]}" > "$notes"
+          fi
+          printf '\n**Source commit:** %s/%s/commit/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$source_sha" >> "$notes"
+          node .github/scripts/release.mjs prepare "$VERSION" "$notes"
+
+          remote_ref="refs/heads/$branch"
+          remote_sha=$(git ls-remote --refs origin "$remote_ref" | cut -f1)
+          if [[ -n "$remote_sha" ]] &&
+            [[ "$(git rev-parse "$remote_sha^")" == "$source_sha" ]] &&
+            git diff --quiet "$remote_sha" -- package.json README.md CHANGELOG.md; then
+            echo "Release branch already matches the generated files."
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package.json README.md CHANGELOG.md
+            git commit -m "chore(release): $tag"
+            git push --force-with-lease="$remote_ref:$remote_sha" origin "HEAD:$remote_ref"
+          fi
+
+          pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=main -f head="${GITHUB_REPOSITORY_OWNER}:$branch" --jq '.[0].html_url // empty')
+          if [[ -z "$pr" ]]; then
+            pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+              --title "chore(release): $tag" \
+              --body 'Review the version and changelog. Approve the CI run if GitHub asks, then merge to publish the release.')
+          fi
+          printf '[Release PR](%s)\n' "$pr" >> "$GITHUB_STEP_SUMMARY"
+
+  resolve:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_pr) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'github-actions[bot]' &&
+      startsWith(github.event.pull_request.head.ref, 'release/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.pr.outputs.sha }}
+      head_sha: ${{ steps.pr.outputs.head_sha }}
+      number: ${{ steps.pr.outputs.number }}
+      version: ${{ steps.pr.outputs.version }}
+    steps:
+      - name: Resolve merged release PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_INPUT: ${{ inputs.version }}
+          PR_NUMBER: ${{ inputs.release_pr || github.event.number }}
+        run: |
+          if [[ -n "$VERSION_INPUT" || ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::To retry publication, supply only the merged release PR number."
+            exit 1
+          fi
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .merged and .base.ref == "main" and .head.repo.full_name == $repo and
+            .user.login == "github-actions[bot]" and
+            (.head.ref | test("^release/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"))
+          ' <<< "$pr" > /dev/null
+          jq -r '"sha=\(.merge_commit_sha)\nhead_sha=\(.head.sha)\nnumber=\(.number)\nversion=\(.head.ref | ltrimstr("release/v"))"' \
+            <<< "$pr" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: resolve
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+
+  publish:
+    needs: [resolve, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-write
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
+          PR_NUMBER: ${{ needs.resolve.outputs.number }}
+        run: |
+          git fetch --tags origin refs/heads/main:refs/remotes/origin/main
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          git merge-base --is-ancestor HEAD origin/main
+          if [[ "$(git rev-parse 'HEAD^{tree}')" != "$(git rev-parse "$HEAD_SHA^{tree}")" ]]; then
+            echo "::error::The merged tree differs from the release PR. Prepare the same version again from current main."
+            exit 1
+          fi
+          tag="v$VERSION"
+          notes="$RUNNER_TEMP/release-notes.md"
+          node .github/scripts/release.mjs notes "$VERSION" > "$notes"
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            git push origin "HEAD:refs/tags/$tag"
+          fi
+          if release=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,url); then
+            jq -e '.isPrerelease | not' <<< "$release" > /dev/null
+            if jq -e '.isDraft' <<< "$release" > /dev/null; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$tag" --verify-tag \
+                --notes-file "$notes" --draft=false
+            else
+              jq -r '.url' <<< "$release"
+            fi
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "$tag" --verify-tag --notes-file "$notes"
+          fi

@@ -4,6 +4,18 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   verify:
@@ -12,6 +24,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Check that the release PR is up to date
+        if: >-
+          github.event_name == 'pull_request' && !inputs.ref &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == 'github-actions[bot]' &&
+          startsWith(github.event.pull_request.head.ref, 'release/v')
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$(git rev-parse 'HEAD^{tree}')" != "$(git rev-parse "$HEAD_SHA^{tree}")" ]]; then
+            echo "::error::Prepare this version again from updated main before merging."
+            exit 1
+          fi
 
       - uses: actions/setup-go@v5
         with:
@@ -35,20 +63,24 @@ jobs:
       - name: Buf lint
         run: pnpm proto:lint
 
-      - name: Check both released wire baselines
+      - name: Check all released Protobuf baselines
         run: |
           baseline_dir=$(mktemp -d)
           trap 'rm -rf "$baseline_dir"' EXIT
-          for tag in v0.1.1 v0.2.0; do
+          tags=$(node .github/scripts/release.mjs tags)
+          while IFS= read -r tag; do
+            [[ -n "$tag" ]] || continue
+            echo "Checking $tag"
             mkdir "$baseline_dir/$tag"
             git archive "$tag" buf.yaml proto | tar -x -C "$baseline_dir/$tag"
             pnpm exec buf breaking --against "$baseline_dir/$tag"
-          done
+          done <<< "$tags"
 
       - name: Regenerate & verify gen/ is clean
         run: |
           pnpm proto:gen
           git diff --exit-code -- gen/
+          test -z "$(git ls-files --others --exclude-standard -- gen/)"
 
       - name: Build TypeScript package & run Go + TS cross-language tests
         run: |
