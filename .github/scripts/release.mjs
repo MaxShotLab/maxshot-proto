@@ -45,22 +45,6 @@ function checkTag(version, mode) {
   }
 }
 
-function updateReadme(readme, tag) {
-  const examples = [
-    /^git -C proto checkout v\d+\.\d+\.\d+$/gm,
-    /^require github\.com\/MaxShotLab\/maxshot-proto v\d+\.\d+\.\d+$/gm,
-    /^go get github\.com\/MaxShotLab\/maxshot-proto@v\d+\.\d+\.\d+$/gm,
-    /"github:MaxShotLab\/maxshot-proto#v\d+\.\d+\.\d+"/g,
-  ];
-  for (const example of examples) {
-    if ([...readme.matchAll(example)].length !== 1) {
-      throw new Error(`Expected exactly one README example matching ${example}.`);
-    }
-    readme = readme.replace(example, match => match.replace(/v\d+\.\d+\.\d+/, tag));
-  }
-  return readme;
-}
-
 function changelogSection(changelog, tag) {
   const sections = changelog.split(/(?=^## )/m);
   const section = sections.find(part => part.startsWith(`## ${tag}\n`));
@@ -71,7 +55,6 @@ function prepare(version, notesPath) {
   checkTag(version, 'prepare');
   const tag = `v${version}`;
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
-  const readme = updateReadme(readFileSync('README.md', 'utf8'), tag);
   const notes = readFileSync(notesPath, 'utf8').trim().replace(/^## /gm, '### ');
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   const firstSection = changelog.indexOf('\n## ');
@@ -81,7 +64,6 @@ function prepare(version, notesPath) {
 
   manifest.version = version;
   writeFileSync('package.json', `${JSON.stringify(manifest, null, 2)}\n`);
-  writeFileSync('README.md', readme);
   writeFileSync('CHANGELOG.md', [intro.trimEnd(), `## ${tag}\n\n${notes}`, ...kept.map(section => section.trimEnd())].join('\n\n') + '\n');
 }
 
@@ -89,10 +71,9 @@ function releaseNotes(version) {
   checkTag(version, 'publish');
   const tag = `v${version}`;
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
-  const readme = readFileSync('README.md', 'utf8');
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   const notes = changelogSection(changelog, tag);
-  if (manifest.version !== version || updateReadme(readme, tag) !== readme || !notes) {
+  if (manifest.version !== version || !notes) {
     throw new Error(`Release metadata does not match ${tag}.`);
   }
   return notes;
