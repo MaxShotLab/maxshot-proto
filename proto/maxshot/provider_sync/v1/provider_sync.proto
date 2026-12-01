@@ -434,6 +434,36 @@ message BudgetPolicy {
   repeated maxshot.common.v1.BudgetPeriodRule business_studio_periods = 5;
 }
 
+// OpenRouterPublicMediaModel carries display data from the public OpenRouter
+// source for a model in the enclosing snapshot. It is not execution metadata.
+message OpenRouterPublicMediaModel {
+  string model_id = 1; // Exact CustomerModelRecord.model_id used for Gateway scope checks.
+  // UTF-8 JSON object containing the original public declaration with verified
+  // detail and endpoint documents. Bytes retain numeric precision and extensions.
+  // Provider must exclude secrets, internal URLs, and private routing metadata.
+  // A missing or expired detail/endpoint may be absent or null; an empty verified
+  // endpoint list is represented by an empty JSON array.
+  bytes public_model_json = 2;
+}
+
+message OpenRouterPublicMediaIssue {
+  string model_id = 1; // Empty for a category-wide issue; scoped issues use a snapshot model ID.
+  string code = 2; // Public machine-readable code; never include raw errors, URL, or headers.
+}
+
+// OpenRouterPublicMediaCatalog is the public projection of one modality's
+// background-refreshed source cache. A present category with no models is a
+// verified empty result. An absent or expired category is unavailable.
+message OpenRouterPublicMediaCatalog {
+  maxshot.common.v1.Modality modality = 1; // IMAGE or VIDEO only; at most one category per modality.
+  int64 fetched_at_unix_ms = 2; // Oldest included listing evidence.
+  int64 refreshed_at_unix_ms = 3;
+  int64 expires_at_unix_ms = 4; // Earliest included listing/detail/endpoint expiry and at most fetched_at + 30 minutes.
+  bool complete = 5; // False when some verified data cannot be provided; valid items may still be returned.
+  repeated OpenRouterPublicMediaModel models = 6; // One entry per model ID in this category.
+  repeated OpenRouterPublicMediaIssue issues = 7;
+}
+
 message CatalogSnapshot {
   string catalog_version = 1;
   int64 generated_at_unix_ms = 2;
@@ -447,6 +477,9 @@ message CatalogSnapshot {
   BudgetPolicy budget_policy = 10;
   repeated SourceGroupRecord source_groups = 11;
   repeated ModelTierOverrideRecord model_tier_overrides = 12;
+  // Optional public display projection bound to this catalog_version. Gateway
+  // still enforces model visibility, eligible Offerings, freshness and redaction.
+  repeated OpenRouterPublicMediaCatalog openrouter_public_media_catalogs = 13;
 }
 
 message WatchSyncEventsRequest {

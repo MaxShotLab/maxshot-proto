@@ -1013,6 +1013,50 @@ export interface BudgetPolicy {
   businessStudioPeriods: BudgetPeriodRule[];
 }
 
+/**
+ * OpenRouterPublicMediaModel carries display data from the public OpenRouter
+ * source for a model in the enclosing snapshot. It is not execution metadata.
+ */
+export interface OpenRouterPublicMediaModel {
+  /** Exact CustomerModelRecord.model_id used for Gateway scope checks. */
+  modelId: string;
+  /**
+   * UTF-8 JSON object containing the original public declaration with verified
+   * detail and endpoint documents. Bytes retain numeric precision and extensions.
+   * Provider must exclude secrets, internal URLs, and private routing metadata.
+   * A missing or expired detail/endpoint may be absent or null; an empty verified
+   * endpoint list is represented by an empty JSON array.
+   */
+  publicModelJson: Buffer;
+}
+
+export interface OpenRouterPublicMediaIssue {
+  /** Empty for a category-wide issue; scoped issues use a snapshot model ID. */
+  modelId: string;
+  /** Public machine-readable code; never include raw errors, URL, or headers. */
+  code: string;
+}
+
+/**
+ * OpenRouterPublicMediaCatalog is the public projection of one modality's
+ * background-refreshed source cache. A present category with no models is a
+ * verified empty result. An absent or expired category is unavailable.
+ */
+export interface OpenRouterPublicMediaCatalog {
+  /** IMAGE or VIDEO only; at most one category per modality. */
+  modality: Modality;
+  /** Oldest included listing evidence. */
+  fetchedAtUnixMs: bigint;
+  refreshedAtUnixMs: bigint;
+  /** Earliest included listing/detail/endpoint expiry and at most fetched_at + 30 minutes. */
+  expiresAtUnixMs: bigint;
+  /** False when some verified data cannot be provided; valid items may still be returned. */
+  complete: boolean;
+  /** One entry per model ID in this category. */
+  models: OpenRouterPublicMediaModel[];
+  issues: OpenRouterPublicMediaIssue[];
+}
+
 export interface CatalogSnapshot {
   catalogVersion: string;
   generatedAtUnixMs: bigint;
@@ -1026,6 +1070,11 @@ export interface CatalogSnapshot {
   budgetPolicy?: BudgetPolicy | undefined;
   sourceGroups: SourceGroupRecord[];
   modelTierOverrides: ModelTierOverrideRecord[];
+  /**
+   * Optional public display projection bound to this catalog_version. Gateway
+   * still enforces model visibility, eligible Offerings, freshness and redaction.
+   */
+  openrouterPublicMediaCatalogs: OpenRouterPublicMediaCatalog[];
 }
 
 export interface WatchSyncEventsRequest {
@@ -7026,6 +7075,392 @@ export const BudgetPolicy: MessageFns<BudgetPolicy> = {
   },
 };
 
+function createBaseOpenRouterPublicMediaModel(): OpenRouterPublicMediaModel {
+  return { modelId: "", publicModelJson: Buffer.alloc(0) };
+}
+
+export const OpenRouterPublicMediaModel: MessageFns<OpenRouterPublicMediaModel> = {
+  encode(message: OpenRouterPublicMediaModel, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.modelId !== "") {
+      writer.uint32(10).string(message.modelId);
+    }
+    if (message.publicModelJson.length !== 0) {
+      writer.uint32(18).bytes(message.publicModelJson);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OpenRouterPublicMediaModel {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOpenRouterPublicMediaModel();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.modelId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.publicModelJson = Buffer.from(reader.bytes());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OpenRouterPublicMediaModel {
+    return {
+      modelId: isSet(object.modelId)
+        ? globalThis.String(object.modelId)
+        : isSet(object.model_id)
+        ? globalThis.String(object.model_id)
+        : "",
+      publicModelJson: isSet(object.publicModelJson)
+        ? Buffer.from(bytesFromBase64(object.publicModelJson))
+        : isSet(object.public_model_json)
+        ? Buffer.from(bytesFromBase64(object.public_model_json))
+        : Buffer.alloc(0),
+    };
+  },
+
+  toJSON(message: OpenRouterPublicMediaModel): unknown {
+    const obj: any = {};
+    if (message.modelId !== "") {
+      obj.modelId = message.modelId;
+    }
+    if (message.publicModelJson.length !== 0) {
+      obj.publicModelJson = base64FromBytes(message.publicModelJson);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OpenRouterPublicMediaModel>, I>>(base?: I): OpenRouterPublicMediaModel {
+    return OpenRouterPublicMediaModel.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OpenRouterPublicMediaModel>, I>>(object: I): OpenRouterPublicMediaModel {
+    const message = createBaseOpenRouterPublicMediaModel();
+    message.modelId = object.modelId ?? "";
+    message.publicModelJson = object.publicModelJson ?? Buffer.alloc(0);
+    return message;
+  },
+};
+
+function createBaseOpenRouterPublicMediaIssue(): OpenRouterPublicMediaIssue {
+  return { modelId: "", code: "" };
+}
+
+export const OpenRouterPublicMediaIssue: MessageFns<OpenRouterPublicMediaIssue> = {
+  encode(message: OpenRouterPublicMediaIssue, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.modelId !== "") {
+      writer.uint32(10).string(message.modelId);
+    }
+    if (message.code !== "") {
+      writer.uint32(18).string(message.code);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OpenRouterPublicMediaIssue {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOpenRouterPublicMediaIssue();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.modelId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.code = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OpenRouterPublicMediaIssue {
+    return {
+      modelId: isSet(object.modelId)
+        ? globalThis.String(object.modelId)
+        : isSet(object.model_id)
+        ? globalThis.String(object.model_id)
+        : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+    };
+  },
+
+  toJSON(message: OpenRouterPublicMediaIssue): unknown {
+    const obj: any = {};
+    if (message.modelId !== "") {
+      obj.modelId = message.modelId;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OpenRouterPublicMediaIssue>, I>>(base?: I): OpenRouterPublicMediaIssue {
+    return OpenRouterPublicMediaIssue.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OpenRouterPublicMediaIssue>, I>>(object: I): OpenRouterPublicMediaIssue {
+    const message = createBaseOpenRouterPublicMediaIssue();
+    message.modelId = object.modelId ?? "";
+    message.code = object.code ?? "";
+    return message;
+  },
+};
+
+function createBaseOpenRouterPublicMediaCatalog(): OpenRouterPublicMediaCatalog {
+  return {
+    modality: 0,
+    fetchedAtUnixMs: 0n,
+    refreshedAtUnixMs: 0n,
+    expiresAtUnixMs: 0n,
+    complete: false,
+    models: [],
+    issues: [],
+  };
+}
+
+export const OpenRouterPublicMediaCatalog: MessageFns<OpenRouterPublicMediaCatalog> = {
+  encode(message: OpenRouterPublicMediaCatalog, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.modality !== 0) {
+      writer.uint32(8).int32(message.modality);
+    }
+    if (message.fetchedAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.fetchedAtUnixMs) !== message.fetchedAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.fetchedAtUnixMs of type int64 too large");
+      }
+      writer.uint32(16).int64(message.fetchedAtUnixMs);
+    }
+    if (message.refreshedAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.refreshedAtUnixMs) !== message.refreshedAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.refreshedAtUnixMs of type int64 too large");
+      }
+      writer.uint32(24).int64(message.refreshedAtUnixMs);
+    }
+    if (message.expiresAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.expiresAtUnixMs) !== message.expiresAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.expiresAtUnixMs of type int64 too large");
+      }
+      writer.uint32(32).int64(message.expiresAtUnixMs);
+    }
+    if (message.complete !== false) {
+      writer.uint32(40).bool(message.complete);
+    }
+    for (const v of message.models) {
+      OpenRouterPublicMediaModel.encode(v!, writer.uint32(50).fork()).join();
+    }
+    for (const v of message.issues) {
+      OpenRouterPublicMediaIssue.encode(v!, writer.uint32(58).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OpenRouterPublicMediaCatalog {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOpenRouterPublicMediaCatalog();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.modality = reader.int32() as any;
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.fetchedAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.refreshedAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.expiresAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.complete = reader.bool();
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.models.push(OpenRouterPublicMediaModel.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.issues.push(OpenRouterPublicMediaIssue.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OpenRouterPublicMediaCatalog {
+    return {
+      modality: isSet(object.modality) ? modalityFromJSON(object.modality) : 0,
+      fetchedAtUnixMs: isSet(object.fetchedAtUnixMs)
+        ? BigInt(object.fetchedAtUnixMs)
+        : isSet(object.fetched_at_unix_ms)
+        ? BigInt(object.fetched_at_unix_ms)
+        : 0n,
+      refreshedAtUnixMs: isSet(object.refreshedAtUnixMs)
+        ? BigInt(object.refreshedAtUnixMs)
+        : isSet(object.refreshed_at_unix_ms)
+        ? BigInt(object.refreshed_at_unix_ms)
+        : 0n,
+      expiresAtUnixMs: isSet(object.expiresAtUnixMs)
+        ? BigInt(object.expiresAtUnixMs)
+        : isSet(object.expires_at_unix_ms)
+        ? BigInt(object.expires_at_unix_ms)
+        : 0n,
+      complete: isSet(object.complete) ? globalThis.Boolean(object.complete) : false,
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => OpenRouterPublicMediaModel.fromJSON(e))
+        : [],
+      issues: globalThis.Array.isArray(object?.issues)
+        ? object.issues.map((e: any) => OpenRouterPublicMediaIssue.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: OpenRouterPublicMediaCatalog): unknown {
+    const obj: any = {};
+    if (message.modality !== 0) {
+      obj.modality = modalityToJSON(message.modality);
+    }
+    if (message.fetchedAtUnixMs !== 0n) {
+      obj.fetchedAtUnixMs = message.fetchedAtUnixMs.toString();
+    }
+    if (message.refreshedAtUnixMs !== 0n) {
+      obj.refreshedAtUnixMs = message.refreshedAtUnixMs.toString();
+    }
+    if (message.expiresAtUnixMs !== 0n) {
+      obj.expiresAtUnixMs = message.expiresAtUnixMs.toString();
+    }
+    if (message.complete !== false) {
+      obj.complete = message.complete;
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => OpenRouterPublicMediaModel.toJSON(e));
+    }
+    if (message.issues?.length) {
+      obj.issues = message.issues.map((e) => OpenRouterPublicMediaIssue.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OpenRouterPublicMediaCatalog>, I>>(base?: I): OpenRouterPublicMediaCatalog {
+    return OpenRouterPublicMediaCatalog.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OpenRouterPublicMediaCatalog>, I>>(object: I): OpenRouterPublicMediaCatalog {
+    const message = createBaseOpenRouterPublicMediaCatalog();
+    message.modality = object.modality ?? 0;
+    message.fetchedAtUnixMs = (object.fetchedAtUnixMs !== undefined && object.fetchedAtUnixMs !== null)
+      ? BigInt(object.fetchedAtUnixMs)
+      : 0n;
+    message.refreshedAtUnixMs = (object.refreshedAtUnixMs !== undefined && object.refreshedAtUnixMs !== null)
+      ? BigInt(object.refreshedAtUnixMs)
+      : 0n;
+    message.expiresAtUnixMs = (object.expiresAtUnixMs !== undefined && object.expiresAtUnixMs !== null)
+      ? BigInt(object.expiresAtUnixMs)
+      : 0n;
+    message.complete = object.complete ?? false;
+    message.models = object.models?.map((e) => OpenRouterPublicMediaModel.fromPartial(e)) || [];
+    message.issues = object.issues?.map((e) => OpenRouterPublicMediaIssue.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 function createBaseCatalogSnapshot(): CatalogSnapshot {
   return {
     catalogVersion: "",
@@ -7040,6 +7475,7 @@ function createBaseCatalogSnapshot(): CatalogSnapshot {
     budgetPolicy: undefined,
     sourceGroups: [],
     modelTierOverrides: [],
+    openrouterPublicMediaCatalogs: [],
   };
 }
 
@@ -7083,6 +7519,9 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     }
     for (const v of message.modelTierOverrides) {
       ModelTierOverrideRecord.encode(v!, writer.uint32(98).fork()).join();
+    }
+    for (const v of message.openrouterPublicMediaCatalogs) {
+      OpenRouterPublicMediaCatalog.encode(v!, writer.uint32(106).fork()).join();
     }
     return writer;
   },
@@ -7196,6 +7635,14 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
             message.modelTierOverrides.push(ModelTierOverrideRecord.decode(reader, reader.uint32()));
             continue;
           }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.openrouterPublicMediaCatalogs.push(OpenRouterPublicMediaCatalog.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -7258,6 +7705,11 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
         : globalThis.Array.isArray(object?.model_tier_overrides)
         ? object.model_tier_overrides.map((e: any) => ModelTierOverrideRecord.fromJSON(e))
         : [],
+      openrouterPublicMediaCatalogs: globalThis.Array.isArray(object?.openrouterPublicMediaCatalogs)
+        ? object.openrouterPublicMediaCatalogs.map((e: any) => OpenRouterPublicMediaCatalog.fromJSON(e))
+        : globalThis.Array.isArray(object?.openrouter_public_media_catalogs)
+        ? object.openrouter_public_media_catalogs.map((e: any) => OpenRouterPublicMediaCatalog.fromJSON(e))
+        : [],
     };
   },
 
@@ -7299,6 +7751,11 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     if (message.modelTierOverrides?.length) {
       obj.modelTierOverrides = message.modelTierOverrides.map((e) => ModelTierOverrideRecord.toJSON(e));
     }
+    if (message.openrouterPublicMediaCatalogs?.length) {
+      obj.openrouterPublicMediaCatalogs = message.openrouterPublicMediaCatalogs.map((e) =>
+        OpenRouterPublicMediaCatalog.toJSON(e)
+      );
+    }
     return obj;
   },
 
@@ -7325,6 +7782,8 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
       : undefined;
     message.sourceGroups = object.sourceGroups?.map((e) => SourceGroupRecord.fromPartial(e)) || [];
     message.modelTierOverrides = object.modelTierOverrides?.map((e) => ModelTierOverrideRecord.fromPartial(e)) || [];
+    message.openrouterPublicMediaCatalogs =
+      object.openrouterPublicMediaCatalogs?.map((e) => OpenRouterPublicMediaCatalog.fromPartial(e)) || [];
     return message;
   },
 };
