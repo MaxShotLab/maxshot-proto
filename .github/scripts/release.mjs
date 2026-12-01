@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const readmeVersionLine = /^PROTO_TAG=.*$/gm;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const tags = () => git('tag', '--list', 'v*', '--sort=-version:refname')
   .split('\n')
@@ -51,10 +52,18 @@ function changelogSection(changelog, tag) {
   return section?.slice(`## ${tag}\n`.length).trim();
 }
 
+function readmeWithTag(readme, tag) {
+  if ([...readme.matchAll(readmeVersionLine)].length !== 1) {
+    throw new Error('Expected exactly one PROTO_TAG assignment in README.md.');
+  }
+  return readme.replace(readmeVersionLine, `PROTO_TAG=${tag}`);
+}
+
 function prepare(version, notesPath) {
   checkTag(version, 'prepare');
   const tag = `v${version}`;
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+  const readme = readmeWithTag(readFileSync('README.md', 'utf8'), tag);
   const notes = readFileSync(notesPath, 'utf8').trim().replace(/^## /gm, '### ');
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   const firstSection = changelog.indexOf('\n## ');
@@ -64,6 +73,7 @@ function prepare(version, notesPath) {
 
   manifest.version = version;
   writeFileSync('package.json', `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync('README.md', readme);
   writeFileSync('CHANGELOG.md', [intro.trimEnd(), `## ${tag}\n\n${notes}`, ...kept.map(section => section.trimEnd())].join('\n\n') + '\n');
 }
 
@@ -71,9 +81,10 @@ function releaseNotes(version) {
   checkTag(version, 'publish');
   const tag = `v${version}`;
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+  const readme = readFileSync('README.md', 'utf8');
   const changelog = readFileSync('CHANGELOG.md', 'utf8');
   const notes = changelogSection(changelog, tag);
-  if (manifest.version !== version || !notes) {
+  if (manifest.version !== version || readmeWithTag(readme, tag) !== readme || !notes) {
     throw new Error(`Release metadata does not match ${tag}.`);
   }
   return notes;
