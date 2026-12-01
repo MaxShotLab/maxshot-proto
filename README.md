@@ -109,6 +109,13 @@ go get "github.com/MaxShotLab/maxshot-proto@$PROTO_TAG"
 
 #### TypeScript 仓库引入（拉取时会自动执行 `prepare` 编译 `dist/`）
 
+如果业务仓库使用 pnpm 10，先在其 `pnpm-workspace.yaml` 的 `onlyBuiltDependencies` 中加入 `@maxshot/proto`，授权构建这个 Git 依赖。已有条目可以保留。
+
+```yaml
+onlyBuiltDependencies:
+  - "@maxshot/proto"
+```
+
 ```bash
 pnpm add "github:MaxShotLab/maxshot-proto#$PROTO_TAG" '@grpc/grpc-js@^1.12.4'
 ```
