@@ -48,12 +48,10 @@ maxshot-proto/
 
 ## 2. 安装与引用方式
 
-在业务仓库根目录执行下面的命令，取得最新正式 tag。若需要指定版本，将 `PROTO_TAG` 设为 [Tags 页面](https://github.com/MaxShotLab/maxshot-proto/tags) 上已有的 tag。后续命令会将依赖固定到选中的版本。
+先在终端设置推荐安装版本，再在同一个终端运行下方对应的安装命令。版本 PR 会更新此处的默认值。如需指定其他版本，可使用 [Tags 页面](https://github.com/MaxShotLab/maxshot-proto/tags) 上已有的 tag。
 
 ```bash
-PROTO_TAG=$(git ls-remote --tags --refs --sort=-version:refname https://github.com/MaxShotLab/maxshot-proto.git |
-  awk '$2 ~ /^refs\/tags\/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { sub(/^refs\/tags\//, "", $2); print $2; exit }')
-: "${PROTO_TAG:?No stable proto tag found}"
+PROTO_TAG=v0.4.0
 ```
 
 ### 方式一（推荐）：Git Submodule 挂载至 `./proto`（单仓自包含文档 + 免私库凭据构建）
@@ -452,7 +450,7 @@ make test
 
 ## 5. 发布版本
 
-1. 打开 [Actions → Release](https://github.com/MaxShotLab/maxshot-proto/actions/workflows/release.yml)，点击右上方 **Run workflow**，选择 `main`，在 **Stable version without v (prepare a release PR)** 填写完整版本号（例如 `0.4.0`），**Merged release PR number (retry publishing)** 留空。再点击表单里的 **Run workflow**。CI 会检查版本号并创建或更新版本 PR，同步 `package.json` 和 [CHANGELOG.md](./CHANGELOG.md)。
+1. 打开 [Actions → Release](https://github.com/MaxShotLab/maxshot-proto/actions/workflows/release.yml)，点击右上方 **Run workflow**，在 **Use workflow from** 保留 `main`，在 **Stable version without v (prepare a release PR)** 填写完整版本号（例如 `0.4.0`），**Merged release PR number (retry publishing)** 留空。再点击表单里的 **Run workflow**。CI 会检查版本号并创建或更新版本 PR，同步 `package.json`、本 README 的推荐安装 tag 和 [CHANGELOG.md](./CHANGELOG.md)。
 2. 核对版本 PR 的变更说明和 CI 结果。如果 GitHub 提示批准自动创建的 PR 所触发的工作流，先点击 **Approve workflows to run**。如 `main` 已合入其他改动，先用同一个版本号重新运行发布准备，再审核并手动合并版本 PR。
 3. 版本 PR 合并后，CI 在实际合入的提交上运行完整校验。通过后，GitHub Actions 在该提交创建 tag 和 GitHub Release。日常功能 PR 的合并会运行常规 CI。
 
