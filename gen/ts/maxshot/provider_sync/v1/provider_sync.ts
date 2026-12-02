@@ -226,6 +226,7 @@ export enum SyncEventKind {
   SYNC_EVENT_KIND_HEARTBEAT = 1,
   SYNC_EVENT_KIND_CATALOG_PUBLISHED = 2,
   SYNC_EVENT_KIND_CREDENTIALS_UPDATED = 3,
+  SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED = 4,
   UNRECOGNIZED = -1,
 }
 
@@ -243,6 +244,9 @@ export function syncEventKindFromJSON(object: any): SyncEventKind {
     case 3:
     case "SYNC_EVENT_KIND_CREDENTIALS_UPDATED":
       return SyncEventKind.SYNC_EVENT_KIND_CREDENTIALS_UPDATED;
+    case 4:
+    case "SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED":
+      return SyncEventKind.SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -260,7 +264,252 @@ export function syncEventKindToJSON(object: SyncEventKind): string {
       return "SYNC_EVENT_KIND_CATALOG_PUBLISHED";
     case SyncEventKind.SYNC_EVENT_KIND_CREDENTIALS_UPDATED:
       return "SYNC_EVENT_KIND_CREDENTIALS_UPDATED";
+    case SyncEventKind.SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED:
+      return "SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED";
     case SyncEventKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum PricingSourceKind {
+  PRICING_SOURCE_KIND_UNSPECIFIED = 0,
+  PRICING_SOURCE_KIND_AUTOMATIC_FEED = 1,
+  PRICING_SOURCE_KIND_MANUAL_VERIFIED = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function pricingSourceKindFromJSON(object: any): PricingSourceKind {
+  switch (object) {
+    case 0:
+    case "PRICING_SOURCE_KIND_UNSPECIFIED":
+      return PricingSourceKind.PRICING_SOURCE_KIND_UNSPECIFIED;
+    case 1:
+    case "PRICING_SOURCE_KIND_AUTOMATIC_FEED":
+      return PricingSourceKind.PRICING_SOURCE_KIND_AUTOMATIC_FEED;
+    case 2:
+    case "PRICING_SOURCE_KIND_MANUAL_VERIFIED":
+      return PricingSourceKind.PRICING_SOURCE_KIND_MANUAL_VERIFIED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PricingSourceKind.UNRECOGNIZED;
+  }
+}
+
+export function pricingSourceKindToJSON(object: PricingSourceKind): string {
+  switch (object) {
+    case PricingSourceKind.PRICING_SOURCE_KIND_UNSPECIFIED:
+      return "PRICING_SOURCE_KIND_UNSPECIFIED";
+    case PricingSourceKind.PRICING_SOURCE_KIND_AUTOMATIC_FEED:
+      return "PRICING_SOURCE_KIND_AUTOMATIC_FEED";
+    case PricingSourceKind.PRICING_SOURCE_KIND_MANUAL_VERIFIED:
+      return "PRICING_SOURCE_KIND_MANUAL_VERIFIED";
+    case PricingSourceKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum TierAssignmentBasis {
+  TIER_ASSIGNMENT_BASIS_UNSPECIFIED = 0,
+  TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE = 1,
+  TIER_ASSIGNMENT_BASIS_GROUP_RULE = 2,
+  TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE = 3,
+  TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT = 4,
+  TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM = 5,
+  UNRECOGNIZED = -1,
+}
+
+export function tierAssignmentBasisFromJSON(object: any): TierAssignmentBasis {
+  switch (object) {
+    case 0:
+    case "TIER_ASSIGNMENT_BASIS_UNSPECIFIED":
+      return TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_UNSPECIFIED;
+    case 1:
+    case "TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE":
+      return TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE;
+    case 2:
+    case "TIER_ASSIGNMENT_BASIS_GROUP_RULE":
+      return TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_GROUP_RULE;
+    case 3:
+    case "TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE":
+      return TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE;
+    case 4:
+    case "TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT":
+      return TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT;
+    case 5:
+    case "TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM":
+      return TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TierAssignmentBasis.UNRECOGNIZED;
+  }
+}
+
+export function tierAssignmentBasisToJSON(object: TierAssignmentBasis): string {
+  switch (object) {
+    case TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_UNSPECIFIED:
+      return "TIER_ASSIGNMENT_BASIS_UNSPECIFIED";
+    case TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE:
+      return "TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE";
+    case TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_GROUP_RULE:
+      return "TIER_ASSIGNMENT_BASIS_GROUP_RULE";
+    case TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE:
+      return "TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE";
+    case TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT:
+      return "TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT";
+    case TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM:
+      return "TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM";
+    case TierAssignmentBasis.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum PriceAdjustmentKind {
+  PRICE_ADJUSTMENT_KIND_UNSPECIFIED = 0,
+  PRICE_ADJUSTMENT_KIND_REGULAR = 1,
+  PRICE_ADJUSTMENT_KIND_MARKUP = 2,
+  PRICE_ADJUSTMENT_KIND_DISCOUNT = 3,
+  PRICE_ADJUSTMENT_KIND_CAMPAIGN = 4,
+  PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER = 5,
+  UNRECOGNIZED = -1,
+}
+
+export function priceAdjustmentKindFromJSON(object: any): PriceAdjustmentKind {
+  switch (object) {
+    case 0:
+    case "PRICE_ADJUSTMENT_KIND_UNSPECIFIED":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_UNSPECIFIED;
+    case 1:
+    case "PRICE_ADJUSTMENT_KIND_REGULAR":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_REGULAR;
+    case 2:
+    case "PRICE_ADJUSTMENT_KIND_MARKUP":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_MARKUP;
+    case 3:
+    case "PRICE_ADJUSTMENT_KIND_DISCOUNT":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_DISCOUNT;
+    case 4:
+    case "PRICE_ADJUSTMENT_KIND_CAMPAIGN":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_CAMPAIGN;
+    case 5:
+    case "PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PriceAdjustmentKind.UNRECOGNIZED;
+  }
+}
+
+export function priceAdjustmentKindToJSON(object: PriceAdjustmentKind): string {
+  switch (object) {
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_UNSPECIFIED:
+      return "PRICE_ADJUSTMENT_KIND_UNSPECIFIED";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_REGULAR:
+      return "PRICE_ADJUSTMENT_KIND_REGULAR";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_MARKUP:
+      return "PRICE_ADJUSTMENT_KIND_MARKUP";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_DISCOUNT:
+      return "PRICE_ADJUSTMENT_KIND_DISCOUNT";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_CAMPAIGN:
+      return "PRICE_ADJUSTMENT_KIND_CAMPAIGN";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER:
+      return "PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER";
+    case PriceAdjustmentKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum SubsidyExitRule {
+  SUBSIDY_EXIT_RULE_UNSPECIFIED = 0,
+  SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE = 1,
+  SUBSIDY_EXIT_RULE_PAUSE_OFFERING = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function subsidyExitRuleFromJSON(object: any): SubsidyExitRule {
+  switch (object) {
+    case 0:
+    case "SUBSIDY_EXIT_RULE_UNSPECIFIED":
+      return SubsidyExitRule.SUBSIDY_EXIT_RULE_UNSPECIFIED;
+    case 1:
+    case "SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE":
+      return SubsidyExitRule.SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE;
+    case 2:
+    case "SUBSIDY_EXIT_RULE_PAUSE_OFFERING":
+      return SubsidyExitRule.SUBSIDY_EXIT_RULE_PAUSE_OFFERING;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SubsidyExitRule.UNRECOGNIZED;
+  }
+}
+
+export function subsidyExitRuleToJSON(object: SubsidyExitRule): string {
+  switch (object) {
+    case SubsidyExitRule.SUBSIDY_EXIT_RULE_UNSPECIFIED:
+      return "SUBSIDY_EXIT_RULE_UNSPECIFIED";
+    case SubsidyExitRule.SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE:
+      return "SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE";
+    case SubsidyExitRule.SUBSIDY_EXIT_RULE_PAUSE_OFFERING:
+      return "SUBSIDY_EXIT_RULE_PAUSE_OFFERING";
+    case SubsidyExitRule.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum SubsidyCampaignStatus {
+  SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED = 0,
+  SUBSIDY_CAMPAIGN_STATUS_ACTIVE = 1,
+  SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED = 2,
+  SUBSIDY_CAMPAIGN_STATUS_EXPIRED = 3,
+  SUBSIDY_CAMPAIGN_STATUS_CLOSED = 4,
+  UNRECOGNIZED = -1,
+}
+
+export function subsidyCampaignStatusFromJSON(object: any): SubsidyCampaignStatus {
+  switch (object) {
+    case 0:
+    case "SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED;
+    case 1:
+    case "SUBSIDY_CAMPAIGN_STATUS_ACTIVE":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_ACTIVE;
+    case 2:
+    case "SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED;
+    case 3:
+    case "SUBSIDY_CAMPAIGN_STATUS_EXPIRED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXPIRED;
+    case 4:
+    case "SUBSIDY_CAMPAIGN_STATUS_CLOSED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_CLOSED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SubsidyCampaignStatus.UNRECOGNIZED;
+  }
+}
+
+export function subsidyCampaignStatusToJSON(object: SubsidyCampaignStatus): string {
+  switch (object) {
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED:
+      return "SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_ACTIVE:
+      return "SUBSIDY_CAMPAIGN_STATUS_ACTIVE";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED:
+      return "SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXPIRED:
+      return "SUBSIDY_CAMPAIGN_STATUS_EXPIRED";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_CLOSED:
+      return "SUBSIDY_CAMPAIGN_STATUS_CLOSED";
+    case SubsidyCampaignStatus.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
   }
@@ -867,6 +1116,7 @@ export interface CustomerModelRecord {
   outputModalities: string[];
   mediaCapability?: MediaModelCapabilitySpec | undefined;
   mediaSafetyPolicy?: MediaSafetyPolicy | undefined;
+  freeModelLabeled?: boolean | undefined;
 }
 
 /** ObservedPerformanceSummary embeds 7-day rolling Maxshot-observed performance into CatalogSnapshot (PRV-R18, PRV-R34). */
@@ -885,12 +1135,26 @@ export interface ObservedPerformanceSummary {
   p95Ms: bigint;
 }
 
+export interface DynamicUpstreamRoutingPolicy {
+  enforceRequireParameters: boolean;
+  enforceDataCollectionDeny: boolean;
+  allowedUpstreamProviders: string[];
+  ignoredUpstreamProviders: string[];
+  requiredQuantizations: string[];
+  maxPriceCard?: RateCard | undefined;
+  zeroRetentionSubsetRestricted: boolean;
+  zeroRetentionCapabilities: string[];
+  zeroRetentionSupportedParameters: string[];
+  zeroRetentionContextTokens?: bigint | undefined;
+  zeroRetentionMaxOutputTokens?: bigint | undefined;
+}
+
 export interface OfferingRecord {
   offeringId: string;
   providerId: string;
   modelId: string;
   variantLabel: string;
-  /** openai-compat | anthropic-native | google-native | openrouter-pinned | media-async */
+  /** openai-compat | anthropic-native | google-native | openrouter-pinned | openrouter-dynamic | media-async */
   protocolAdapter: string;
   endpointUrl: string;
   nativeModelId: string;
@@ -941,6 +1205,82 @@ export interface OfferingRecord {
     | undefined;
   /** A positive value at most 86400 tightens the Gateway control-plane outage limit. Absent uses 86400. */
   maxControlPlaneOutageSeconds?: number | undefined;
+  dynamicRoutingPolicy?: DynamicUpstreamRoutingPolicy | undefined;
+  pricingSourceKind?: PricingSourceKind | undefined;
+  priceVerifiedAtUnixMs?: bigint | undefined;
+  priceExpiresAtUnixMs?: bigint | undefined;
+  freeQuotaEligible?:
+    | boolean
+    | undefined;
+  /**
+   * Optional commercial price adjustment. customer_rate_card and markup_multiplier_dec (>= 1.0)
+   * always remain the approved non-subsidized regular baseline for instant exit fallback.
+   */
+  priceAdjustment?: OfferingPriceAdjustment | undefined;
+  coldStartObservation?: boolean | undefined;
+  offeringBudgetPeriods: BudgetPeriodRule[];
+}
+
+/**
+ * OfferingPriceAdjustment carries markup/promotional/subsidy pricing overlays.
+ * internal_reason is strictly for internal audit/operations and must never be exposed by public BFF endpoints.
+ */
+export interface OfferingPriceAdjustment {
+  adjustmentVersion: string;
+  kind: PriceAdjustmentKind;
+  publicLabel: string;
+  internalReason: string;
+  startsAtUnixMs?: bigint | undefined;
+  endsAtUnixMs?: bigint | undefined;
+  subsidyCampaignId: string;
+  subsidyCampaignVersion: string;
+  activityMultiplierDec: string;
+  activityRateCard?: RateCard | undefined;
+}
+
+export interface SubsidyCampaignRecord {
+  campaignId: string;
+  campaignVersion: string;
+  offeringIds: string[];
+  totalBudgetMicroUsd: bigint;
+  startsAtUnixMs: bigint;
+  endsAtUnixMs: bigint;
+  exitRule: SubsidyExitRule;
+  status: SubsidyCampaignStatus;
+  subsidyHoldBufferBps?: number | undefined;
+  studioQuoteTtlSeconds: number;
+  maxUnsubmittedQuotesPerAccountModel: number;
+  maxUnsubmittedQuotesPerAccount: number;
+}
+
+export interface SubsidyCampaignUsageSummary {
+  campaignId: string;
+  campaignVersion: string;
+  asOfUnixMs: bigint;
+  settledSubsidyMicroUsd: bigint;
+  inFlightReservedSubsidyMicroUsd: bigint;
+  activeQuoteReservedSubsidyMicroUsd: bigint;
+  promotionalDiscountMicroUsd: bigint;
+  failedAttemptCostMicroUsd: bigint;
+  subsidyOverrunDiscrepancyMicroUsd: bigint;
+  budgetExhausted: boolean;
+}
+
+export interface MediaTierReferenceTask {
+  requestedOutputs: number;
+  size: string;
+  resolution: string;
+  quality: string;
+  durationSeconds: number;
+  mediaAttributes: KeyValueAttribute[];
+}
+
+export interface TierMemberEvidence {
+  modelId: string;
+  basis: TierAssignmentBasis;
+  percentileDec?: string | undefined;
+  matchedRuleId: string;
+  comparableBaseCostUsdDec: string;
 }
 
 /**
@@ -959,6 +1299,9 @@ export interface TierGroupRecord {
   sourceGroupIds: string[];
   fixedModelIds: string[];
   excludedModelIds: string[];
+  memberEvidences: TierMemberEvidence[];
+  premiumAbovePct?: number | undefined;
+  mediaReferenceTask?: MediaTierReferenceTask | undefined;
 }
 
 export interface SourceGroupRecord {
@@ -986,6 +1329,7 @@ export interface CuratedModelItem {
   recommended: boolean;
   badgeLabel: string;
   tags: string[];
+  category?: string | undefined;
 }
 
 export interface CurationConfig {
@@ -995,6 +1339,7 @@ export interface CurationConfig {
   studioImageModels: CuratedModelItem[];
   studioVideoDefaultModelId: string;
   studioVideoModels: CuratedModelItem[];
+  curationVersion?: string | undefined;
 }
 
 export interface AutoPoolEntry {
@@ -1075,6 +1420,26 @@ export interface CatalogSnapshot {
    * still enforces model visibility, eligible Offerings, freshness and redaction.
    */
   openrouterPublicMediaCatalogs: OpenRouterPublicMediaCatalog[];
+  tierMembershipFingerprint?: string | undefined;
+  subsidyCampaigns: SubsidyCampaignRecord[];
+}
+
+export interface OfferingPriceFreshness {
+  offeringId: string;
+  providerRateCardVersion: string;
+  customerRateCardVersion: string;
+  priceVerifiedAtUnixMs: bigint;
+  priceExpiresAtUnixMs: bigint;
+}
+
+export interface GetPriceFreshnessSnapshotRequest {
+  priceFreshnessRevision: string;
+}
+
+export interface GetPriceFreshnessSnapshotResponse {
+  priceFreshnessRevision: string;
+  generatedAtUnixMs: bigint;
+  items: OfferingPriceFreshness[];
 }
 
 export interface WatchSyncEventsRequest {
@@ -1083,6 +1448,7 @@ export interface WatchSyncEventsRequest {
   nodeRole: string;
   lastSeenCatalogVersion: string;
   lastSeenCredentialRevision: string;
+  lastSeenPriceFreshnessRevision?: string | undefined;
 }
 
 export interface WatchSyncEventsResponse {
@@ -1090,6 +1456,8 @@ export interface WatchSyncEventsResponse {
   latestCatalogVersion: string;
   latestCredentialRevision: string;
   publishedAtUnixMs: bigint;
+  latestPriceFreshnessRevision?: string | undefined;
+  tierMembershipChanged?: boolean | undefined;
 }
 
 export interface ReportNodeSyncStateRequest {
@@ -1098,6 +1466,9 @@ export interface ReportNodeSyncStateRequest {
   appliedCatalogVersion: string;
   appliedCredentialRevision: string;
   reportedAtUnixMs: bigint;
+  billingActiveCatalogVersion?: string | undefined;
+  appliedPriceFreshnessRevision?: string | undefined;
+  dispatchGateAligned?: boolean | undefined;
 }
 
 export interface ReportNodeSyncStateResponse {
@@ -1108,6 +1479,7 @@ export interface ReportNodeSyncStateResponse {
     | undefined;
   /** Returned only to identities authorized to receive credential revisions. */
   latestCredentialRevision?: string | undefined;
+  latestPriceFreshnessRevision?: string | undefined;
 }
 
 export interface GetCatalogSnapshotRequest {
@@ -1237,6 +1609,8 @@ export interface ReportOfferingMetricsRequest {
   batchId: string;
   gatewayNodeId: string;
   metrics: OfferingWindowMetric[];
+  /** Point-in-time campaign usage summaries pushed authoritatively by gateway-billing / gateway-finance. */
+  subsidyCampaignSummaries: SubsidyCampaignUsageSummary[];
 }
 
 export interface ReportOfferingMetricsResponse {
@@ -1293,6 +1667,10 @@ export interface AttemptSettlementRecord {
   attemptNumber: number;
   providerGenerationId: string;
   httpStatus: number;
+  subsidyCampaignId?: string | undefined;
+  subsidyCampaignVersion?: string | undefined;
+  settledSubsidyMicroUsd?: bigint | undefined;
+  promotionalDiscountMicroUsd?: bigint | undefined;
 }
 
 export interface ListOfferingAttemptRecordsRequest {
@@ -1329,12 +1707,16 @@ export interface ApplyProviderDisputeAdjustmentRequest {
   reason: string;
   operatorId: string;
   resolvedAtUnixMs: bigint;
+  linkedRequestIds: string[];
+  windowStartUnixMs?: bigint | undefined;
+  windowEndUnixMs?: bigint | undefined;
 }
 
 export interface ApplyProviderDisputeAdjustmentResponse {
   applied: boolean;
   discrepancyLedgerEntryId: string;
   updatedStatementStatus: string;
+  updatedPayableMicroUsd?: bigint | undefined;
 }
 
 function createBaseMediaResolutionPriceEntry(): MediaResolutionPriceEntry {
@@ -4250,6 +4632,7 @@ function createBaseCustomerModelRecord(): CustomerModelRecord {
     outputModalities: [],
     mediaCapability: undefined,
     mediaSafetyPolicy: undefined,
+    freeModelLabeled: undefined,
   };
 }
 
@@ -4299,6 +4682,9 @@ export const CustomerModelRecord: MessageFns<CustomerModelRecord> = {
     }
     if (message.mediaSafetyPolicy !== undefined) {
       MediaSafetyPolicy.encode(message.mediaSafetyPolicy, writer.uint32(114).fork()).join();
+    }
+    if (message.freeModelLabeled !== undefined) {
+      writer.uint32(120).bool(message.freeModelLabeled);
     }
     return writer;
   },
@@ -4428,6 +4814,14 @@ export const CustomerModelRecord: MessageFns<CustomerModelRecord> = {
             message.mediaSafetyPolicy = MediaSafetyPolicy.decode(reader, reader.uint32());
             continue;
           }
+          case 15: {
+            if (tag !== 120) {
+              break;
+            }
+
+            message.freeModelLabeled = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -4500,6 +4894,11 @@ export const CustomerModelRecord: MessageFns<CustomerModelRecord> = {
         : isSet(object.media_safety_policy)
         ? MediaSafetyPolicy.fromJSON(object.media_safety_policy)
         : undefined,
+      freeModelLabeled: isSet(object.freeModelLabeled)
+        ? globalThis.Boolean(object.freeModelLabeled)
+        : isSet(object.free_model_labeled)
+        ? globalThis.Boolean(object.free_model_labeled)
+        : undefined,
     };
   },
 
@@ -4547,6 +4946,9 @@ export const CustomerModelRecord: MessageFns<CustomerModelRecord> = {
     if (message.mediaSafetyPolicy !== undefined) {
       obj.mediaSafetyPolicy = MediaSafetyPolicy.toJSON(message.mediaSafetyPolicy);
     }
+    if (message.freeModelLabeled !== undefined) {
+      obj.freeModelLabeled = message.freeModelLabeled;
+    }
     return obj;
   },
 
@@ -4576,6 +4978,7 @@ export const CustomerModelRecord: MessageFns<CustomerModelRecord> = {
     message.mediaSafetyPolicy = (object.mediaSafetyPolicy !== undefined && object.mediaSafetyPolicy !== null)
       ? MediaSafetyPolicy.fromPartial(object.mediaSafetyPolicy)
       : undefined;
+    message.freeModelLabeled = object.freeModelLabeled ?? undefined;
     return message;
   },
 };
@@ -4841,6 +5244,309 @@ export const ObservedPerformanceSummary: MessageFns<ObservedPerformanceSummary> 
   },
 };
 
+function createBaseDynamicUpstreamRoutingPolicy(): DynamicUpstreamRoutingPolicy {
+  return {
+    enforceRequireParameters: false,
+    enforceDataCollectionDeny: false,
+    allowedUpstreamProviders: [],
+    ignoredUpstreamProviders: [],
+    requiredQuantizations: [],
+    maxPriceCard: undefined,
+    zeroRetentionSubsetRestricted: false,
+    zeroRetentionCapabilities: [],
+    zeroRetentionSupportedParameters: [],
+    zeroRetentionContextTokens: undefined,
+    zeroRetentionMaxOutputTokens: undefined,
+  };
+}
+
+export const DynamicUpstreamRoutingPolicy: MessageFns<DynamicUpstreamRoutingPolicy> = {
+  encode(message: DynamicUpstreamRoutingPolicy, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.enforceRequireParameters !== false) {
+      writer.uint32(8).bool(message.enforceRequireParameters);
+    }
+    if (message.enforceDataCollectionDeny !== false) {
+      writer.uint32(16).bool(message.enforceDataCollectionDeny);
+    }
+    for (const v of message.allowedUpstreamProviders) {
+      writer.uint32(26).string(v!);
+    }
+    for (const v of message.ignoredUpstreamProviders) {
+      writer.uint32(34).string(v!);
+    }
+    for (const v of message.requiredQuantizations) {
+      writer.uint32(42).string(v!);
+    }
+    if (message.maxPriceCard !== undefined) {
+      RateCard.encode(message.maxPriceCard, writer.uint32(50).fork()).join();
+    }
+    if (message.zeroRetentionSubsetRestricted !== false) {
+      writer.uint32(56).bool(message.zeroRetentionSubsetRestricted);
+    }
+    for (const v of message.zeroRetentionCapabilities) {
+      writer.uint32(66).string(v!);
+    }
+    for (const v of message.zeroRetentionSupportedParameters) {
+      writer.uint32(74).string(v!);
+    }
+    if (message.zeroRetentionContextTokens !== undefined) {
+      if (BigInt.asIntN(64, message.zeroRetentionContextTokens) !== message.zeroRetentionContextTokens) {
+        throw new globalThis.Error(
+          "value provided for field message.zeroRetentionContextTokens of type int64 too large",
+        );
+      }
+      writer.uint32(80).int64(message.zeroRetentionContextTokens);
+    }
+    if (message.zeroRetentionMaxOutputTokens !== undefined) {
+      if (BigInt.asIntN(64, message.zeroRetentionMaxOutputTokens) !== message.zeroRetentionMaxOutputTokens) {
+        throw new globalThis.Error(
+          "value provided for field message.zeroRetentionMaxOutputTokens of type int64 too large",
+        );
+      }
+      writer.uint32(88).int64(message.zeroRetentionMaxOutputTokens);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DynamicUpstreamRoutingPolicy {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDynamicUpstreamRoutingPolicy();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.enforceRequireParameters = reader.bool();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.enforceDataCollectionDeny = reader.bool();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.allowedUpstreamProviders.push(reader.string());
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.ignoredUpstreamProviders.push(reader.string());
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.requiredQuantizations.push(reader.string());
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.maxPriceCard = RateCard.decode(reader, reader.uint32());
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.zeroRetentionSubsetRestricted = reader.bool();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.zeroRetentionCapabilities.push(reader.string());
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.zeroRetentionSupportedParameters.push(reader.string());
+            continue;
+          }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.zeroRetentionContextTokens = reader.int64() as bigint;
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.zeroRetentionMaxOutputTokens = reader.int64() as bigint;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): DynamicUpstreamRoutingPolicy {
+    return {
+      enforceRequireParameters: isSet(object.enforceRequireParameters)
+        ? globalThis.Boolean(object.enforceRequireParameters)
+        : isSet(object.enforce_require_parameters)
+        ? globalThis.Boolean(object.enforce_require_parameters)
+        : false,
+      enforceDataCollectionDeny: isSet(object.enforceDataCollectionDeny)
+        ? globalThis.Boolean(object.enforceDataCollectionDeny)
+        : isSet(object.enforce_data_collection_deny)
+        ? globalThis.Boolean(object.enforce_data_collection_deny)
+        : false,
+      allowedUpstreamProviders: globalThis.Array.isArray(object?.allowedUpstreamProviders)
+        ? object.allowedUpstreamProviders.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.allowed_upstream_providers)
+        ? object.allowed_upstream_providers.map((e: any) => globalThis.String(e))
+        : [],
+      ignoredUpstreamProviders: globalThis.Array.isArray(object?.ignoredUpstreamProviders)
+        ? object.ignoredUpstreamProviders.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.ignored_upstream_providers)
+        ? object.ignored_upstream_providers.map((e: any) => globalThis.String(e))
+        : [],
+      requiredQuantizations: globalThis.Array.isArray(object?.requiredQuantizations)
+        ? object.requiredQuantizations.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.required_quantizations)
+        ? object.required_quantizations.map((e: any) => globalThis.String(e))
+        : [],
+      maxPriceCard: isSet(object.maxPriceCard)
+        ? RateCard.fromJSON(object.maxPriceCard)
+        : isSet(object.max_price_card)
+        ? RateCard.fromJSON(object.max_price_card)
+        : undefined,
+      zeroRetentionSubsetRestricted: isSet(object.zeroRetentionSubsetRestricted)
+        ? globalThis.Boolean(object.zeroRetentionSubsetRestricted)
+        : isSet(object.zero_retention_subset_restricted)
+        ? globalThis.Boolean(object.zero_retention_subset_restricted)
+        : false,
+      zeroRetentionCapabilities: globalThis.Array.isArray(object?.zeroRetentionCapabilities)
+        ? object.zeroRetentionCapabilities.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.zero_retention_capabilities)
+        ? object.zero_retention_capabilities.map((e: any) => globalThis.String(e))
+        : [],
+      zeroRetentionSupportedParameters: globalThis.Array.isArray(object?.zeroRetentionSupportedParameters)
+        ? object.zeroRetentionSupportedParameters.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.zero_retention_supported_parameters)
+        ? object.zero_retention_supported_parameters.map((e: any) => globalThis.String(e))
+        : [],
+      zeroRetentionContextTokens: isSet(object.zeroRetentionContextTokens)
+        ? BigInt(object.zeroRetentionContextTokens)
+        : isSet(object.zero_retention_context_tokens)
+        ? BigInt(object.zero_retention_context_tokens)
+        : undefined,
+      zeroRetentionMaxOutputTokens: isSet(object.zeroRetentionMaxOutputTokens)
+        ? BigInt(object.zeroRetentionMaxOutputTokens)
+        : isSet(object.zero_retention_max_output_tokens)
+        ? BigInt(object.zero_retention_max_output_tokens)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DynamicUpstreamRoutingPolicy): unknown {
+    const obj: any = {};
+    if (message.enforceRequireParameters !== false) {
+      obj.enforceRequireParameters = message.enforceRequireParameters;
+    }
+    if (message.enforceDataCollectionDeny !== false) {
+      obj.enforceDataCollectionDeny = message.enforceDataCollectionDeny;
+    }
+    if (message.allowedUpstreamProviders?.length) {
+      obj.allowedUpstreamProviders = message.allowedUpstreamProviders;
+    }
+    if (message.ignoredUpstreamProviders?.length) {
+      obj.ignoredUpstreamProviders = message.ignoredUpstreamProviders;
+    }
+    if (message.requiredQuantizations?.length) {
+      obj.requiredQuantizations = message.requiredQuantizations;
+    }
+    if (message.maxPriceCard !== undefined) {
+      obj.maxPriceCard = RateCard.toJSON(message.maxPriceCard);
+    }
+    if (message.zeroRetentionSubsetRestricted !== false) {
+      obj.zeroRetentionSubsetRestricted = message.zeroRetentionSubsetRestricted;
+    }
+    if (message.zeroRetentionCapabilities?.length) {
+      obj.zeroRetentionCapabilities = message.zeroRetentionCapabilities;
+    }
+    if (message.zeroRetentionSupportedParameters?.length) {
+      obj.zeroRetentionSupportedParameters = message.zeroRetentionSupportedParameters;
+    }
+    if (message.zeroRetentionContextTokens !== undefined) {
+      obj.zeroRetentionContextTokens = message.zeroRetentionContextTokens.toString();
+    }
+    if (message.zeroRetentionMaxOutputTokens !== undefined) {
+      obj.zeroRetentionMaxOutputTokens = message.zeroRetentionMaxOutputTokens.toString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<DynamicUpstreamRoutingPolicy>, I>>(base?: I): DynamicUpstreamRoutingPolicy {
+    return DynamicUpstreamRoutingPolicy.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<DynamicUpstreamRoutingPolicy>, I>>(object: I): DynamicUpstreamRoutingPolicy {
+    const message = createBaseDynamicUpstreamRoutingPolicy();
+    message.enforceRequireParameters = object.enforceRequireParameters ?? false;
+    message.enforceDataCollectionDeny = object.enforceDataCollectionDeny ?? false;
+    message.allowedUpstreamProviders = object.allowedUpstreamProviders?.map((e) => e) || [];
+    message.ignoredUpstreamProviders = object.ignoredUpstreamProviders?.map((e) => e) || [];
+    message.requiredQuantizations = object.requiredQuantizations?.map((e) => e) || [];
+    message.maxPriceCard = (object.maxPriceCard !== undefined && object.maxPriceCard !== null)
+      ? RateCard.fromPartial(object.maxPriceCard)
+      : undefined;
+    message.zeroRetentionSubsetRestricted = object.zeroRetentionSubsetRestricted ?? false;
+    message.zeroRetentionCapabilities = object.zeroRetentionCapabilities?.map((e) => e) || [];
+    message.zeroRetentionSupportedParameters = object.zeroRetentionSupportedParameters?.map((e) => e) || [];
+    message.zeroRetentionContextTokens =
+      (object.zeroRetentionContextTokens !== undefined && object.zeroRetentionContextTokens !== null)
+        ? BigInt(object.zeroRetentionContextTokens)
+        : undefined;
+    message.zeroRetentionMaxOutputTokens =
+      (object.zeroRetentionMaxOutputTokens !== undefined && object.zeroRetentionMaxOutputTokens !== null)
+        ? BigInt(object.zeroRetentionMaxOutputTokens)
+        : undefined;
+    return message;
+  },
+};
+
 function createBaseOfferingRecord(): OfferingRecord {
   return {
     offeringId: "",
@@ -4885,6 +5591,14 @@ function createBaseOfferingRecord(): OfferingRecord {
     serverTools: [],
     mediaOfferingSpec: undefined,
     maxControlPlaneOutageSeconds: undefined,
+    dynamicRoutingPolicy: undefined,
+    pricingSourceKind: undefined,
+    priceVerifiedAtUnixMs: undefined,
+    priceExpiresAtUnixMs: undefined,
+    freeQuotaEligible: undefined,
+    priceAdjustment: undefined,
+    coldStartObservation: undefined,
+    offeringBudgetPeriods: [],
   };
 }
 
@@ -5033,6 +5747,36 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
     }
     if (message.maxControlPlaneOutageSeconds !== undefined) {
       writer.uint32(336).uint32(message.maxControlPlaneOutageSeconds);
+    }
+    if (message.dynamicRoutingPolicy !== undefined) {
+      DynamicUpstreamRoutingPolicy.encode(message.dynamicRoutingPolicy, writer.uint32(346).fork()).join();
+    }
+    if (message.pricingSourceKind !== undefined) {
+      writer.uint32(352).int32(message.pricingSourceKind);
+    }
+    if (message.priceVerifiedAtUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.priceVerifiedAtUnixMs) !== message.priceVerifiedAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.priceVerifiedAtUnixMs of type int64 too large");
+      }
+      writer.uint32(360).int64(message.priceVerifiedAtUnixMs);
+    }
+    if (message.priceExpiresAtUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.priceExpiresAtUnixMs) !== message.priceExpiresAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.priceExpiresAtUnixMs of type int64 too large");
+      }
+      writer.uint32(368).int64(message.priceExpiresAtUnixMs);
+    }
+    if (message.freeQuotaEligible !== undefined) {
+      writer.uint32(376).bool(message.freeQuotaEligible);
+    }
+    if (message.priceAdjustment !== undefined) {
+      OfferingPriceAdjustment.encode(message.priceAdjustment, writer.uint32(386).fork()).join();
+    }
+    if (message.coldStartObservation !== undefined) {
+      writer.uint32(392).bool(message.coldStartObservation);
+    }
+    for (const v of message.offeringBudgetPeriods) {
+      BudgetPeriodRule.encode(v!, writer.uint32(402).fork()).join();
     }
     return writer;
   },
@@ -5386,6 +6130,70 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
             message.maxControlPlaneOutageSeconds = reader.uint32();
             continue;
           }
+          case 43: {
+            if (tag !== 346) {
+              break;
+            }
+
+            message.dynamicRoutingPolicy = DynamicUpstreamRoutingPolicy.decode(reader, reader.uint32());
+            continue;
+          }
+          case 44: {
+            if (tag !== 352) {
+              break;
+            }
+
+            message.pricingSourceKind = reader.int32() as any;
+            continue;
+          }
+          case 45: {
+            if (tag !== 360) {
+              break;
+            }
+
+            message.priceVerifiedAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 46: {
+            if (tag !== 368) {
+              break;
+            }
+
+            message.priceExpiresAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 47: {
+            if (tag !== 376) {
+              break;
+            }
+
+            message.freeQuotaEligible = reader.bool();
+            continue;
+          }
+          case 48: {
+            if (tag !== 386) {
+              break;
+            }
+
+            message.priceAdjustment = OfferingPriceAdjustment.decode(reader, reader.uint32());
+            continue;
+          }
+          case 49: {
+            if (tag !== 392) {
+              break;
+            }
+
+            message.coldStartObservation = reader.bool();
+            continue;
+          }
+          case 50: {
+            if (tag !== 402) {
+              break;
+            }
+
+            message.offeringBudgetPeriods.push(BudgetPeriodRule.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -5608,6 +6416,46 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
         : isSet(object.max_control_plane_outage_seconds)
         ? globalThis.Number(object.max_control_plane_outage_seconds)
         : undefined,
+      dynamicRoutingPolicy: isSet(object.dynamicRoutingPolicy)
+        ? DynamicUpstreamRoutingPolicy.fromJSON(object.dynamicRoutingPolicy)
+        : isSet(object.dynamic_routing_policy)
+        ? DynamicUpstreamRoutingPolicy.fromJSON(object.dynamic_routing_policy)
+        : undefined,
+      pricingSourceKind: isSet(object.pricingSourceKind)
+        ? pricingSourceKindFromJSON(object.pricingSourceKind)
+        : isSet(object.pricing_source_kind)
+        ? pricingSourceKindFromJSON(object.pricing_source_kind)
+        : undefined,
+      priceVerifiedAtUnixMs: isSet(object.priceVerifiedAtUnixMs)
+        ? BigInt(object.priceVerifiedAtUnixMs)
+        : isSet(object.price_verified_at_unix_ms)
+        ? BigInt(object.price_verified_at_unix_ms)
+        : undefined,
+      priceExpiresAtUnixMs: isSet(object.priceExpiresAtUnixMs)
+        ? BigInt(object.priceExpiresAtUnixMs)
+        : isSet(object.price_expires_at_unix_ms)
+        ? BigInt(object.price_expires_at_unix_ms)
+        : undefined,
+      freeQuotaEligible: isSet(object.freeQuotaEligible)
+        ? globalThis.Boolean(object.freeQuotaEligible)
+        : isSet(object.free_quota_eligible)
+        ? globalThis.Boolean(object.free_quota_eligible)
+        : undefined,
+      priceAdjustment: isSet(object.priceAdjustment)
+        ? OfferingPriceAdjustment.fromJSON(object.priceAdjustment)
+        : isSet(object.price_adjustment)
+        ? OfferingPriceAdjustment.fromJSON(object.price_adjustment)
+        : undefined,
+      coldStartObservation: isSet(object.coldStartObservation)
+        ? globalThis.Boolean(object.coldStartObservation)
+        : isSet(object.cold_start_observation)
+        ? globalThis.Boolean(object.cold_start_observation)
+        : undefined,
+      offeringBudgetPeriods: globalThis.Array.isArray(object?.offeringBudgetPeriods)
+        ? object.offeringBudgetPeriods.map((e: any) => BudgetPeriodRule.fromJSON(e))
+        : globalThis.Array.isArray(object?.offering_budget_periods)
+        ? object.offering_budget_periods.map((e: any) => BudgetPeriodRule.fromJSON(e))
+        : [],
     };
   },
 
@@ -5739,6 +6587,30 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
     if (message.maxControlPlaneOutageSeconds !== undefined) {
       obj.maxControlPlaneOutageSeconds = Math.round(message.maxControlPlaneOutageSeconds);
     }
+    if (message.dynamicRoutingPolicy !== undefined) {
+      obj.dynamicRoutingPolicy = DynamicUpstreamRoutingPolicy.toJSON(message.dynamicRoutingPolicy);
+    }
+    if (message.pricingSourceKind !== undefined) {
+      obj.pricingSourceKind = pricingSourceKindToJSON(message.pricingSourceKind);
+    }
+    if (message.priceVerifiedAtUnixMs !== undefined) {
+      obj.priceVerifiedAtUnixMs = message.priceVerifiedAtUnixMs.toString();
+    }
+    if (message.priceExpiresAtUnixMs !== undefined) {
+      obj.priceExpiresAtUnixMs = message.priceExpiresAtUnixMs.toString();
+    }
+    if (message.freeQuotaEligible !== undefined) {
+      obj.freeQuotaEligible = message.freeQuotaEligible;
+    }
+    if (message.priceAdjustment !== undefined) {
+      obj.priceAdjustment = OfferingPriceAdjustment.toJSON(message.priceAdjustment);
+    }
+    if (message.coldStartObservation !== undefined) {
+      obj.coldStartObservation = message.coldStartObservation;
+    }
+    if (message.offeringBudgetPeriods?.length) {
+      obj.offeringBudgetPeriods = message.offeringBudgetPeriods.map((e) => BudgetPeriodRule.toJSON(e));
+    }
     return obj;
   },
 
@@ -5813,6 +6685,1239 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
       ? MediaOfferingSpec.fromPartial(object.mediaOfferingSpec)
       : undefined;
     message.maxControlPlaneOutageSeconds = object.maxControlPlaneOutageSeconds ?? undefined;
+    message.dynamicRoutingPolicy = (object.dynamicRoutingPolicy !== undefined && object.dynamicRoutingPolicy !== null)
+      ? DynamicUpstreamRoutingPolicy.fromPartial(object.dynamicRoutingPolicy)
+      : undefined;
+    message.pricingSourceKind = object.pricingSourceKind ?? undefined;
+    message.priceVerifiedAtUnixMs =
+      (object.priceVerifiedAtUnixMs !== undefined && object.priceVerifiedAtUnixMs !== null)
+        ? BigInt(object.priceVerifiedAtUnixMs)
+        : undefined;
+    message.priceExpiresAtUnixMs = (object.priceExpiresAtUnixMs !== undefined && object.priceExpiresAtUnixMs !== null)
+      ? BigInt(object.priceExpiresAtUnixMs)
+      : undefined;
+    message.freeQuotaEligible = object.freeQuotaEligible ?? undefined;
+    message.priceAdjustment = (object.priceAdjustment !== undefined && object.priceAdjustment !== null)
+      ? OfferingPriceAdjustment.fromPartial(object.priceAdjustment)
+      : undefined;
+    message.coldStartObservation = object.coldStartObservation ?? undefined;
+    message.offeringBudgetPeriods = object.offeringBudgetPeriods?.map((e) => BudgetPeriodRule.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseOfferingPriceAdjustment(): OfferingPriceAdjustment {
+  return {
+    adjustmentVersion: "",
+    kind: 0,
+    publicLabel: "",
+    internalReason: "",
+    startsAtUnixMs: undefined,
+    endsAtUnixMs: undefined,
+    subsidyCampaignId: "",
+    subsidyCampaignVersion: "",
+    activityMultiplierDec: "",
+    activityRateCard: undefined,
+  };
+}
+
+export const OfferingPriceAdjustment: MessageFns<OfferingPriceAdjustment> = {
+  encode(message: OfferingPriceAdjustment, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.adjustmentVersion !== "") {
+      writer.uint32(10).string(message.adjustmentVersion);
+    }
+    if (message.kind !== 0) {
+      writer.uint32(16).int32(message.kind);
+    }
+    if (message.publicLabel !== "") {
+      writer.uint32(26).string(message.publicLabel);
+    }
+    if (message.internalReason !== "") {
+      writer.uint32(34).string(message.internalReason);
+    }
+    if (message.startsAtUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.startsAtUnixMs) !== message.startsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.startsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(40).int64(message.startsAtUnixMs);
+    }
+    if (message.endsAtUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.endsAtUnixMs) !== message.endsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.endsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(48).int64(message.endsAtUnixMs);
+    }
+    if (message.subsidyCampaignId !== "") {
+      writer.uint32(58).string(message.subsidyCampaignId);
+    }
+    if (message.subsidyCampaignVersion !== "") {
+      writer.uint32(66).string(message.subsidyCampaignVersion);
+    }
+    if (message.activityMultiplierDec !== "") {
+      writer.uint32(74).string(message.activityMultiplierDec);
+    }
+    if (message.activityRateCard !== undefined) {
+      RateCard.encode(message.activityRateCard, writer.uint32(82).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OfferingPriceAdjustment {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOfferingPriceAdjustment();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.adjustmentVersion = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.kind = reader.int32() as any;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.publicLabel = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.internalReason = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.startsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.endsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.subsidyCampaignId = reader.string();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.subsidyCampaignVersion = reader.string();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.activityMultiplierDec = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.activityRateCard = RateCard.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OfferingPriceAdjustment {
+    return {
+      adjustmentVersion: isSet(object.adjustmentVersion)
+        ? globalThis.String(object.adjustmentVersion)
+        : isSet(object.adjustment_version)
+        ? globalThis.String(object.adjustment_version)
+        : "",
+      kind: isSet(object.kind) ? priceAdjustmentKindFromJSON(object.kind) : 0,
+      publicLabel: isSet(object.publicLabel)
+        ? globalThis.String(object.publicLabel)
+        : isSet(object.public_label)
+        ? globalThis.String(object.public_label)
+        : "",
+      internalReason: isSet(object.internalReason)
+        ? globalThis.String(object.internalReason)
+        : isSet(object.internal_reason)
+        ? globalThis.String(object.internal_reason)
+        : "",
+      startsAtUnixMs: isSet(object.startsAtUnixMs)
+        ? BigInt(object.startsAtUnixMs)
+        : isSet(object.starts_at_unix_ms)
+        ? BigInt(object.starts_at_unix_ms)
+        : undefined,
+      endsAtUnixMs: isSet(object.endsAtUnixMs)
+        ? BigInt(object.endsAtUnixMs)
+        : isSet(object.ends_at_unix_ms)
+        ? BigInt(object.ends_at_unix_ms)
+        : undefined,
+      subsidyCampaignId: isSet(object.subsidyCampaignId)
+        ? globalThis.String(object.subsidyCampaignId)
+        : isSet(object.subsidy_campaign_id)
+        ? globalThis.String(object.subsidy_campaign_id)
+        : "",
+      subsidyCampaignVersion: isSet(object.subsidyCampaignVersion)
+        ? globalThis.String(object.subsidyCampaignVersion)
+        : isSet(object.subsidy_campaign_version)
+        ? globalThis.String(object.subsidy_campaign_version)
+        : "",
+      activityMultiplierDec: isSet(object.activityMultiplierDec)
+        ? globalThis.String(object.activityMultiplierDec)
+        : isSet(object.activity_multiplier_dec)
+        ? globalThis.String(object.activity_multiplier_dec)
+        : "",
+      activityRateCard: isSet(object.activityRateCard)
+        ? RateCard.fromJSON(object.activityRateCard)
+        : isSet(object.activity_rate_card)
+        ? RateCard.fromJSON(object.activity_rate_card)
+        : undefined,
+    };
+  },
+
+  toJSON(message: OfferingPriceAdjustment): unknown {
+    const obj: any = {};
+    if (message.adjustmentVersion !== "") {
+      obj.adjustmentVersion = message.adjustmentVersion;
+    }
+    if (message.kind !== 0) {
+      obj.kind = priceAdjustmentKindToJSON(message.kind);
+    }
+    if (message.publicLabel !== "") {
+      obj.publicLabel = message.publicLabel;
+    }
+    if (message.internalReason !== "") {
+      obj.internalReason = message.internalReason;
+    }
+    if (message.startsAtUnixMs !== undefined) {
+      obj.startsAtUnixMs = message.startsAtUnixMs.toString();
+    }
+    if (message.endsAtUnixMs !== undefined) {
+      obj.endsAtUnixMs = message.endsAtUnixMs.toString();
+    }
+    if (message.subsidyCampaignId !== "") {
+      obj.subsidyCampaignId = message.subsidyCampaignId;
+    }
+    if (message.subsidyCampaignVersion !== "") {
+      obj.subsidyCampaignVersion = message.subsidyCampaignVersion;
+    }
+    if (message.activityMultiplierDec !== "") {
+      obj.activityMultiplierDec = message.activityMultiplierDec;
+    }
+    if (message.activityRateCard !== undefined) {
+      obj.activityRateCard = RateCard.toJSON(message.activityRateCard);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OfferingPriceAdjustment>, I>>(base?: I): OfferingPriceAdjustment {
+    return OfferingPriceAdjustment.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OfferingPriceAdjustment>, I>>(object: I): OfferingPriceAdjustment {
+    const message = createBaseOfferingPriceAdjustment();
+    message.adjustmentVersion = object.adjustmentVersion ?? "";
+    message.kind = object.kind ?? 0;
+    message.publicLabel = object.publicLabel ?? "";
+    message.internalReason = object.internalReason ?? "";
+    message.startsAtUnixMs = (object.startsAtUnixMs !== undefined && object.startsAtUnixMs !== null)
+      ? BigInt(object.startsAtUnixMs)
+      : undefined;
+    message.endsAtUnixMs = (object.endsAtUnixMs !== undefined && object.endsAtUnixMs !== null)
+      ? BigInt(object.endsAtUnixMs)
+      : undefined;
+    message.subsidyCampaignId = object.subsidyCampaignId ?? "";
+    message.subsidyCampaignVersion = object.subsidyCampaignVersion ?? "";
+    message.activityMultiplierDec = object.activityMultiplierDec ?? "";
+    message.activityRateCard = (object.activityRateCard !== undefined && object.activityRateCard !== null)
+      ? RateCard.fromPartial(object.activityRateCard)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseSubsidyCampaignRecord(): SubsidyCampaignRecord {
+  return {
+    campaignId: "",
+    campaignVersion: "",
+    offeringIds: [],
+    totalBudgetMicroUsd: 0n,
+    startsAtUnixMs: 0n,
+    endsAtUnixMs: 0n,
+    exitRule: 0,
+    status: 0,
+    subsidyHoldBufferBps: undefined,
+    studioQuoteTtlSeconds: 0,
+    maxUnsubmittedQuotesPerAccountModel: 0,
+    maxUnsubmittedQuotesPerAccount: 0,
+  };
+}
+
+export const SubsidyCampaignRecord: MessageFns<SubsidyCampaignRecord> = {
+  encode(message: SubsidyCampaignRecord, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.campaignId !== "") {
+      writer.uint32(10).string(message.campaignId);
+    }
+    if (message.campaignVersion !== "") {
+      writer.uint32(18).string(message.campaignVersion);
+    }
+    for (const v of message.offeringIds) {
+      writer.uint32(26).string(v!);
+    }
+    if (message.totalBudgetMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.totalBudgetMicroUsd) !== message.totalBudgetMicroUsd) {
+        throw new globalThis.Error("value provided for field message.totalBudgetMicroUsd of type int64 too large");
+      }
+      writer.uint32(32).int64(message.totalBudgetMicroUsd);
+    }
+    if (message.startsAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.startsAtUnixMs) !== message.startsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.startsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(40).int64(message.startsAtUnixMs);
+    }
+    if (message.endsAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.endsAtUnixMs) !== message.endsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.endsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(48).int64(message.endsAtUnixMs);
+    }
+    if (message.exitRule !== 0) {
+      writer.uint32(56).int32(message.exitRule);
+    }
+    if (message.status !== 0) {
+      writer.uint32(64).int32(message.status);
+    }
+    if (message.subsidyHoldBufferBps !== undefined) {
+      writer.uint32(72).int32(message.subsidyHoldBufferBps);
+    }
+    if (message.studioQuoteTtlSeconds !== 0) {
+      writer.uint32(80).int32(message.studioQuoteTtlSeconds);
+    }
+    if (message.maxUnsubmittedQuotesPerAccountModel !== 0) {
+      writer.uint32(88).int32(message.maxUnsubmittedQuotesPerAccountModel);
+    }
+    if (message.maxUnsubmittedQuotesPerAccount !== 0) {
+      writer.uint32(96).int32(message.maxUnsubmittedQuotesPerAccount);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SubsidyCampaignRecord {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSubsidyCampaignRecord();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.campaignId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.campaignVersion = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.offeringIds.push(reader.string());
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.totalBudgetMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.startsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.endsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.exitRule = reader.int32() as any;
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.status = reader.int32() as any;
+            continue;
+          }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.subsidyHoldBufferBps = reader.int32();
+            continue;
+          }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.studioQuoteTtlSeconds = reader.int32();
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.maxUnsubmittedQuotesPerAccountModel = reader.int32();
+            continue;
+          }
+          case 12: {
+            if (tag !== 96) {
+              break;
+            }
+
+            message.maxUnsubmittedQuotesPerAccount = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): SubsidyCampaignRecord {
+    return {
+      campaignId: isSet(object.campaignId)
+        ? globalThis.String(object.campaignId)
+        : isSet(object.campaign_id)
+        ? globalThis.String(object.campaign_id)
+        : "",
+      campaignVersion: isSet(object.campaignVersion)
+        ? globalThis.String(object.campaignVersion)
+        : isSet(object.campaign_version)
+        ? globalThis.String(object.campaign_version)
+        : "",
+      offeringIds: globalThis.Array.isArray(object?.offeringIds)
+        ? object.offeringIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.offering_ids)
+        ? object.offering_ids.map((e: any) => globalThis.String(e))
+        : [],
+      totalBudgetMicroUsd: isSet(object.totalBudgetMicroUsd)
+        ? BigInt(object.totalBudgetMicroUsd)
+        : isSet(object.total_budget_micro_usd)
+        ? BigInt(object.total_budget_micro_usd)
+        : 0n,
+      startsAtUnixMs: isSet(object.startsAtUnixMs)
+        ? BigInt(object.startsAtUnixMs)
+        : isSet(object.starts_at_unix_ms)
+        ? BigInt(object.starts_at_unix_ms)
+        : 0n,
+      endsAtUnixMs: isSet(object.endsAtUnixMs)
+        ? BigInt(object.endsAtUnixMs)
+        : isSet(object.ends_at_unix_ms)
+        ? BigInt(object.ends_at_unix_ms)
+        : 0n,
+      exitRule: isSet(object.exitRule)
+        ? subsidyExitRuleFromJSON(object.exitRule)
+        : isSet(object.exit_rule)
+        ? subsidyExitRuleFromJSON(object.exit_rule)
+        : 0,
+      status: isSet(object.status) ? subsidyCampaignStatusFromJSON(object.status) : 0,
+      subsidyHoldBufferBps: isSet(object.subsidyHoldBufferBps)
+        ? globalThis.Number(object.subsidyHoldBufferBps)
+        : isSet(object.subsidy_hold_buffer_bps)
+        ? globalThis.Number(object.subsidy_hold_buffer_bps)
+        : undefined,
+      studioQuoteTtlSeconds: isSet(object.studioQuoteTtlSeconds)
+        ? globalThis.Number(object.studioQuoteTtlSeconds)
+        : isSet(object.studio_quote_ttl_seconds)
+        ? globalThis.Number(object.studio_quote_ttl_seconds)
+        : 0,
+      maxUnsubmittedQuotesPerAccountModel: isSet(object.maxUnsubmittedQuotesPerAccountModel)
+        ? globalThis.Number(object.maxUnsubmittedQuotesPerAccountModel)
+        : isSet(object.max_unsubmitted_quotes_per_account_model)
+        ? globalThis.Number(object.max_unsubmitted_quotes_per_account_model)
+        : 0,
+      maxUnsubmittedQuotesPerAccount: isSet(object.maxUnsubmittedQuotesPerAccount)
+        ? globalThis.Number(object.maxUnsubmittedQuotesPerAccount)
+        : isSet(object.max_unsubmitted_quotes_per_account)
+        ? globalThis.Number(object.max_unsubmitted_quotes_per_account)
+        : 0,
+    };
+  },
+
+  toJSON(message: SubsidyCampaignRecord): unknown {
+    const obj: any = {};
+    if (message.campaignId !== "") {
+      obj.campaignId = message.campaignId;
+    }
+    if (message.campaignVersion !== "") {
+      obj.campaignVersion = message.campaignVersion;
+    }
+    if (message.offeringIds?.length) {
+      obj.offeringIds = message.offeringIds;
+    }
+    if (message.totalBudgetMicroUsd !== 0n) {
+      obj.totalBudgetMicroUsd = message.totalBudgetMicroUsd.toString();
+    }
+    if (message.startsAtUnixMs !== 0n) {
+      obj.startsAtUnixMs = message.startsAtUnixMs.toString();
+    }
+    if (message.endsAtUnixMs !== 0n) {
+      obj.endsAtUnixMs = message.endsAtUnixMs.toString();
+    }
+    if (message.exitRule !== 0) {
+      obj.exitRule = subsidyExitRuleToJSON(message.exitRule);
+    }
+    if (message.status !== 0) {
+      obj.status = subsidyCampaignStatusToJSON(message.status);
+    }
+    if (message.subsidyHoldBufferBps !== undefined) {
+      obj.subsidyHoldBufferBps = Math.round(message.subsidyHoldBufferBps);
+    }
+    if (message.studioQuoteTtlSeconds !== 0) {
+      obj.studioQuoteTtlSeconds = Math.round(message.studioQuoteTtlSeconds);
+    }
+    if (message.maxUnsubmittedQuotesPerAccountModel !== 0) {
+      obj.maxUnsubmittedQuotesPerAccountModel = Math.round(message.maxUnsubmittedQuotesPerAccountModel);
+    }
+    if (message.maxUnsubmittedQuotesPerAccount !== 0) {
+      obj.maxUnsubmittedQuotesPerAccount = Math.round(message.maxUnsubmittedQuotesPerAccount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SubsidyCampaignRecord>, I>>(base?: I): SubsidyCampaignRecord {
+    return SubsidyCampaignRecord.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SubsidyCampaignRecord>, I>>(object: I): SubsidyCampaignRecord {
+    const message = createBaseSubsidyCampaignRecord();
+    message.campaignId = object.campaignId ?? "";
+    message.campaignVersion = object.campaignVersion ?? "";
+    message.offeringIds = object.offeringIds?.map((e) => e) || [];
+    message.totalBudgetMicroUsd = (object.totalBudgetMicroUsd !== undefined && object.totalBudgetMicroUsd !== null)
+      ? BigInt(object.totalBudgetMicroUsd)
+      : 0n;
+    message.startsAtUnixMs = (object.startsAtUnixMs !== undefined && object.startsAtUnixMs !== null)
+      ? BigInt(object.startsAtUnixMs)
+      : 0n;
+    message.endsAtUnixMs = (object.endsAtUnixMs !== undefined && object.endsAtUnixMs !== null)
+      ? BigInt(object.endsAtUnixMs)
+      : 0n;
+    message.exitRule = object.exitRule ?? 0;
+    message.status = object.status ?? 0;
+    message.subsidyHoldBufferBps = object.subsidyHoldBufferBps ?? undefined;
+    message.studioQuoteTtlSeconds = object.studioQuoteTtlSeconds ?? 0;
+    message.maxUnsubmittedQuotesPerAccountModel = object.maxUnsubmittedQuotesPerAccountModel ?? 0;
+    message.maxUnsubmittedQuotesPerAccount = object.maxUnsubmittedQuotesPerAccount ?? 0;
+    return message;
+  },
+};
+
+function createBaseSubsidyCampaignUsageSummary(): SubsidyCampaignUsageSummary {
+  return {
+    campaignId: "",
+    campaignVersion: "",
+    asOfUnixMs: 0n,
+    settledSubsidyMicroUsd: 0n,
+    inFlightReservedSubsidyMicroUsd: 0n,
+    activeQuoteReservedSubsidyMicroUsd: 0n,
+    promotionalDiscountMicroUsd: 0n,
+    failedAttemptCostMicroUsd: 0n,
+    subsidyOverrunDiscrepancyMicroUsd: 0n,
+    budgetExhausted: false,
+  };
+}
+
+export const SubsidyCampaignUsageSummary: MessageFns<SubsidyCampaignUsageSummary> = {
+  encode(message: SubsidyCampaignUsageSummary, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.campaignId !== "") {
+      writer.uint32(10).string(message.campaignId);
+    }
+    if (message.campaignVersion !== "") {
+      writer.uint32(18).string(message.campaignVersion);
+    }
+    if (message.asOfUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.asOfUnixMs) !== message.asOfUnixMs) {
+        throw new globalThis.Error("value provided for field message.asOfUnixMs of type int64 too large");
+      }
+      writer.uint32(24).int64(message.asOfUnixMs);
+    }
+    if (message.settledSubsidyMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.settledSubsidyMicroUsd) !== message.settledSubsidyMicroUsd) {
+        throw new globalThis.Error("value provided for field message.settledSubsidyMicroUsd of type int64 too large");
+      }
+      writer.uint32(32).int64(message.settledSubsidyMicroUsd);
+    }
+    if (message.inFlightReservedSubsidyMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.inFlightReservedSubsidyMicroUsd) !== message.inFlightReservedSubsidyMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.inFlightReservedSubsidyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(40).int64(message.inFlightReservedSubsidyMicroUsd);
+    }
+    if (message.activeQuoteReservedSubsidyMicroUsd !== 0n) {
+      if (
+        BigInt.asIntN(64, message.activeQuoteReservedSubsidyMicroUsd) !== message.activeQuoteReservedSubsidyMicroUsd
+      ) {
+        throw new globalThis.Error(
+          "value provided for field message.activeQuoteReservedSubsidyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(48).int64(message.activeQuoteReservedSubsidyMicroUsd);
+    }
+    if (message.promotionalDiscountMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.promotionalDiscountMicroUsd) !== message.promotionalDiscountMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.promotionalDiscountMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(56).int64(message.promotionalDiscountMicroUsd);
+    }
+    if (message.failedAttemptCostMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.failedAttemptCostMicroUsd) !== message.failedAttemptCostMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.failedAttemptCostMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(64).int64(message.failedAttemptCostMicroUsd);
+    }
+    if (message.subsidyOverrunDiscrepancyMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.subsidyOverrunDiscrepancyMicroUsd) !== message.subsidyOverrunDiscrepancyMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.subsidyOverrunDiscrepancyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(72).int64(message.subsidyOverrunDiscrepancyMicroUsd);
+    }
+    if (message.budgetExhausted !== false) {
+      writer.uint32(80).bool(message.budgetExhausted);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SubsidyCampaignUsageSummary {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSubsidyCampaignUsageSummary();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.campaignId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.campaignVersion = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.asOfUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.settledSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.inFlightReservedSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.activeQuoteReservedSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.promotionalDiscountMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.failedAttemptCostMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.subsidyOverrunDiscrepancyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.budgetExhausted = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): SubsidyCampaignUsageSummary {
+    return {
+      campaignId: isSet(object.campaignId)
+        ? globalThis.String(object.campaignId)
+        : isSet(object.campaign_id)
+        ? globalThis.String(object.campaign_id)
+        : "",
+      campaignVersion: isSet(object.campaignVersion)
+        ? globalThis.String(object.campaignVersion)
+        : isSet(object.campaign_version)
+        ? globalThis.String(object.campaign_version)
+        : "",
+      asOfUnixMs: isSet(object.asOfUnixMs)
+        ? BigInt(object.asOfUnixMs)
+        : isSet(object.as_of_unix_ms)
+        ? BigInt(object.as_of_unix_ms)
+        : 0n,
+      settledSubsidyMicroUsd: isSet(object.settledSubsidyMicroUsd)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : isSet(object.settled_subsidy_micro_usd)
+        ? BigInt(object.settled_subsidy_micro_usd)
+        : 0n,
+      inFlightReservedSubsidyMicroUsd: isSet(object.inFlightReservedSubsidyMicroUsd)
+        ? BigInt(object.inFlightReservedSubsidyMicroUsd)
+        : isSet(object.in_flight_reserved_subsidy_micro_usd)
+        ? BigInt(object.in_flight_reserved_subsidy_micro_usd)
+        : 0n,
+      activeQuoteReservedSubsidyMicroUsd: isSet(object.activeQuoteReservedSubsidyMicroUsd)
+        ? BigInt(object.activeQuoteReservedSubsidyMicroUsd)
+        : isSet(object.active_quote_reserved_subsidy_micro_usd)
+        ? BigInt(object.active_quote_reserved_subsidy_micro_usd)
+        : 0n,
+      promotionalDiscountMicroUsd: isSet(object.promotionalDiscountMicroUsd)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : isSet(object.promotional_discount_micro_usd)
+        ? BigInt(object.promotional_discount_micro_usd)
+        : 0n,
+      failedAttemptCostMicroUsd: isSet(object.failedAttemptCostMicroUsd)
+        ? BigInt(object.failedAttemptCostMicroUsd)
+        : isSet(object.failed_attempt_cost_micro_usd)
+        ? BigInt(object.failed_attempt_cost_micro_usd)
+        : 0n,
+      subsidyOverrunDiscrepancyMicroUsd: isSet(object.subsidyOverrunDiscrepancyMicroUsd)
+        ? BigInt(object.subsidyOverrunDiscrepancyMicroUsd)
+        : isSet(object.subsidy_overrun_discrepancy_micro_usd)
+        ? BigInt(object.subsidy_overrun_discrepancy_micro_usd)
+        : 0n,
+      budgetExhausted: isSet(object.budgetExhausted)
+        ? globalThis.Boolean(object.budgetExhausted)
+        : isSet(object.budget_exhausted)
+        ? globalThis.Boolean(object.budget_exhausted)
+        : false,
+    };
+  },
+
+  toJSON(message: SubsidyCampaignUsageSummary): unknown {
+    const obj: any = {};
+    if (message.campaignId !== "") {
+      obj.campaignId = message.campaignId;
+    }
+    if (message.campaignVersion !== "") {
+      obj.campaignVersion = message.campaignVersion;
+    }
+    if (message.asOfUnixMs !== 0n) {
+      obj.asOfUnixMs = message.asOfUnixMs.toString();
+    }
+    if (message.settledSubsidyMicroUsd !== 0n) {
+      obj.settledSubsidyMicroUsd = message.settledSubsidyMicroUsd.toString();
+    }
+    if (message.inFlightReservedSubsidyMicroUsd !== 0n) {
+      obj.inFlightReservedSubsidyMicroUsd = message.inFlightReservedSubsidyMicroUsd.toString();
+    }
+    if (message.activeQuoteReservedSubsidyMicroUsd !== 0n) {
+      obj.activeQuoteReservedSubsidyMicroUsd = message.activeQuoteReservedSubsidyMicroUsd.toString();
+    }
+    if (message.promotionalDiscountMicroUsd !== 0n) {
+      obj.promotionalDiscountMicroUsd = message.promotionalDiscountMicroUsd.toString();
+    }
+    if (message.failedAttemptCostMicroUsd !== 0n) {
+      obj.failedAttemptCostMicroUsd = message.failedAttemptCostMicroUsd.toString();
+    }
+    if (message.subsidyOverrunDiscrepancyMicroUsd !== 0n) {
+      obj.subsidyOverrunDiscrepancyMicroUsd = message.subsidyOverrunDiscrepancyMicroUsd.toString();
+    }
+    if (message.budgetExhausted !== false) {
+      obj.budgetExhausted = message.budgetExhausted;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SubsidyCampaignUsageSummary>, I>>(base?: I): SubsidyCampaignUsageSummary {
+    return SubsidyCampaignUsageSummary.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SubsidyCampaignUsageSummary>, I>>(object: I): SubsidyCampaignUsageSummary {
+    const message = createBaseSubsidyCampaignUsageSummary();
+    message.campaignId = object.campaignId ?? "";
+    message.campaignVersion = object.campaignVersion ?? "";
+    message.asOfUnixMs = (object.asOfUnixMs !== undefined && object.asOfUnixMs !== null)
+      ? BigInt(object.asOfUnixMs)
+      : 0n;
+    message.settledSubsidyMicroUsd =
+      (object.settledSubsidyMicroUsd !== undefined && object.settledSubsidyMicroUsd !== null)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : 0n;
+    message.inFlightReservedSubsidyMicroUsd =
+      (object.inFlightReservedSubsidyMicroUsd !== undefined && object.inFlightReservedSubsidyMicroUsd !== null)
+        ? BigInt(object.inFlightReservedSubsidyMicroUsd)
+        : 0n;
+    message.activeQuoteReservedSubsidyMicroUsd =
+      (object.activeQuoteReservedSubsidyMicroUsd !== undefined && object.activeQuoteReservedSubsidyMicroUsd !== null)
+        ? BigInt(object.activeQuoteReservedSubsidyMicroUsd)
+        : 0n;
+    message.promotionalDiscountMicroUsd =
+      (object.promotionalDiscountMicroUsd !== undefined && object.promotionalDiscountMicroUsd !== null)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : 0n;
+    message.failedAttemptCostMicroUsd =
+      (object.failedAttemptCostMicroUsd !== undefined && object.failedAttemptCostMicroUsd !== null)
+        ? BigInt(object.failedAttemptCostMicroUsd)
+        : 0n;
+    message.subsidyOverrunDiscrepancyMicroUsd =
+      (object.subsidyOverrunDiscrepancyMicroUsd !== undefined && object.subsidyOverrunDiscrepancyMicroUsd !== null)
+        ? BigInt(object.subsidyOverrunDiscrepancyMicroUsd)
+        : 0n;
+    message.budgetExhausted = object.budgetExhausted ?? false;
+    return message;
+  },
+};
+
+function createBaseMediaTierReferenceTask(): MediaTierReferenceTask {
+  return { requestedOutputs: 0, size: "", resolution: "", quality: "", durationSeconds: 0, mediaAttributes: [] };
+}
+
+export const MediaTierReferenceTask: MessageFns<MediaTierReferenceTask> = {
+  encode(message: MediaTierReferenceTask, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.requestedOutputs !== 0) {
+      writer.uint32(8).int32(message.requestedOutputs);
+    }
+    if (message.size !== "") {
+      writer.uint32(18).string(message.size);
+    }
+    if (message.resolution !== "") {
+      writer.uint32(26).string(message.resolution);
+    }
+    if (message.quality !== "") {
+      writer.uint32(34).string(message.quality);
+    }
+    if (message.durationSeconds !== 0) {
+      writer.uint32(40).int32(message.durationSeconds);
+    }
+    for (const v of message.mediaAttributes) {
+      KeyValueAttribute.encode(v!, writer.uint32(50).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): MediaTierReferenceTask {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMediaTierReferenceTask();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.requestedOutputs = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.size = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.resolution = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.quality = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.durationSeconds = reader.int32();
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.mediaAttributes.push(KeyValueAttribute.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): MediaTierReferenceTask {
+    return {
+      requestedOutputs: isSet(object.requestedOutputs)
+        ? globalThis.Number(object.requestedOutputs)
+        : isSet(object.requested_outputs)
+        ? globalThis.Number(object.requested_outputs)
+        : 0,
+      size: isSet(object.size) ? globalThis.String(object.size) : "",
+      resolution: isSet(object.resolution) ? globalThis.String(object.resolution) : "",
+      quality: isSet(object.quality) ? globalThis.String(object.quality) : "",
+      durationSeconds: isSet(object.durationSeconds)
+        ? globalThis.Number(object.durationSeconds)
+        : isSet(object.duration_seconds)
+        ? globalThis.Number(object.duration_seconds)
+        : 0,
+      mediaAttributes: globalThis.Array.isArray(object?.mediaAttributes)
+        ? object.mediaAttributes.map((e: any) => KeyValueAttribute.fromJSON(e))
+        : globalThis.Array.isArray(object?.media_attributes)
+        ? object.media_attributes.map((e: any) => KeyValueAttribute.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: MediaTierReferenceTask): unknown {
+    const obj: any = {};
+    if (message.requestedOutputs !== 0) {
+      obj.requestedOutputs = Math.round(message.requestedOutputs);
+    }
+    if (message.size !== "") {
+      obj.size = message.size;
+    }
+    if (message.resolution !== "") {
+      obj.resolution = message.resolution;
+    }
+    if (message.quality !== "") {
+      obj.quality = message.quality;
+    }
+    if (message.durationSeconds !== 0) {
+      obj.durationSeconds = Math.round(message.durationSeconds);
+    }
+    if (message.mediaAttributes?.length) {
+      obj.mediaAttributes = message.mediaAttributes.map((e) => KeyValueAttribute.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<MediaTierReferenceTask>, I>>(base?: I): MediaTierReferenceTask {
+    return MediaTierReferenceTask.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<MediaTierReferenceTask>, I>>(object: I): MediaTierReferenceTask {
+    const message = createBaseMediaTierReferenceTask();
+    message.requestedOutputs = object.requestedOutputs ?? 0;
+    message.size = object.size ?? "";
+    message.resolution = object.resolution ?? "";
+    message.quality = object.quality ?? "";
+    message.durationSeconds = object.durationSeconds ?? 0;
+    message.mediaAttributes = object.mediaAttributes?.map((e) => KeyValueAttribute.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseTierMemberEvidence(): TierMemberEvidence {
+  return { modelId: "", basis: 0, percentileDec: undefined, matchedRuleId: "", comparableBaseCostUsdDec: "" };
+}
+
+export const TierMemberEvidence: MessageFns<TierMemberEvidence> = {
+  encode(message: TierMemberEvidence, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.modelId !== "") {
+      writer.uint32(10).string(message.modelId);
+    }
+    if (message.basis !== 0) {
+      writer.uint32(16).int32(message.basis);
+    }
+    if (message.percentileDec !== undefined) {
+      writer.uint32(26).string(message.percentileDec);
+    }
+    if (message.matchedRuleId !== "") {
+      writer.uint32(34).string(message.matchedRuleId);
+    }
+    if (message.comparableBaseCostUsdDec !== "") {
+      writer.uint32(42).string(message.comparableBaseCostUsdDec);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): TierMemberEvidence {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTierMemberEvidence();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.modelId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.basis = reader.int32() as any;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.percentileDec = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.matchedRuleId = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.comparableBaseCostUsdDec = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): TierMemberEvidence {
+    return {
+      modelId: isSet(object.modelId)
+        ? globalThis.String(object.modelId)
+        : isSet(object.model_id)
+        ? globalThis.String(object.model_id)
+        : "",
+      basis: isSet(object.basis) ? tierAssignmentBasisFromJSON(object.basis) : 0,
+      percentileDec: isSet(object.percentileDec)
+        ? globalThis.String(object.percentileDec)
+        : isSet(object.percentile_dec)
+        ? globalThis.String(object.percentile_dec)
+        : undefined,
+      matchedRuleId: isSet(object.matchedRuleId)
+        ? globalThis.String(object.matchedRuleId)
+        : isSet(object.matched_rule_id)
+        ? globalThis.String(object.matched_rule_id)
+        : "",
+      comparableBaseCostUsdDec: isSet(object.comparableBaseCostUsdDec)
+        ? globalThis.String(object.comparableBaseCostUsdDec)
+        : isSet(object.comparable_base_cost_usd_dec)
+        ? globalThis.String(object.comparable_base_cost_usd_dec)
+        : "",
+    };
+  },
+
+  toJSON(message: TierMemberEvidence): unknown {
+    const obj: any = {};
+    if (message.modelId !== "") {
+      obj.modelId = message.modelId;
+    }
+    if (message.basis !== 0) {
+      obj.basis = tierAssignmentBasisToJSON(message.basis);
+    }
+    if (message.percentileDec !== undefined) {
+      obj.percentileDec = message.percentileDec;
+    }
+    if (message.matchedRuleId !== "") {
+      obj.matchedRuleId = message.matchedRuleId;
+    }
+    if (message.comparableBaseCostUsdDec !== "") {
+      obj.comparableBaseCostUsdDec = message.comparableBaseCostUsdDec;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<TierMemberEvidence>, I>>(base?: I): TierMemberEvidence {
+    return TierMemberEvidence.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<TierMemberEvidence>, I>>(object: I): TierMemberEvidence {
+    const message = createBaseTierMemberEvidence();
+    message.modelId = object.modelId ?? "";
+    message.basis = object.basis ?? 0;
+    message.percentileDec = object.percentileDec ?? undefined;
+    message.matchedRuleId = object.matchedRuleId ?? "";
+    message.comparableBaseCostUsdDec = object.comparableBaseCostUsdDec ?? "";
     return message;
   },
 };
@@ -5828,6 +7933,9 @@ function createBaseTierGroupRecord(): TierGroupRecord {
     sourceGroupIds: [],
     fixedModelIds: [],
     excludedModelIds: [],
+    memberEvidences: [],
+    premiumAbovePct: undefined,
+    mediaReferenceTask: undefined,
   };
 }
 
@@ -5859,6 +7967,15 @@ export const TierGroupRecord: MessageFns<TierGroupRecord> = {
     }
     for (const v of message.excludedModelIds) {
       writer.uint32(74).string(v!);
+    }
+    for (const v of message.memberEvidences) {
+      TierMemberEvidence.encode(v!, writer.uint32(82).fork()).join();
+    }
+    if (message.premiumAbovePct !== undefined) {
+      writer.uint32(88).int32(message.premiumAbovePct);
+    }
+    if (message.mediaReferenceTask !== undefined) {
+      MediaTierReferenceTask.encode(message.mediaReferenceTask, writer.uint32(98).fork()).join();
     }
     return writer;
   },
@@ -5948,6 +8065,30 @@ export const TierGroupRecord: MessageFns<TierGroupRecord> = {
             message.excludedModelIds.push(reader.string());
             continue;
           }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.memberEvidences.push(TierMemberEvidence.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.premiumAbovePct = reader.int32();
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.mediaReferenceTask = MediaTierReferenceTask.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6003,6 +8144,21 @@ export const TierGroupRecord: MessageFns<TierGroupRecord> = {
         : globalThis.Array.isArray(object?.excluded_model_ids)
         ? object.excluded_model_ids.map((e: any) => globalThis.String(e))
         : [],
+      memberEvidences: globalThis.Array.isArray(object?.memberEvidences)
+        ? object.memberEvidences.map((e: any) => TierMemberEvidence.fromJSON(e))
+        : globalThis.Array.isArray(object?.member_evidences)
+        ? object.member_evidences.map((e: any) => TierMemberEvidence.fromJSON(e))
+        : [],
+      premiumAbovePct: isSet(object.premiumAbovePct)
+        ? globalThis.Number(object.premiumAbovePct)
+        : isSet(object.premium_above_pct)
+        ? globalThis.Number(object.premium_above_pct)
+        : undefined,
+      mediaReferenceTask: isSet(object.mediaReferenceTask)
+        ? MediaTierReferenceTask.fromJSON(object.mediaReferenceTask)
+        : isSet(object.media_reference_task)
+        ? MediaTierReferenceTask.fromJSON(object.media_reference_task)
+        : undefined,
     };
   },
 
@@ -6035,6 +8191,15 @@ export const TierGroupRecord: MessageFns<TierGroupRecord> = {
     if (message.excludedModelIds?.length) {
       obj.excludedModelIds = message.excludedModelIds;
     }
+    if (message.memberEvidences?.length) {
+      obj.memberEvidences = message.memberEvidences.map((e) => TierMemberEvidence.toJSON(e));
+    }
+    if (message.premiumAbovePct !== undefined) {
+      obj.premiumAbovePct = Math.round(message.premiumAbovePct);
+    }
+    if (message.mediaReferenceTask !== undefined) {
+      obj.mediaReferenceTask = MediaTierReferenceTask.toJSON(message.mediaReferenceTask);
+    }
     return obj;
   },
 
@@ -6052,6 +8217,11 @@ export const TierGroupRecord: MessageFns<TierGroupRecord> = {
     message.sourceGroupIds = object.sourceGroupIds?.map((e) => e) || [];
     message.fixedModelIds = object.fixedModelIds?.map((e) => e) || [];
     message.excludedModelIds = object.excludedModelIds?.map((e) => e) || [];
+    message.memberEvidences = object.memberEvidences?.map((e) => TierMemberEvidence.fromPartial(e)) || [];
+    message.premiumAbovePct = object.premiumAbovePct ?? undefined;
+    message.mediaReferenceTask = (object.mediaReferenceTask !== undefined && object.mediaReferenceTask !== null)
+      ? MediaTierReferenceTask.fromPartial(object.mediaReferenceTask)
+      : undefined;
     return message;
   },
 };
@@ -6421,7 +8591,7 @@ export const ModelTierOverrideRecord: MessageFns<ModelTierOverrideRecord> = {
 };
 
 function createBaseCuratedModelItem(): CuratedModelItem {
-  return { modelId: "", rank: 0, recommended: false, badgeLabel: "", tags: [] };
+  return { modelId: "", rank: 0, recommended: false, badgeLabel: "", tags: [], category: undefined };
 }
 
 export const CuratedModelItem: MessageFns<CuratedModelItem> = {
@@ -6440,6 +8610,9 @@ export const CuratedModelItem: MessageFns<CuratedModelItem> = {
     }
     for (const v of message.tags) {
       writer.uint32(42).string(v!);
+    }
+    if (message.category !== undefined) {
+      writer.uint32(50).string(message.category);
     }
     return writer;
   },
@@ -6497,6 +8670,14 @@ export const CuratedModelItem: MessageFns<CuratedModelItem> = {
             message.tags.push(reader.string());
             continue;
           }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.category = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6524,6 +8705,7 @@ export const CuratedModelItem: MessageFns<CuratedModelItem> = {
         ? globalThis.String(object.badge_label)
         : "",
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
+      category: isSet(object.category) ? globalThis.String(object.category) : undefined,
     };
   },
 
@@ -6544,6 +8726,9 @@ export const CuratedModelItem: MessageFns<CuratedModelItem> = {
     if (message.tags?.length) {
       obj.tags = message.tags;
     }
+    if (message.category !== undefined) {
+      obj.category = message.category;
+    }
     return obj;
   },
 
@@ -6557,6 +8742,7 @@ export const CuratedModelItem: MessageFns<CuratedModelItem> = {
     message.recommended = object.recommended ?? false;
     message.badgeLabel = object.badgeLabel ?? "";
     message.tags = object.tags?.map((e) => e) || [];
+    message.category = object.category ?? undefined;
     return message;
   },
 };
@@ -6569,6 +8755,7 @@ function createBaseCurationConfig(): CurationConfig {
     studioImageModels: [],
     studioVideoDefaultModelId: "",
     studioVideoModels: [],
+    curationVersion: undefined,
   };
 }
 
@@ -6591,6 +8778,9 @@ export const CurationConfig: MessageFns<CurationConfig> = {
     }
     for (const v of message.studioVideoModels) {
       CuratedModelItem.encode(v!, writer.uint32(50).fork()).join();
+    }
+    if (message.curationVersion !== undefined) {
+      writer.uint32(58).string(message.curationVersion);
     }
     return writer;
   },
@@ -6656,6 +8846,14 @@ export const CurationConfig: MessageFns<CurationConfig> = {
             message.studioVideoModels.push(CuratedModelItem.decode(reader, reader.uint32()));
             continue;
           }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.curationVersion = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6700,6 +8898,11 @@ export const CurationConfig: MessageFns<CurationConfig> = {
         : globalThis.Array.isArray(object?.studio_video_models)
         ? object.studio_video_models.map((e: any) => CuratedModelItem.fromJSON(e))
         : [],
+      curationVersion: isSet(object.curationVersion)
+        ? globalThis.String(object.curationVersion)
+        : isSet(object.curation_version)
+        ? globalThis.String(object.curation_version)
+        : undefined,
     };
   },
 
@@ -6723,6 +8926,9 @@ export const CurationConfig: MessageFns<CurationConfig> = {
     if (message.studioVideoModels?.length) {
       obj.studioVideoModels = message.studioVideoModels.map((e) => CuratedModelItem.toJSON(e));
     }
+    if (message.curationVersion !== undefined) {
+      obj.curationVersion = message.curationVersion;
+    }
     return obj;
   },
 
@@ -6737,6 +8943,7 @@ export const CurationConfig: MessageFns<CurationConfig> = {
     message.studioImageModels = object.studioImageModels?.map((e) => CuratedModelItem.fromPartial(e)) || [];
     message.studioVideoDefaultModelId = object.studioVideoDefaultModelId ?? "";
     message.studioVideoModels = object.studioVideoModels?.map((e) => CuratedModelItem.fromPartial(e)) || [];
+    message.curationVersion = object.curationVersion ?? undefined;
     return message;
   },
 };
@@ -7476,6 +9683,8 @@ function createBaseCatalogSnapshot(): CatalogSnapshot {
     sourceGroups: [],
     modelTierOverrides: [],
     openrouterPublicMediaCatalogs: [],
+    tierMembershipFingerprint: undefined,
+    subsidyCampaigns: [],
   };
 }
 
@@ -7522,6 +9731,12 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     }
     for (const v of message.openrouterPublicMediaCatalogs) {
       OpenRouterPublicMediaCatalog.encode(v!, writer.uint32(106).fork()).join();
+    }
+    if (message.tierMembershipFingerprint !== undefined) {
+      writer.uint32(114).string(message.tierMembershipFingerprint);
+    }
+    for (const v of message.subsidyCampaigns) {
+      SubsidyCampaignRecord.encode(v!, writer.uint32(122).fork()).join();
     }
     return writer;
   },
@@ -7643,6 +9858,22 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
             message.openrouterPublicMediaCatalogs.push(OpenRouterPublicMediaCatalog.decode(reader, reader.uint32()));
             continue;
           }
+          case 14: {
+            if (tag !== 114) {
+              break;
+            }
+
+            message.tierMembershipFingerprint = reader.string();
+            continue;
+          }
+          case 15: {
+            if (tag !== 122) {
+              break;
+            }
+
+            message.subsidyCampaigns.push(SubsidyCampaignRecord.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -7710,6 +9941,16 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
         : globalThis.Array.isArray(object?.openrouter_public_media_catalogs)
         ? object.openrouter_public_media_catalogs.map((e: any) => OpenRouterPublicMediaCatalog.fromJSON(e))
         : [],
+      tierMembershipFingerprint: isSet(object.tierMembershipFingerprint)
+        ? globalThis.String(object.tierMembershipFingerprint)
+        : isSet(object.tier_membership_fingerprint)
+        ? globalThis.String(object.tier_membership_fingerprint)
+        : undefined,
+      subsidyCampaigns: globalThis.Array.isArray(object?.subsidyCampaigns)
+        ? object.subsidyCampaigns.map((e: any) => SubsidyCampaignRecord.fromJSON(e))
+        : globalThis.Array.isArray(object?.subsidy_campaigns)
+        ? object.subsidy_campaigns.map((e: any) => SubsidyCampaignRecord.fromJSON(e))
+        : [],
     };
   },
 
@@ -7756,6 +9997,12 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
         OpenRouterPublicMediaCatalog.toJSON(e)
       );
     }
+    if (message.tierMembershipFingerprint !== undefined) {
+      obj.tierMembershipFingerprint = message.tierMembershipFingerprint;
+    }
+    if (message.subsidyCampaigns?.length) {
+      obj.subsidyCampaigns = message.subsidyCampaigns.map((e) => SubsidyCampaignRecord.toJSON(e));
+    }
     return obj;
   },
 
@@ -7784,12 +10031,387 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     message.modelTierOverrides = object.modelTierOverrides?.map((e) => ModelTierOverrideRecord.fromPartial(e)) || [];
     message.openrouterPublicMediaCatalogs =
       object.openrouterPublicMediaCatalogs?.map((e) => OpenRouterPublicMediaCatalog.fromPartial(e)) || [];
+    message.tierMembershipFingerprint = object.tierMembershipFingerprint ?? undefined;
+    message.subsidyCampaigns = object.subsidyCampaigns?.map((e) => SubsidyCampaignRecord.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseOfferingPriceFreshness(): OfferingPriceFreshness {
+  return {
+    offeringId: "",
+    providerRateCardVersion: "",
+    customerRateCardVersion: "",
+    priceVerifiedAtUnixMs: 0n,
+    priceExpiresAtUnixMs: 0n,
+  };
+}
+
+export const OfferingPriceFreshness: MessageFns<OfferingPriceFreshness> = {
+  encode(message: OfferingPriceFreshness, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.offeringId !== "") {
+      writer.uint32(10).string(message.offeringId);
+    }
+    if (message.providerRateCardVersion !== "") {
+      writer.uint32(18).string(message.providerRateCardVersion);
+    }
+    if (message.customerRateCardVersion !== "") {
+      writer.uint32(26).string(message.customerRateCardVersion);
+    }
+    if (message.priceVerifiedAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.priceVerifiedAtUnixMs) !== message.priceVerifiedAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.priceVerifiedAtUnixMs of type int64 too large");
+      }
+      writer.uint32(32).int64(message.priceVerifiedAtUnixMs);
+    }
+    if (message.priceExpiresAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.priceExpiresAtUnixMs) !== message.priceExpiresAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.priceExpiresAtUnixMs of type int64 too large");
+      }
+      writer.uint32(40).int64(message.priceExpiresAtUnixMs);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OfferingPriceFreshness {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOfferingPriceFreshness();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.offeringId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.providerRateCardVersion = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.customerRateCardVersion = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.priceVerifiedAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.priceExpiresAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OfferingPriceFreshness {
+    return {
+      offeringId: isSet(object.offeringId)
+        ? globalThis.String(object.offeringId)
+        : isSet(object.offering_id)
+        ? globalThis.String(object.offering_id)
+        : "",
+      providerRateCardVersion: isSet(object.providerRateCardVersion)
+        ? globalThis.String(object.providerRateCardVersion)
+        : isSet(object.provider_rate_card_version)
+        ? globalThis.String(object.provider_rate_card_version)
+        : "",
+      customerRateCardVersion: isSet(object.customerRateCardVersion)
+        ? globalThis.String(object.customerRateCardVersion)
+        : isSet(object.customer_rate_card_version)
+        ? globalThis.String(object.customer_rate_card_version)
+        : "",
+      priceVerifiedAtUnixMs: isSet(object.priceVerifiedAtUnixMs)
+        ? BigInt(object.priceVerifiedAtUnixMs)
+        : isSet(object.price_verified_at_unix_ms)
+        ? BigInt(object.price_verified_at_unix_ms)
+        : 0n,
+      priceExpiresAtUnixMs: isSet(object.priceExpiresAtUnixMs)
+        ? BigInt(object.priceExpiresAtUnixMs)
+        : isSet(object.price_expires_at_unix_ms)
+        ? BigInt(object.price_expires_at_unix_ms)
+        : 0n,
+    };
+  },
+
+  toJSON(message: OfferingPriceFreshness): unknown {
+    const obj: any = {};
+    if (message.offeringId !== "") {
+      obj.offeringId = message.offeringId;
+    }
+    if (message.providerRateCardVersion !== "") {
+      obj.providerRateCardVersion = message.providerRateCardVersion;
+    }
+    if (message.customerRateCardVersion !== "") {
+      obj.customerRateCardVersion = message.customerRateCardVersion;
+    }
+    if (message.priceVerifiedAtUnixMs !== 0n) {
+      obj.priceVerifiedAtUnixMs = message.priceVerifiedAtUnixMs.toString();
+    }
+    if (message.priceExpiresAtUnixMs !== 0n) {
+      obj.priceExpiresAtUnixMs = message.priceExpiresAtUnixMs.toString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OfferingPriceFreshness>, I>>(base?: I): OfferingPriceFreshness {
+    return OfferingPriceFreshness.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OfferingPriceFreshness>, I>>(object: I): OfferingPriceFreshness {
+    const message = createBaseOfferingPriceFreshness();
+    message.offeringId = object.offeringId ?? "";
+    message.providerRateCardVersion = object.providerRateCardVersion ?? "";
+    message.customerRateCardVersion = object.customerRateCardVersion ?? "";
+    message.priceVerifiedAtUnixMs =
+      (object.priceVerifiedAtUnixMs !== undefined && object.priceVerifiedAtUnixMs !== null)
+        ? BigInt(object.priceVerifiedAtUnixMs)
+        : 0n;
+    message.priceExpiresAtUnixMs = (object.priceExpiresAtUnixMs !== undefined && object.priceExpiresAtUnixMs !== null)
+      ? BigInt(object.priceExpiresAtUnixMs)
+      : 0n;
+    return message;
+  },
+};
+
+function createBaseGetPriceFreshnessSnapshotRequest(): GetPriceFreshnessSnapshotRequest {
+  return { priceFreshnessRevision: "" };
+}
+
+export const GetPriceFreshnessSnapshotRequest: MessageFns<GetPriceFreshnessSnapshotRequest> = {
+  encode(message: GetPriceFreshnessSnapshotRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.priceFreshnessRevision !== "") {
+      writer.uint32(10).string(message.priceFreshnessRevision);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPriceFreshnessSnapshotRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetPriceFreshnessSnapshotRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.priceFreshnessRevision = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): GetPriceFreshnessSnapshotRequest {
+    return {
+      priceFreshnessRevision: isSet(object.priceFreshnessRevision)
+        ? globalThis.String(object.priceFreshnessRevision)
+        : isSet(object.price_freshness_revision)
+        ? globalThis.String(object.price_freshness_revision)
+        : "",
+    };
+  },
+
+  toJSON(message: GetPriceFreshnessSnapshotRequest): unknown {
+    const obj: any = {};
+    if (message.priceFreshnessRevision !== "") {
+      obj.priceFreshnessRevision = message.priceFreshnessRevision;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetPriceFreshnessSnapshotRequest>, I>>(
+    base?: I,
+  ): GetPriceFreshnessSnapshotRequest {
+    return GetPriceFreshnessSnapshotRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetPriceFreshnessSnapshotRequest>, I>>(
+    object: I,
+  ): GetPriceFreshnessSnapshotRequest {
+    const message = createBaseGetPriceFreshnessSnapshotRequest();
+    message.priceFreshnessRevision = object.priceFreshnessRevision ?? "";
+    return message;
+  },
+};
+
+function createBaseGetPriceFreshnessSnapshotResponse(): GetPriceFreshnessSnapshotResponse {
+  return { priceFreshnessRevision: "", generatedAtUnixMs: 0n, items: [] };
+}
+
+export const GetPriceFreshnessSnapshotResponse: MessageFns<GetPriceFreshnessSnapshotResponse> = {
+  encode(message: GetPriceFreshnessSnapshotResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.priceFreshnessRevision !== "") {
+      writer.uint32(10).string(message.priceFreshnessRevision);
+    }
+    if (message.generatedAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.generatedAtUnixMs) !== message.generatedAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.generatedAtUnixMs of type int64 too large");
+      }
+      writer.uint32(16).int64(message.generatedAtUnixMs);
+    }
+    for (const v of message.items) {
+      OfferingPriceFreshness.encode(v!, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPriceFreshnessSnapshotResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetPriceFreshnessSnapshotResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.priceFreshnessRevision = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.generatedAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.items.push(OfferingPriceFreshness.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): GetPriceFreshnessSnapshotResponse {
+    return {
+      priceFreshnessRevision: isSet(object.priceFreshnessRevision)
+        ? globalThis.String(object.priceFreshnessRevision)
+        : isSet(object.price_freshness_revision)
+        ? globalThis.String(object.price_freshness_revision)
+        : "",
+      generatedAtUnixMs: isSet(object.generatedAtUnixMs)
+        ? BigInt(object.generatedAtUnixMs)
+        : isSet(object.generated_at_unix_ms)
+        ? BigInt(object.generated_at_unix_ms)
+        : 0n,
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => OfferingPriceFreshness.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetPriceFreshnessSnapshotResponse): unknown {
+    const obj: any = {};
+    if (message.priceFreshnessRevision !== "") {
+      obj.priceFreshnessRevision = message.priceFreshnessRevision;
+    }
+    if (message.generatedAtUnixMs !== 0n) {
+      obj.generatedAtUnixMs = message.generatedAtUnixMs.toString();
+    }
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => OfferingPriceFreshness.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetPriceFreshnessSnapshotResponse>, I>>(
+    base?: I,
+  ): GetPriceFreshnessSnapshotResponse {
+    return GetPriceFreshnessSnapshotResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetPriceFreshnessSnapshotResponse>, I>>(
+    object: I,
+  ): GetPriceFreshnessSnapshotResponse {
+    const message = createBaseGetPriceFreshnessSnapshotResponse();
+    message.priceFreshnessRevision = object.priceFreshnessRevision ?? "";
+    message.generatedAtUnixMs = (object.generatedAtUnixMs !== undefined && object.generatedAtUnixMs !== null)
+      ? BigInt(object.generatedAtUnixMs)
+      : 0n;
+    message.items = object.items?.map((e) => OfferingPriceFreshness.fromPartial(e)) || [];
     return message;
   },
 };
 
 function createBaseWatchSyncEventsRequest(): WatchSyncEventsRequest {
-  return { gatewayNodeId: "", nodeRole: "", lastSeenCatalogVersion: "", lastSeenCredentialRevision: "" };
+  return {
+    gatewayNodeId: "",
+    nodeRole: "",
+    lastSeenCatalogVersion: "",
+    lastSeenCredentialRevision: "",
+    lastSeenPriceFreshnessRevision: undefined,
+  };
 }
 
 export const WatchSyncEventsRequest: MessageFns<WatchSyncEventsRequest> = {
@@ -7805,6 +10427,9 @@ export const WatchSyncEventsRequest: MessageFns<WatchSyncEventsRequest> = {
     }
     if (message.lastSeenCredentialRevision !== "") {
       writer.uint32(34).string(message.lastSeenCredentialRevision);
+    }
+    if (message.lastSeenPriceFreshnessRevision !== undefined) {
+      writer.uint32(42).string(message.lastSeenPriceFreshnessRevision);
     }
     return writer;
   },
@@ -7854,6 +10479,14 @@ export const WatchSyncEventsRequest: MessageFns<WatchSyncEventsRequest> = {
             message.lastSeenCredentialRevision = reader.string();
             continue;
           }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.lastSeenPriceFreshnessRevision = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -7888,6 +10521,11 @@ export const WatchSyncEventsRequest: MessageFns<WatchSyncEventsRequest> = {
         : isSet(object.last_seen_credential_revision)
         ? globalThis.String(object.last_seen_credential_revision)
         : "",
+      lastSeenPriceFreshnessRevision: isSet(object.lastSeenPriceFreshnessRevision)
+        ? globalThis.String(object.lastSeenPriceFreshnessRevision)
+        : isSet(object.last_seen_price_freshness_revision)
+        ? globalThis.String(object.last_seen_price_freshness_revision)
+        : undefined,
     };
   },
 
@@ -7905,6 +10543,9 @@ export const WatchSyncEventsRequest: MessageFns<WatchSyncEventsRequest> = {
     if (message.lastSeenCredentialRevision !== "") {
       obj.lastSeenCredentialRevision = message.lastSeenCredentialRevision;
     }
+    if (message.lastSeenPriceFreshnessRevision !== undefined) {
+      obj.lastSeenPriceFreshnessRevision = message.lastSeenPriceFreshnessRevision;
+    }
     return obj;
   },
 
@@ -7917,12 +10558,20 @@ export const WatchSyncEventsRequest: MessageFns<WatchSyncEventsRequest> = {
     message.nodeRole = object.nodeRole ?? "";
     message.lastSeenCatalogVersion = object.lastSeenCatalogVersion ?? "";
     message.lastSeenCredentialRevision = object.lastSeenCredentialRevision ?? "";
+    message.lastSeenPriceFreshnessRevision = object.lastSeenPriceFreshnessRevision ?? undefined;
     return message;
   },
 };
 
 function createBaseWatchSyncEventsResponse(): WatchSyncEventsResponse {
-  return { eventKind: 0, latestCatalogVersion: "", latestCredentialRevision: "", publishedAtUnixMs: 0n };
+  return {
+    eventKind: 0,
+    latestCatalogVersion: "",
+    latestCredentialRevision: "",
+    publishedAtUnixMs: 0n,
+    latestPriceFreshnessRevision: undefined,
+    tierMembershipChanged: undefined,
+  };
 }
 
 export const WatchSyncEventsResponse: MessageFns<WatchSyncEventsResponse> = {
@@ -7941,6 +10590,12 @@ export const WatchSyncEventsResponse: MessageFns<WatchSyncEventsResponse> = {
         throw new globalThis.Error("value provided for field message.publishedAtUnixMs of type int64 too large");
       }
       writer.uint32(32).int64(message.publishedAtUnixMs);
+    }
+    if (message.latestPriceFreshnessRevision !== undefined) {
+      writer.uint32(42).string(message.latestPriceFreshnessRevision);
+    }
+    if (message.tierMembershipChanged !== undefined) {
+      writer.uint32(48).bool(message.tierMembershipChanged);
     }
     return writer;
   },
@@ -7990,6 +10645,22 @@ export const WatchSyncEventsResponse: MessageFns<WatchSyncEventsResponse> = {
             message.publishedAtUnixMs = reader.int64() as bigint;
             continue;
           }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.latestPriceFreshnessRevision = reader.string();
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.tierMembershipChanged = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8024,6 +10695,16 @@ export const WatchSyncEventsResponse: MessageFns<WatchSyncEventsResponse> = {
         : isSet(object.published_at_unix_ms)
         ? BigInt(object.published_at_unix_ms)
         : 0n,
+      latestPriceFreshnessRevision: isSet(object.latestPriceFreshnessRevision)
+        ? globalThis.String(object.latestPriceFreshnessRevision)
+        : isSet(object.latest_price_freshness_revision)
+        ? globalThis.String(object.latest_price_freshness_revision)
+        : undefined,
+      tierMembershipChanged: isSet(object.tierMembershipChanged)
+        ? globalThis.Boolean(object.tierMembershipChanged)
+        : isSet(object.tier_membership_changed)
+        ? globalThis.Boolean(object.tier_membership_changed)
+        : undefined,
     };
   },
 
@@ -8041,6 +10722,12 @@ export const WatchSyncEventsResponse: MessageFns<WatchSyncEventsResponse> = {
     if (message.publishedAtUnixMs !== 0n) {
       obj.publishedAtUnixMs = message.publishedAtUnixMs.toString();
     }
+    if (message.latestPriceFreshnessRevision !== undefined) {
+      obj.latestPriceFreshnessRevision = message.latestPriceFreshnessRevision;
+    }
+    if (message.tierMembershipChanged !== undefined) {
+      obj.tierMembershipChanged = message.tierMembershipChanged;
+    }
     return obj;
   },
 
@@ -8055,6 +10742,8 @@ export const WatchSyncEventsResponse: MessageFns<WatchSyncEventsResponse> = {
     message.publishedAtUnixMs = (object.publishedAtUnixMs !== undefined && object.publishedAtUnixMs !== null)
       ? BigInt(object.publishedAtUnixMs)
       : 0n;
+    message.latestPriceFreshnessRevision = object.latestPriceFreshnessRevision ?? undefined;
+    message.tierMembershipChanged = object.tierMembershipChanged ?? undefined;
     return message;
   },
 };
@@ -8066,6 +10755,9 @@ function createBaseReportNodeSyncStateRequest(): ReportNodeSyncStateRequest {
     appliedCatalogVersion: "",
     appliedCredentialRevision: "",
     reportedAtUnixMs: 0n,
+    billingActiveCatalogVersion: undefined,
+    appliedPriceFreshnessRevision: undefined,
+    dispatchGateAligned: undefined,
   };
 }
 
@@ -8088,6 +10780,15 @@ export const ReportNodeSyncStateRequest: MessageFns<ReportNodeSyncStateRequest> 
         throw new globalThis.Error("value provided for field message.reportedAtUnixMs of type int64 too large");
       }
       writer.uint32(40).int64(message.reportedAtUnixMs);
+    }
+    if (message.billingActiveCatalogVersion !== undefined) {
+      writer.uint32(50).string(message.billingActiveCatalogVersion);
+    }
+    if (message.appliedPriceFreshnessRevision !== undefined) {
+      writer.uint32(58).string(message.appliedPriceFreshnessRevision);
+    }
+    if (message.dispatchGateAligned !== undefined) {
+      writer.uint32(64).bool(message.dispatchGateAligned);
     }
     return writer;
   },
@@ -8145,6 +10846,30 @@ export const ReportNodeSyncStateRequest: MessageFns<ReportNodeSyncStateRequest> 
             message.reportedAtUnixMs = reader.int64() as bigint;
             continue;
           }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.billingActiveCatalogVersion = reader.string();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.appliedPriceFreshnessRevision = reader.string();
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.dispatchGateAligned = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8184,6 +10909,21 @@ export const ReportNodeSyncStateRequest: MessageFns<ReportNodeSyncStateRequest> 
         : isSet(object.reported_at_unix_ms)
         ? BigInt(object.reported_at_unix_ms)
         : 0n,
+      billingActiveCatalogVersion: isSet(object.billingActiveCatalogVersion)
+        ? globalThis.String(object.billingActiveCatalogVersion)
+        : isSet(object.billing_active_catalog_version)
+        ? globalThis.String(object.billing_active_catalog_version)
+        : undefined,
+      appliedPriceFreshnessRevision: isSet(object.appliedPriceFreshnessRevision)
+        ? globalThis.String(object.appliedPriceFreshnessRevision)
+        : isSet(object.applied_price_freshness_revision)
+        ? globalThis.String(object.applied_price_freshness_revision)
+        : undefined,
+      dispatchGateAligned: isSet(object.dispatchGateAligned)
+        ? globalThis.Boolean(object.dispatchGateAligned)
+        : isSet(object.dispatch_gate_aligned)
+        ? globalThis.Boolean(object.dispatch_gate_aligned)
+        : undefined,
     };
   },
 
@@ -8204,6 +10944,15 @@ export const ReportNodeSyncStateRequest: MessageFns<ReportNodeSyncStateRequest> 
     if (message.reportedAtUnixMs !== 0n) {
       obj.reportedAtUnixMs = message.reportedAtUnixMs.toString();
     }
+    if (message.billingActiveCatalogVersion !== undefined) {
+      obj.billingActiveCatalogVersion = message.billingActiveCatalogVersion;
+    }
+    if (message.appliedPriceFreshnessRevision !== undefined) {
+      obj.appliedPriceFreshnessRevision = message.appliedPriceFreshnessRevision;
+    }
+    if (message.dispatchGateAligned !== undefined) {
+      obj.dispatchGateAligned = message.dispatchGateAligned;
+    }
     return obj;
   },
 
@@ -8219,12 +10968,20 @@ export const ReportNodeSyncStateRequest: MessageFns<ReportNodeSyncStateRequest> 
     message.reportedAtUnixMs = (object.reportedAtUnixMs !== undefined && object.reportedAtUnixMs !== null)
       ? BigInt(object.reportedAtUnixMs)
       : 0n;
+    message.billingActiveCatalogVersion = object.billingActiveCatalogVersion ?? undefined;
+    message.appliedPriceFreshnessRevision = object.appliedPriceFreshnessRevision ?? undefined;
+    message.dispatchGateAligned = object.dispatchGateAligned ?? undefined;
     return message;
   },
 };
 
 function createBaseReportNodeSyncStateResponse(): ReportNodeSyncStateResponse {
-  return { acknowledged: false, latestCatalogVersion: undefined, latestCredentialRevision: undefined };
+  return {
+    acknowledged: false,
+    latestCatalogVersion: undefined,
+    latestCredentialRevision: undefined,
+    latestPriceFreshnessRevision: undefined,
+  };
 }
 
 export const ReportNodeSyncStateResponse: MessageFns<ReportNodeSyncStateResponse> = {
@@ -8237,6 +10994,9 @@ export const ReportNodeSyncStateResponse: MessageFns<ReportNodeSyncStateResponse
     }
     if (message.latestCredentialRevision !== undefined) {
       writer.uint32(26).string(message.latestCredentialRevision);
+    }
+    if (message.latestPriceFreshnessRevision !== undefined) {
+      writer.uint32(34).string(message.latestPriceFreshnessRevision);
     }
     return writer;
   },
@@ -8278,6 +11038,14 @@ export const ReportNodeSyncStateResponse: MessageFns<ReportNodeSyncStateResponse
             message.latestCredentialRevision = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.latestPriceFreshnessRevision = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8303,6 +11071,11 @@ export const ReportNodeSyncStateResponse: MessageFns<ReportNodeSyncStateResponse
         : isSet(object.latest_credential_revision)
         ? globalThis.String(object.latest_credential_revision)
         : undefined,
+      latestPriceFreshnessRevision: isSet(object.latestPriceFreshnessRevision)
+        ? globalThis.String(object.latestPriceFreshnessRevision)
+        : isSet(object.latest_price_freshness_revision)
+        ? globalThis.String(object.latest_price_freshness_revision)
+        : undefined,
     };
   },
 
@@ -8317,6 +11090,9 @@ export const ReportNodeSyncStateResponse: MessageFns<ReportNodeSyncStateResponse
     if (message.latestCredentialRevision !== undefined) {
       obj.latestCredentialRevision = message.latestCredentialRevision;
     }
+    if (message.latestPriceFreshnessRevision !== undefined) {
+      obj.latestPriceFreshnessRevision = message.latestPriceFreshnessRevision;
+    }
     return obj;
   },
 
@@ -8328,6 +11104,7 @@ export const ReportNodeSyncStateResponse: MessageFns<ReportNodeSyncStateResponse
     message.acknowledged = object.acknowledged ?? false;
     message.latestCatalogVersion = object.latestCatalogVersion ?? undefined;
     message.latestCredentialRevision = object.latestCredentialRevision ?? undefined;
+    message.latestPriceFreshnessRevision = object.latestPriceFreshnessRevision ?? undefined;
     return message;
   },
 };
@@ -10400,7 +13177,7 @@ export const OfferingWindowMetric: MessageFns<OfferingWindowMetric> = {
 };
 
 function createBaseReportOfferingMetricsRequest(): ReportOfferingMetricsRequest {
-  return { batchId: "", gatewayNodeId: "", metrics: [] };
+  return { batchId: "", gatewayNodeId: "", metrics: [], subsidyCampaignSummaries: [] };
 }
 
 export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsRequest> = {
@@ -10413,6 +13190,9 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
     }
     for (const v of message.metrics) {
       OfferingWindowMetric.encode(v!, writer.uint32(26).fork()).join();
+    }
+    for (const v of message.subsidyCampaignSummaries) {
+      SubsidyCampaignUsageSummary.encode(v!, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -10454,6 +13234,14 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
             message.metrics.push(OfferingWindowMetric.decode(reader, reader.uint32()));
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.subsidyCampaignSummaries.push(SubsidyCampaignUsageSummary.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -10481,6 +13269,11 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
       metrics: globalThis.Array.isArray(object?.metrics)
         ? object.metrics.map((e: any) => OfferingWindowMetric.fromJSON(e))
         : [],
+      subsidyCampaignSummaries: globalThis.Array.isArray(object?.subsidyCampaignSummaries)
+        ? object.subsidyCampaignSummaries.map((e: any) => SubsidyCampaignUsageSummary.fromJSON(e))
+        : globalThis.Array.isArray(object?.subsidy_campaign_summaries)
+        ? object.subsidy_campaign_summaries.map((e: any) => SubsidyCampaignUsageSummary.fromJSON(e))
+        : [],
     };
   },
 
@@ -10495,6 +13288,9 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
     if (message.metrics?.length) {
       obj.metrics = message.metrics.map((e) => OfferingWindowMetric.toJSON(e));
     }
+    if (message.subsidyCampaignSummaries?.length) {
+      obj.subsidyCampaignSummaries = message.subsidyCampaignSummaries.map((e) => SubsidyCampaignUsageSummary.toJSON(e));
+    }
     return obj;
   },
 
@@ -10506,6 +13302,8 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
     message.batchId = object.batchId ?? "";
     message.gatewayNodeId = object.gatewayNodeId ?? "";
     message.metrics = object.metrics?.map((e) => OfferingWindowMetric.fromPartial(e)) || [];
+    message.subsidyCampaignSummaries =
+      object.subsidyCampaignSummaries?.map((e) => SubsidyCampaignUsageSummary.fromPartial(e)) || [];
     return message;
   },
 };
@@ -11128,6 +13926,10 @@ function createBaseAttemptSettlementRecord(): AttemptSettlementRecord {
     attemptNumber: 0,
     providerGenerationId: "",
     httpStatus: 0,
+    subsidyCampaignId: undefined,
+    subsidyCampaignVersion: undefined,
+    settledSubsidyMicroUsd: undefined,
+    promotionalDiscountMicroUsd: undefined,
   };
 }
 
@@ -11207,6 +14009,26 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
     }
     if (message.httpStatus !== 0) {
       writer.uint32(160).int32(message.httpStatus);
+    }
+    if (message.subsidyCampaignId !== undefined) {
+      writer.uint32(170).string(message.subsidyCampaignId);
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      writer.uint32(178).string(message.subsidyCampaignVersion);
+    }
+    if (message.settledSubsidyMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.settledSubsidyMicroUsd) !== message.settledSubsidyMicroUsd) {
+        throw new globalThis.Error("value provided for field message.settledSubsidyMicroUsd of type int64 too large");
+      }
+      writer.uint32(184).int64(message.settledSubsidyMicroUsd);
+    }
+    if (message.promotionalDiscountMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.promotionalDiscountMicroUsd) !== message.promotionalDiscountMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.promotionalDiscountMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(192).int64(message.promotionalDiscountMicroUsd);
     }
     return writer;
   },
@@ -11384,6 +14206,38 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
             message.httpStatus = reader.int32();
             continue;
           }
+          case 21: {
+            if (tag !== 170) {
+              break;
+            }
+
+            message.subsidyCampaignId = reader.string();
+            continue;
+          }
+          case 22: {
+            if (tag !== 178) {
+              break;
+            }
+
+            message.subsidyCampaignVersion = reader.string();
+            continue;
+          }
+          case 23: {
+            if (tag !== 184) {
+              break;
+            }
+
+            message.settledSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 24: {
+            if (tag !== 192) {
+              break;
+            }
+
+            message.promotionalDiscountMicroUsd = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -11494,6 +14348,26 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
         : isSet(object.http_status)
         ? globalThis.Number(object.http_status)
         : 0,
+      subsidyCampaignId: isSet(object.subsidyCampaignId)
+        ? globalThis.String(object.subsidyCampaignId)
+        : isSet(object.subsidy_campaign_id)
+        ? globalThis.String(object.subsidy_campaign_id)
+        : undefined,
+      subsidyCampaignVersion: isSet(object.subsidyCampaignVersion)
+        ? globalThis.String(object.subsidyCampaignVersion)
+        : isSet(object.subsidy_campaign_version)
+        ? globalThis.String(object.subsidy_campaign_version)
+        : undefined,
+      settledSubsidyMicroUsd: isSet(object.settledSubsidyMicroUsd)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : isSet(object.settled_subsidy_micro_usd)
+        ? BigInt(object.settled_subsidy_micro_usd)
+        : undefined,
+      promotionalDiscountMicroUsd: isSet(object.promotionalDiscountMicroUsd)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : isSet(object.promotional_discount_micro_usd)
+        ? BigInt(object.promotional_discount_micro_usd)
+        : undefined,
     };
   },
 
@@ -11559,6 +14433,18 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
     if (message.httpStatus !== 0) {
       obj.httpStatus = Math.round(message.httpStatus);
     }
+    if (message.subsidyCampaignId !== undefined) {
+      obj.subsidyCampaignId = message.subsidyCampaignId;
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      obj.subsidyCampaignVersion = message.subsidyCampaignVersion;
+    }
+    if (message.settledSubsidyMicroUsd !== undefined) {
+      obj.settledSubsidyMicroUsd = message.settledSubsidyMicroUsd.toString();
+    }
+    if (message.promotionalDiscountMicroUsd !== undefined) {
+      obj.promotionalDiscountMicroUsd = message.promotionalDiscountMicroUsd.toString();
+    }
     return obj;
   },
 
@@ -11598,6 +14484,16 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
     message.attemptNumber = object.attemptNumber ?? 0;
     message.providerGenerationId = object.providerGenerationId ?? "";
     message.httpStatus = object.httpStatus ?? 0;
+    message.subsidyCampaignId = object.subsidyCampaignId ?? undefined;
+    message.subsidyCampaignVersion = object.subsidyCampaignVersion ?? undefined;
+    message.settledSubsidyMicroUsd =
+      (object.settledSubsidyMicroUsd !== undefined && object.settledSubsidyMicroUsd !== null)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : undefined;
+    message.promotionalDiscountMicroUsd =
+      (object.promotionalDiscountMicroUsd !== undefined && object.promotionalDiscountMicroUsd !== null)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : undefined;
     return message;
   },
 };
@@ -11941,6 +14837,9 @@ function createBaseApplyProviderDisputeAdjustmentRequest(): ApplyProviderDispute
     reason: "",
     operatorId: "",
     resolvedAtUnixMs: 0n,
+    linkedRequestIds: [],
+    windowStartUnixMs: undefined,
+    windowEndUnixMs: undefined,
   };
 }
 
@@ -11984,6 +14883,21 @@ export const ApplyProviderDisputeAdjustmentRequest: MessageFns<ApplyProviderDisp
         throw new globalThis.Error("value provided for field message.resolvedAtUnixMs of type int64 too large");
       }
       writer.uint32(96).int64(message.resolvedAtUnixMs);
+    }
+    for (const v of message.linkedRequestIds) {
+      writer.uint32(106).string(v!);
+    }
+    if (message.windowStartUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.windowStartUnixMs) !== message.windowStartUnixMs) {
+        throw new globalThis.Error("value provided for field message.windowStartUnixMs of type int64 too large");
+      }
+      writer.uint32(112).int64(message.windowStartUnixMs);
+    }
+    if (message.windowEndUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.windowEndUnixMs) !== message.windowEndUnixMs) {
+        throw new globalThis.Error("value provided for field message.windowEndUnixMs of type int64 too large");
+      }
+      writer.uint32(120).int64(message.windowEndUnixMs);
     }
     return writer;
   },
@@ -12097,6 +15011,30 @@ export const ApplyProviderDisputeAdjustmentRequest: MessageFns<ApplyProviderDisp
             message.resolvedAtUnixMs = reader.int64() as bigint;
             continue;
           }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.linkedRequestIds.push(reader.string());
+            continue;
+          }
+          case 14: {
+            if (tag !== 112) {
+              break;
+            }
+
+            message.windowStartUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 15: {
+            if (tag !== 120) {
+              break;
+            }
+
+            message.windowEndUnixMs = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -12167,6 +15105,21 @@ export const ApplyProviderDisputeAdjustmentRequest: MessageFns<ApplyProviderDisp
         : isSet(object.resolved_at_unix_ms)
         ? BigInt(object.resolved_at_unix_ms)
         : 0n,
+      linkedRequestIds: globalThis.Array.isArray(object?.linkedRequestIds)
+        ? object.linkedRequestIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.linked_request_ids)
+        ? object.linked_request_ids.map((e: any) => globalThis.String(e))
+        : [],
+      windowStartUnixMs: isSet(object.windowStartUnixMs)
+        ? BigInt(object.windowStartUnixMs)
+        : isSet(object.window_start_unix_ms)
+        ? BigInt(object.window_start_unix_ms)
+        : undefined,
+      windowEndUnixMs: isSet(object.windowEndUnixMs)
+        ? BigInt(object.windowEndUnixMs)
+        : isSet(object.window_end_unix_ms)
+        ? BigInt(object.window_end_unix_ms)
+        : undefined,
     };
   },
 
@@ -12208,6 +15161,15 @@ export const ApplyProviderDisputeAdjustmentRequest: MessageFns<ApplyProviderDisp
     if (message.resolvedAtUnixMs !== 0n) {
       obj.resolvedAtUnixMs = message.resolvedAtUnixMs.toString();
     }
+    if (message.linkedRequestIds?.length) {
+      obj.linkedRequestIds = message.linkedRequestIds;
+    }
+    if (message.windowStartUnixMs !== undefined) {
+      obj.windowStartUnixMs = message.windowStartUnixMs.toString();
+    }
+    if (message.windowEndUnixMs !== undefined) {
+      obj.windowEndUnixMs = message.windowEndUnixMs.toString();
+    }
     return obj;
   },
 
@@ -12234,12 +15196,24 @@ export const ApplyProviderDisputeAdjustmentRequest: MessageFns<ApplyProviderDisp
     message.resolvedAtUnixMs = (object.resolvedAtUnixMs !== undefined && object.resolvedAtUnixMs !== null)
       ? BigInt(object.resolvedAtUnixMs)
       : 0n;
+    message.linkedRequestIds = object.linkedRequestIds?.map((e) => e) || [];
+    message.windowStartUnixMs = (object.windowStartUnixMs !== undefined && object.windowStartUnixMs !== null)
+      ? BigInt(object.windowStartUnixMs)
+      : undefined;
+    message.windowEndUnixMs = (object.windowEndUnixMs !== undefined && object.windowEndUnixMs !== null)
+      ? BigInt(object.windowEndUnixMs)
+      : undefined;
     return message;
   },
 };
 
 function createBaseApplyProviderDisputeAdjustmentResponse(): ApplyProviderDisputeAdjustmentResponse {
-  return { applied: false, discrepancyLedgerEntryId: "", updatedStatementStatus: "" };
+  return {
+    applied: false,
+    discrepancyLedgerEntryId: "",
+    updatedStatementStatus: "",
+    updatedPayableMicroUsd: undefined,
+  };
 }
 
 export const ApplyProviderDisputeAdjustmentResponse: MessageFns<ApplyProviderDisputeAdjustmentResponse> = {
@@ -12252,6 +15226,12 @@ export const ApplyProviderDisputeAdjustmentResponse: MessageFns<ApplyProviderDis
     }
     if (message.updatedStatementStatus !== "") {
       writer.uint32(26).string(message.updatedStatementStatus);
+    }
+    if (message.updatedPayableMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.updatedPayableMicroUsd) !== message.updatedPayableMicroUsd) {
+        throw new globalThis.Error("value provided for field message.updatedPayableMicroUsd of type int64 too large");
+      }
+      writer.uint32(32).int64(message.updatedPayableMicroUsd);
     }
     return writer;
   },
@@ -12293,6 +15273,14 @@ export const ApplyProviderDisputeAdjustmentResponse: MessageFns<ApplyProviderDis
             message.updatedStatementStatus = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.updatedPayableMicroUsd = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -12318,6 +15306,11 @@ export const ApplyProviderDisputeAdjustmentResponse: MessageFns<ApplyProviderDis
         : isSet(object.updated_statement_status)
         ? globalThis.String(object.updated_statement_status)
         : "",
+      updatedPayableMicroUsd: isSet(object.updatedPayableMicroUsd)
+        ? BigInt(object.updatedPayableMicroUsd)
+        : isSet(object.updated_payable_micro_usd)
+        ? BigInt(object.updated_payable_micro_usd)
+        : undefined,
     };
   },
 
@@ -12331,6 +15324,9 @@ export const ApplyProviderDisputeAdjustmentResponse: MessageFns<ApplyProviderDis
     }
     if (message.updatedStatementStatus !== "") {
       obj.updatedStatementStatus = message.updatedStatementStatus;
+    }
+    if (message.updatedPayableMicroUsd !== undefined) {
+      obj.updatedPayableMicroUsd = message.updatedPayableMicroUsd.toString();
     }
     return obj;
   },
@@ -12347,6 +15343,10 @@ export const ApplyProviderDisputeAdjustmentResponse: MessageFns<ApplyProviderDis
     message.applied = object.applied ?? false;
     message.discrepancyLedgerEntryId = object.discrepancyLedgerEntryId ?? "";
     message.updatedStatementStatus = object.updatedStatementStatus ?? "";
+    message.updatedPayableMicroUsd =
+      (object.updatedPayableMicroUsd !== undefined && object.updatedPayableMicroUsd !== null)
+        ? BigInt(object.updatedPayableMicroUsd)
+        : undefined;
     return message;
   },
 };
@@ -12435,6 +15435,23 @@ export const ProviderSyncServiceService = {
     responseDeserialize: (value: Buffer): SyncEncryptedCredentialsResponse =>
       SyncEncryptedCredentialsResponse.decode(value),
   },
+  /**
+   * GetPriceFreshnessSnapshot fetches a lightweight price-verification and expiry snapshot so
+   * automatic-feed offerings can renew their 30-minute freshness window without republishing CatalogSnapshot.
+   */
+  getPriceFreshnessSnapshot: {
+    path: "/maxshot.provider_sync.v1.ProviderSyncService/GetPriceFreshnessSnapshot" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: GetPriceFreshnessSnapshotRequest): Buffer =>
+      Buffer.from(GetPriceFreshnessSnapshotRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetPriceFreshnessSnapshotRequest =>
+      GetPriceFreshnessSnapshotRequest.decode(value),
+    responseSerialize: (value: GetPriceFreshnessSnapshotResponse): Buffer =>
+      Buffer.from(GetPriceFreshnessSnapshotResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetPriceFreshnessSnapshotResponse =>
+      GetPriceFreshnessSnapshotResponse.decode(value),
+  },
   /** ReportOfferingMetrics pushes 1-5m aggregated Uptime, latency histograms, error classes, metering completeness, and payable totals. */
   reportOfferingMetrics: {
     path: "/maxshot.provider_sync.v1.ProviderSyncService/ReportOfferingMetrics" as const,
@@ -12478,6 +15495,11 @@ export interface ProviderSyncServiceServer extends UntypedServiceImplementation 
   syncGatewayPublicKeys: handleUnaryCall<SyncGatewayPublicKeysRequest, SyncGatewayPublicKeysResponse>;
   /** SyncEncryptedCredentials pulls active and revoked upstream credentials encrypted with Gateway's public key. */
   syncEncryptedCredentials: handleUnaryCall<SyncEncryptedCredentialsRequest, SyncEncryptedCredentialsResponse>;
+  /**
+   * GetPriceFreshnessSnapshot fetches a lightweight price-verification and expiry snapshot so
+   * automatic-feed offerings can renew their 30-minute freshness window without republishing CatalogSnapshot.
+   */
+  getPriceFreshnessSnapshot: handleUnaryCall<GetPriceFreshnessSnapshotRequest, GetPriceFreshnessSnapshotResponse>;
   /** ReportOfferingMetrics pushes 1-5m aggregated Uptime, latency histograms, error classes, metering completeness, and payable totals. */
   reportOfferingMetrics: handleUnaryCall<ReportOfferingMetricsRequest, ReportOfferingMetricsResponse>;
   /** SyncProviderStatements pushes billing-period payable statements, invoice corrections, and dispute records from Gateway Finance to Provider Backend. */
@@ -12568,6 +15590,25 @@ export interface ProviderSyncServiceClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: SyncEncryptedCredentialsResponse) => void,
+  ): ClientUnaryCall;
+  /**
+   * GetPriceFreshnessSnapshot fetches a lightweight price-verification and expiry snapshot so
+   * automatic-feed offerings can renew their 30-minute freshness window without republishing CatalogSnapshot.
+   */
+  getPriceFreshnessSnapshot(
+    request: GetPriceFreshnessSnapshotRequest,
+    callback: (error: ServiceError | null, response: GetPriceFreshnessSnapshotResponse) => void,
+  ): ClientUnaryCall;
+  getPriceFreshnessSnapshot(
+    request: GetPriceFreshnessSnapshotRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: GetPriceFreshnessSnapshotResponse) => void,
+  ): ClientUnaryCall;
+  getPriceFreshnessSnapshot(
+    request: GetPriceFreshnessSnapshotRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: GetPriceFreshnessSnapshotResponse) => void,
   ): ClientUnaryCall;
   /** ReportOfferingMetrics pushes 1-5m aggregated Uptime, latency histograms, error classes, metering completeness, and payable totals. */
   reportOfferingMetrics(

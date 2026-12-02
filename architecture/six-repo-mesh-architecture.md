@@ -127,16 +127,16 @@ flowchart TB
 ### 3.1 `Provider 后端` ↔ `gateway 后端`（目录定价下发、非对称凭证加密与指标回流）
 
 1. **双模式治理与全套定价归口（`Provider 后端`）**：
-   - 一期即独立上线 `maxshot-provider-service`与 `maxshot-provider-web`（React），迁入原 Gateway Admin 中的供应商与目录配置；一期供内部运营使用，二期开放“外部供应商自助提审 + Maxshot 审批”，同时始终保留 Maxshot 运营直管录入能力。
-   - `Provider 后端` 统一维护每个 `Offering` 的 **供给侧信息**（原生模型 ID、端点、能力限制、数据政策、供应商内部成本卡）与 **零售侧商业规则**（映射的客户 `modelId`、客户公开费率卡、Basic/Premium 档位标签、运营自定义目录 `catalogId`、模型默认 `max_tokens`、供应商日/月预算）。供应商修改价格、版本或能力后自动暂停新流量，重审通过后恢复（`PRV-R28`）。
-2. **版本化快照下发（Provider → Gateway）**：
+   - 一期即独立上线 `maxshot-provider-service` 与 `maxshot-provider-web`（React），迁入并完整替代原 Gateway Admin 中的供应商与目录配置（含自动同步、精选、来源/档位分组与 F 免费模型）；一期供内部运营使用（可信聚合商可授予供应商级自动准入，无价格接口供应商支持人工录价），二期交付倍率改价、共享补贴活动及“外部供应商自助入驻 + 逐线路审批 + 月度 USD 对账结算”，同时始终保留 Maxshot 运营直管与最高接管权。
+   - `Provider 后端` 统一维护每个 `Offering` 的 **供给侧信息**（原生模型 ID、端点、能力限制、数据政策、内部实付成本卡）与 **零售侧商业规则**（供应商无关 `作者/模型` 客户 `modelId` 与历史别名、基础价与二期倍率/活动叠加、Basic/Premium 档位与 F 标记、运营自定义目录 `catalogId`、模型默认 `max_tokens`、供应商与冷启动日/月预算）。对 OpenRouter 等聚合供应商，支持单 `openrouter` 线路动态选路（`PROVIDER_ACTUAL_COST` + 请求硬条件过滤，不再锁死内部子端点），并与直连固定费率卡并存。
+2. **版本化快照下发与双时钟门禁（Provider → Gateway）**：
    - 每次审批发布或启停变更，`Provider 后端` 生成不可变版本号 `catalogVersion`，通过 `gRPC + HMAC`（主动推送 + Gateway 定时对账拉取兜底）同步至 `gateway 后端`：
-     - `gateway-dataplane` 和 Studio 在本地编译快照，且只在 billing 已持久化、双方快照版本和所需凭证就绪后用于新准入。`GetBillingCatalogState` 暴露权威版本；已受理请求依赖的历史版本保留。
-     - `ReportNodeSyncState` 确认目录与凭证版本头。最后成功对齐 1 小时后告警，默认 24 小时禁止受影响 Offering 接新请求，可按 Offering 缩短。已受理请求按原规则收敛，遵守明确撤销的凭证。
-3. **上游供应商 API Key 非对称信封加密（Provider → Gateway）**：
-   - `gateway 后端` 生成非对称密钥对（私钥仅存于 Gateway KMS/受限密钥环境），公钥注册给 `Provider 后端`；
-   - 供应商或运营在 `Provider 门户` 录入上游 API Key 时，`Provider 后端` 生成随机数据密钥（DEK）加密 API Key，再用 **Gateway 公钥** 加密 DEK 存库，并通过专用 `SyncEncryptedCredentials` gRPC 接口按角色同步密文给 dataplane、Studio 和 finance；
-   - 即使 `Provider 后端` 数据库泄露，攻击者也无法解密任何上游凭证；`gateway-dataplane` 在内存中用本地私钥解密后直连上游大模型。
+     - `gateway-dataplane` 和 Studio 在本地编译快照，且只在 billing 已持久化、双方快照版本和所需凭证就绪后用于新准入。`GetBillingCatalogState` 暴露权威版本与价格新鲜度修订；已受理请求依赖的历史版本保留。
+     - **节点失联时钟与自动价格新鲜度分别计时**：`ReportNodeSyncState` 确认目录、价格新鲜度修订与凭证版本头。最后成功对齐 1 小时后告警，默认 24 小时禁止受影响 Offering 接新请求，支持按 Offering 收紧失联停派时限（如高风险及二期外部自助线路默认 5 分钟）。自动定价线路另以最后一次成功核价为起点传递 `30 分钟` 独立有效期，经轻量 `GetPriceFreshnessSnapshot` 按版本续期（心跳、重启、回滚不续期；人工录价线路不适用 30 分钟自动源限制）。已受理请求按原规则收敛，遵守明确撤销的凭证。
+3. **上游供应商 API Key 托管、独立验证与按角色信封下发（Provider → Gateway）**：
+   - `Provider 后端` 通过自身受限密钥/秘密引用解密托管凭证，支持在 Gateway 离线情况下由受限验证进程独立发起主动探测与密钥轮换（门户、API 与常规日志绝不回显明文）；
+   - `gateway 后端` 生成非对称密钥对（私钥仅存于 Gateway KMS/受限密钥环境），公钥按环境与角色注册给 `Provider 后端`；
+   - 供应商或运营在 `Provider 门户` 录入或轮换上游 API Key 时，`Provider 后端` 分别使用各角色注册的 **Gateway 公钥** 独立封装 DEK，并通过 `SyncEncryptedCredentials` 按角色同步密文给 `dataplane`、`Studio` 和 `finance`；Gateway 在内存中用本地角色私钥解密后直连上游大模型。
 4. **观测指标与应付汇总回传（Gateway → Provider）**：
    - dataplane 和执行媒体的 Studio 节点经 `ReportOfferingMetrics` 回传分钟级直方图及错误分类。finance 经 `SyncProviderStatements` 推送对账单，Gateway 保留权威尝试明细与争议差异记录。
 
