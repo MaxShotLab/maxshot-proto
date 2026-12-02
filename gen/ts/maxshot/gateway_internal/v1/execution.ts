@@ -748,6 +748,9 @@ export interface LockedVersionSet {
   backupRateCardVersion: string;
   planVersion: string;
   fxVersion: string;
+  subsidyCampaignId?: string | undefined;
+  subsidyCampaignVersion?: string | undefined;
+  priceAdjustmentVersion?: string | undefined;
 }
 
 export interface BucketBalanceView {
@@ -862,6 +865,7 @@ export interface PreviewQuoteRequest {
   effectiveChannel: string;
   /** Trusted HTTP principal flows bind the quote to this canonical request fingerprint. */
   requestBodySha256: string;
+  quoteIdempotencyKey?: string | undefined;
 }
 
 export interface PreviewQuoteResponse {
@@ -893,6 +897,10 @@ export interface PreviewQuoteResponse {
   keyGrossWindow?: KeyGrossWindowStatus | undefined;
   mediaSharesSubscriptionWindows: boolean;
   freeQuotaBypassReason?: FreeQuotaBypassReason | undefined;
+  subsidyCampaignId?: string | undefined;
+  subsidyCampaignVersion?: string | undefined;
+  subsidyReservedMicroUsd?: bigint | undefined;
+  subsidyFallbackToRegular?: boolean | undefined;
 }
 
 export interface AuthorizeAndHoldRequest {
@@ -967,6 +975,7 @@ export interface AuthorizeAndHoldResponse {
   replacementQuote?: PreviewQuoteResponse | undefined;
   fundingNotices: FundingNotice[];
   maxDollarDebitMicroUsd?: bigint | undefined;
+  subsidyReservedMicroUsd?: bigint | undefined;
 }
 
 export interface MarkSendingRequest {
@@ -1096,6 +1105,9 @@ export interface SettleResponse {
    * Missing, pending, and lease-lost results do not authorize a successful stream terminator.
    */
   finalEvidenceCommitted?: boolean | undefined;
+  settledSubsidyMicroUsd?: bigint | undefined;
+  promotionalDiscountMicroUsd?: bigint | undefined;
+  subsidyOverrunDiscrepancyMicroUsd?: bigint | undefined;
 }
 
 export interface MarkUncertainRequest {
@@ -3549,7 +3561,16 @@ export const ThresholdWarning: MessageFns<ThresholdWarning> = {
 };
 
 function createBaseLockedVersionSet(): LockedVersionSet {
-  return { catalogVersion: "", primaryRateCardVersion: "", backupRateCardVersion: "", planVersion: "", fxVersion: "" };
+  return {
+    catalogVersion: "",
+    primaryRateCardVersion: "",
+    backupRateCardVersion: "",
+    planVersion: "",
+    fxVersion: "",
+    subsidyCampaignId: undefined,
+    subsidyCampaignVersion: undefined,
+    priceAdjustmentVersion: undefined,
+  };
 }
 
 export const LockedVersionSet: MessageFns<LockedVersionSet> = {
@@ -3568,6 +3589,15 @@ export const LockedVersionSet: MessageFns<LockedVersionSet> = {
     }
     if (message.fxVersion !== "") {
       writer.uint32(42).string(message.fxVersion);
+    }
+    if (message.subsidyCampaignId !== undefined) {
+      writer.uint32(50).string(message.subsidyCampaignId);
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      writer.uint32(58).string(message.subsidyCampaignVersion);
+    }
+    if (message.priceAdjustmentVersion !== undefined) {
+      writer.uint32(66).string(message.priceAdjustmentVersion);
     }
     return writer;
   },
@@ -3625,6 +3655,30 @@ export const LockedVersionSet: MessageFns<LockedVersionSet> = {
             message.fxVersion = reader.string();
             continue;
           }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.subsidyCampaignId = reader.string();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.subsidyCampaignVersion = reader.string();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.priceAdjustmentVersion = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -3664,6 +3718,21 @@ export const LockedVersionSet: MessageFns<LockedVersionSet> = {
         : isSet(object.fx_version)
         ? globalThis.String(object.fx_version)
         : "",
+      subsidyCampaignId: isSet(object.subsidyCampaignId)
+        ? globalThis.String(object.subsidyCampaignId)
+        : isSet(object.subsidy_campaign_id)
+        ? globalThis.String(object.subsidy_campaign_id)
+        : undefined,
+      subsidyCampaignVersion: isSet(object.subsidyCampaignVersion)
+        ? globalThis.String(object.subsidyCampaignVersion)
+        : isSet(object.subsidy_campaign_version)
+        ? globalThis.String(object.subsidy_campaign_version)
+        : undefined,
+      priceAdjustmentVersion: isSet(object.priceAdjustmentVersion)
+        ? globalThis.String(object.priceAdjustmentVersion)
+        : isSet(object.price_adjustment_version)
+        ? globalThis.String(object.price_adjustment_version)
+        : undefined,
     };
   },
 
@@ -3684,6 +3753,15 @@ export const LockedVersionSet: MessageFns<LockedVersionSet> = {
     if (message.fxVersion !== "") {
       obj.fxVersion = message.fxVersion;
     }
+    if (message.subsidyCampaignId !== undefined) {
+      obj.subsidyCampaignId = message.subsidyCampaignId;
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      obj.subsidyCampaignVersion = message.subsidyCampaignVersion;
+    }
+    if (message.priceAdjustmentVersion !== undefined) {
+      obj.priceAdjustmentVersion = message.priceAdjustmentVersion;
+    }
     return obj;
   },
 
@@ -3697,6 +3775,9 @@ export const LockedVersionSet: MessageFns<LockedVersionSet> = {
     message.backupRateCardVersion = object.backupRateCardVersion ?? "";
     message.planVersion = object.planVersion ?? "";
     message.fxVersion = object.fxVersion ?? "";
+    message.subsidyCampaignId = object.subsidyCampaignId ?? undefined;
+    message.subsidyCampaignVersion = object.subsidyCampaignVersion ?? undefined;
+    message.priceAdjustmentVersion = object.priceAdjustmentVersion ?? undefined;
     return message;
   },
 };
@@ -5475,6 +5556,7 @@ function createBasePreviewQuoteRequest(): PreviewQuoteRequest {
     requestHash: "",
     effectiveChannel: "",
     requestBodySha256: "",
+    quoteIdempotencyKey: undefined,
   };
 }
 
@@ -5536,6 +5618,9 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
     }
     if (message.requestBodySha256 !== "") {
       writer.uint32(146).string(message.requestBodySha256);
+    }
+    if (message.quoteIdempotencyKey !== undefined) {
+      writer.uint32(154).string(message.quoteIdempotencyKey);
     }
     return writer;
   },
@@ -5697,6 +5782,14 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
             message.requestBodySha256 = reader.string();
             continue;
           }
+          case 19: {
+            if (tag !== 154) {
+              break;
+            }
+
+            message.quoteIdempotencyKey = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -5793,6 +5886,11 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
         : isSet(object.request_body_sha256)
         ? globalThis.String(object.request_body_sha256)
         : "",
+      quoteIdempotencyKey: isSet(object.quoteIdempotencyKey)
+        ? globalThis.String(object.quoteIdempotencyKey)
+        : isSet(object.quote_idempotency_key)
+        ? globalThis.String(object.quote_idempotency_key)
+        : undefined,
     };
   },
 
@@ -5852,6 +5950,9 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
     if (message.requestBodySha256 !== "") {
       obj.requestBodySha256 = message.requestBodySha256;
     }
+    if (message.quoteIdempotencyKey !== undefined) {
+      obj.quoteIdempotencyKey = message.quoteIdempotencyKey;
+    }
     return obj;
   },
 
@@ -5885,6 +5986,7 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
     message.requestHash = object.requestHash ?? "";
     message.effectiveChannel = object.effectiveChannel ?? "";
     message.requestBodySha256 = object.requestBodySha256 ?? "";
+    message.quoteIdempotencyKey = object.quoteIdempotencyKey ?? undefined;
     return message;
   },
 };
@@ -5917,6 +6019,10 @@ function createBasePreviewQuoteResponse(): PreviewQuoteResponse {
     keyGrossWindow: undefined,
     mediaSharesSubscriptionWindows: false,
     freeQuotaBypassReason: undefined,
+    subsidyCampaignId: undefined,
+    subsidyCampaignVersion: undefined,
+    subsidyReservedMicroUsd: undefined,
+    subsidyFallbackToRegular: undefined,
   };
 }
 
@@ -6017,6 +6123,21 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
     }
     if (message.freeQuotaBypassReason !== undefined) {
       writer.uint32(208).int32(message.freeQuotaBypassReason);
+    }
+    if (message.subsidyCampaignId !== undefined) {
+      writer.uint32(218).string(message.subsidyCampaignId);
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      writer.uint32(226).string(message.subsidyCampaignVersion);
+    }
+    if (message.subsidyReservedMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.subsidyReservedMicroUsd) !== message.subsidyReservedMicroUsd) {
+        throw new globalThis.Error("value provided for field message.subsidyReservedMicroUsd of type int64 too large");
+      }
+      writer.uint32(232).int64(message.subsidyReservedMicroUsd);
+    }
+    if (message.subsidyFallbackToRegular !== undefined) {
+      writer.uint32(240).bool(message.subsidyFallbackToRegular);
     }
     return writer;
   },
@@ -6242,6 +6363,38 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
             message.freeQuotaBypassReason = reader.int32() as any;
             continue;
           }
+          case 27: {
+            if (tag !== 218) {
+              break;
+            }
+
+            message.subsidyCampaignId = reader.string();
+            continue;
+          }
+          case 28: {
+            if (tag !== 226) {
+              break;
+            }
+
+            message.subsidyCampaignVersion = reader.string();
+            continue;
+          }
+          case 29: {
+            if (tag !== 232) {
+              break;
+            }
+
+            message.subsidyReservedMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 30: {
+            if (tag !== 240) {
+              break;
+            }
+
+            message.subsidyFallbackToRegular = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6378,6 +6531,26 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
         : isSet(object.free_quota_bypass_reason)
         ? freeQuotaBypassReasonFromJSON(object.free_quota_bypass_reason)
         : undefined,
+      subsidyCampaignId: isSet(object.subsidyCampaignId)
+        ? globalThis.String(object.subsidyCampaignId)
+        : isSet(object.subsidy_campaign_id)
+        ? globalThis.String(object.subsidy_campaign_id)
+        : undefined,
+      subsidyCampaignVersion: isSet(object.subsidyCampaignVersion)
+        ? globalThis.String(object.subsidyCampaignVersion)
+        : isSet(object.subsidy_campaign_version)
+        ? globalThis.String(object.subsidy_campaign_version)
+        : undefined,
+      subsidyReservedMicroUsd: isSet(object.subsidyReservedMicroUsd)
+        ? BigInt(object.subsidyReservedMicroUsd)
+        : isSet(object.subsidy_reserved_micro_usd)
+        ? BigInt(object.subsidy_reserved_micro_usd)
+        : undefined,
+      subsidyFallbackToRegular: isSet(object.subsidyFallbackToRegular)
+        ? globalThis.Boolean(object.subsidyFallbackToRegular)
+        : isSet(object.subsidy_fallback_to_regular)
+        ? globalThis.Boolean(object.subsidy_fallback_to_regular)
+        : undefined,
     };
   },
 
@@ -6461,6 +6634,18 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
     if (message.freeQuotaBypassReason !== undefined) {
       obj.freeQuotaBypassReason = freeQuotaBypassReasonToJSON(message.freeQuotaBypassReason);
     }
+    if (message.subsidyCampaignId !== undefined) {
+      obj.subsidyCampaignId = message.subsidyCampaignId;
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      obj.subsidyCampaignVersion = message.subsidyCampaignVersion;
+    }
+    if (message.subsidyReservedMicroUsd !== undefined) {
+      obj.subsidyReservedMicroUsd = message.subsidyReservedMicroUsd.toString();
+    }
+    if (message.subsidyFallbackToRegular !== undefined) {
+      obj.subsidyFallbackToRegular = message.subsidyFallbackToRegular;
+    }
     return obj;
   },
 
@@ -6514,6 +6699,13 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
       : undefined;
     message.mediaSharesSubscriptionWindows = object.mediaSharesSubscriptionWindows ?? false;
     message.freeQuotaBypassReason = object.freeQuotaBypassReason ?? undefined;
+    message.subsidyCampaignId = object.subsidyCampaignId ?? undefined;
+    message.subsidyCampaignVersion = object.subsidyCampaignVersion ?? undefined;
+    message.subsidyReservedMicroUsd =
+      (object.subsidyReservedMicroUsd !== undefined && object.subsidyReservedMicroUsd !== null)
+        ? BigInt(object.subsidyReservedMicroUsd)
+        : undefined;
+    message.subsidyFallbackToRegular = object.subsidyFallbackToRegular ?? undefined;
     return message;
   },
 };
@@ -7175,6 +7367,7 @@ function createBaseAuthorizeAndHoldResponse(): AuthorizeAndHoldResponse {
     replacementQuote: undefined,
     fundingNotices: [],
     maxDollarDebitMicroUsd: undefined,
+    subsidyReservedMicroUsd: undefined,
   };
 }
 
@@ -7287,6 +7480,12 @@ export const AuthorizeAndHoldResponse: MessageFns<AuthorizeAndHoldResponse> = {
         throw new globalThis.Error("value provided for field message.maxDollarDebitMicroUsd of type int64 too large");
       }
       writer.uint32(216).int64(message.maxDollarDebitMicroUsd);
+    }
+    if (message.subsidyReservedMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.subsidyReservedMicroUsd) !== message.subsidyReservedMicroUsd) {
+        throw new globalThis.Error("value provided for field message.subsidyReservedMicroUsd of type int64 too large");
+      }
+      writer.uint32(224).int64(message.subsidyReservedMicroUsd);
     }
     return writer;
   },
@@ -7530,6 +7729,14 @@ export const AuthorizeAndHoldResponse: MessageFns<AuthorizeAndHoldResponse> = {
             message.maxDollarDebitMicroUsd = reader.int64() as bigint;
             continue;
           }
+          case 28: {
+            if (tag !== 224) {
+              break;
+            }
+
+            message.subsidyReservedMicroUsd = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -7671,6 +7878,11 @@ export const AuthorizeAndHoldResponse: MessageFns<AuthorizeAndHoldResponse> = {
         : isSet(object.max_dollar_debit_micro_usd)
         ? BigInt(object.max_dollar_debit_micro_usd)
         : undefined,
+      subsidyReservedMicroUsd: isSet(object.subsidyReservedMicroUsd)
+        ? BigInt(object.subsidyReservedMicroUsd)
+        : isSet(object.subsidy_reserved_micro_usd)
+        ? BigInt(object.subsidy_reserved_micro_usd)
+        : undefined,
     };
   },
 
@@ -7757,6 +7969,9 @@ export const AuthorizeAndHoldResponse: MessageFns<AuthorizeAndHoldResponse> = {
     if (message.maxDollarDebitMicroUsd !== undefined) {
       obj.maxDollarDebitMicroUsd = message.maxDollarDebitMicroUsd.toString();
     }
+    if (message.subsidyReservedMicroUsd !== undefined) {
+      obj.subsidyReservedMicroUsd = message.subsidyReservedMicroUsd.toString();
+    }
     return obj;
   },
 
@@ -7826,6 +8041,10 @@ export const AuthorizeAndHoldResponse: MessageFns<AuthorizeAndHoldResponse> = {
     message.maxDollarDebitMicroUsd =
       (object.maxDollarDebitMicroUsd !== undefined && object.maxDollarDebitMicroUsd !== null)
         ? BigInt(object.maxDollarDebitMicroUsd)
+        : undefined;
+    message.subsidyReservedMicroUsd =
+      (object.subsidyReservedMicroUsd !== undefined && object.subsidyReservedMicroUsd !== null)
+        ? BigInt(object.subsidyReservedMicroUsd)
         : undefined;
     return message;
   },
@@ -9601,6 +9820,9 @@ function createBaseSettleResponse(): SettleResponse {
     releasedBuckets: [],
     disposition: undefined,
     finalEvidenceCommitted: undefined,
+    settledSubsidyMicroUsd: undefined,
+    promotionalDiscountMicroUsd: undefined,
+    subsidyOverrunDiscrepancyMicroUsd: undefined,
   };
 }
 
@@ -9674,6 +9896,28 @@ export const SettleResponse: MessageFns<SettleResponse> = {
     }
     if (message.finalEvidenceCommitted !== undefined) {
       writer.uint32(104).bool(message.finalEvidenceCommitted);
+    }
+    if (message.settledSubsidyMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.settledSubsidyMicroUsd) !== message.settledSubsidyMicroUsd) {
+        throw new globalThis.Error("value provided for field message.settledSubsidyMicroUsd of type int64 too large");
+      }
+      writer.uint32(112).int64(message.settledSubsidyMicroUsd);
+    }
+    if (message.promotionalDiscountMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.promotionalDiscountMicroUsd) !== message.promotionalDiscountMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.promotionalDiscountMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(120).int64(message.promotionalDiscountMicroUsd);
+    }
+    if (message.subsidyOverrunDiscrepancyMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.subsidyOverrunDiscrepancyMicroUsd) !== message.subsidyOverrunDiscrepancyMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.subsidyOverrunDiscrepancyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(128).int64(message.subsidyOverrunDiscrepancyMicroUsd);
     }
     return writer;
   },
@@ -9795,6 +10039,30 @@ export const SettleResponse: MessageFns<SettleResponse> = {
             message.finalEvidenceCommitted = reader.bool();
             continue;
           }
+          case 14: {
+            if (tag !== 112) {
+              break;
+            }
+
+            message.settledSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 15: {
+            if (tag !== 120) {
+              break;
+            }
+
+            message.promotionalDiscountMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 16: {
+            if (tag !== 128) {
+              break;
+            }
+
+            message.subsidyOverrunDiscrepancyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9866,6 +10134,21 @@ export const SettleResponse: MessageFns<SettleResponse> = {
         : isSet(object.final_evidence_committed)
         ? globalThis.Boolean(object.final_evidence_committed)
         : undefined,
+      settledSubsidyMicroUsd: isSet(object.settledSubsidyMicroUsd)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : isSet(object.settled_subsidy_micro_usd)
+        ? BigInt(object.settled_subsidy_micro_usd)
+        : undefined,
+      promotionalDiscountMicroUsd: isSet(object.promotionalDiscountMicroUsd)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : isSet(object.promotional_discount_micro_usd)
+        ? BigInt(object.promotional_discount_micro_usd)
+        : undefined,
+      subsidyOverrunDiscrepancyMicroUsd: isSet(object.subsidyOverrunDiscrepancyMicroUsd)
+        ? BigInt(object.subsidyOverrunDiscrepancyMicroUsd)
+        : isSet(object.subsidy_overrun_discrepancy_micro_usd)
+        ? BigInt(object.subsidy_overrun_discrepancy_micro_usd)
+        : undefined,
     };
   },
 
@@ -9910,6 +10193,15 @@ export const SettleResponse: MessageFns<SettleResponse> = {
     if (message.finalEvidenceCommitted !== undefined) {
       obj.finalEvidenceCommitted = message.finalEvidenceCommitted;
     }
+    if (message.settledSubsidyMicroUsd !== undefined) {
+      obj.settledSubsidyMicroUsd = message.settledSubsidyMicroUsd.toString();
+    }
+    if (message.promotionalDiscountMicroUsd !== undefined) {
+      obj.promotionalDiscountMicroUsd = message.promotionalDiscountMicroUsd.toString();
+    }
+    if (message.subsidyOverrunDiscrepancyMicroUsd !== undefined) {
+      obj.subsidyOverrunDiscrepancyMicroUsd = message.subsidyOverrunDiscrepancyMicroUsd.toString();
+    }
     return obj;
   },
 
@@ -9951,6 +10243,18 @@ export const SettleResponse: MessageFns<SettleResponse> = {
     message.releasedBuckets = object.releasedBuckets?.map((e) => BucketAllocationLine.fromPartial(e)) || [];
     message.disposition = object.disposition ?? undefined;
     message.finalEvidenceCommitted = object.finalEvidenceCommitted ?? undefined;
+    message.settledSubsidyMicroUsd =
+      (object.settledSubsidyMicroUsd !== undefined && object.settledSubsidyMicroUsd !== null)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : undefined;
+    message.promotionalDiscountMicroUsd =
+      (object.promotionalDiscountMicroUsd !== undefined && object.promotionalDiscountMicroUsd !== null)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : undefined;
+    message.subsidyOverrunDiscrepancyMicroUsd =
+      (object.subsidyOverrunDiscrepancyMicroUsd !== undefined && object.subsidyOverrunDiscrepancyMicroUsd !== null)
+        ? BigInt(object.subsidyOverrunDiscrepancyMicroUsd)
+        : undefined;
     return message;
   },
 };

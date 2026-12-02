@@ -201,6 +201,9 @@ message LockedVersionSet {
   string backup_rate_card_version = 3;
   string plan_version = 4;
   string fx_version = 5;
+  optional string subsidy_campaign_id = 6;
+  optional string subsidy_campaign_version = 7;
+  optional string price_adjustment_version = 8;
 }
 
 message BucketBalanceView {
@@ -307,6 +310,7 @@ message PreviewQuoteRequest {
   string effective_channel = 17;
   // Trusted HTTP principal flows bind the quote to this canonical request fingerprint.
   string request_body_sha256 = 18;
+  optional string quote_idempotency_key = 19;
 }
 
 enum FreeQuotaBypassReason {
@@ -344,6 +348,10 @@ message PreviewQuoteResponse {
   KeyGrossWindowStatus key_gross_window = 24;
   bool media_shares_subscription_windows = 25;
   optional FreeQuotaBypassReason free_quota_bypass_reason = 26;
+  optional string subsidy_campaign_id = 27;
+  optional string subsidy_campaign_version = 28;
+  optional int64 subsidy_reserved_micro_usd = 29;
+  optional bool subsidy_fallback_to_regular = 30;
 }
 
 message AuthorizeAndHoldRequest {
@@ -405,6 +413,7 @@ message AuthorizeAndHoldResponse {
   PreviewQuoteResponse replacement_quote = 25;
   repeated FundingNotice funding_notices = 26;
   optional int64 max_dollar_debit_micro_usd = 27;
+  optional int64 subsidy_reserved_micro_usd = 28;
 }
 
 message MarkSendingRequest {
@@ -517,6 +526,9 @@ message SettleResponse {
   // A repeated identical Settle returns the original committed result, even after lease expiry.
   // Missing, pending, and lease-lost results do not authorize a successful stream terminator.
   optional bool final_evidence_committed = 13;
+  optional int64 settled_subsidy_micro_usd = 14;
+  optional int64 promotional_discount_micro_usd = 15;
+  optional int64 subsidy_overrun_discrepancy_micro_usd = 16;
 }
 
 message MarkUncertainRequest {

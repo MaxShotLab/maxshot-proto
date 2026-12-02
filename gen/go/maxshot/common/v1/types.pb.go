@@ -454,6 +454,8 @@ const (
 	RejectCode_REJECT_CODE_REFERENCE_MEDIA_INVALID          RejectCode = 33
 	RejectCode_REJECT_CODE_AIT_COVERAGE_THROTTLED           RejectCode = 34
 	RejectCode_REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING  RejectCode = 35
+	RejectCode_REJECT_CODE_OVER_OFFERING_BUDGET             RejectCode = 36
+	RejectCode_REJECT_CODE_SUBSIDY_ACTIVITY_PAUSED          RejectCode = 37
 )
 
 // Enum value maps for RejectCode.
@@ -495,6 +497,8 @@ var (
 		33: "REJECT_CODE_REFERENCE_MEDIA_INVALID",
 		34: "REJECT_CODE_AIT_COVERAGE_THROTTLED",
 		35: "REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING",
+		36: "REJECT_CODE_OVER_OFFERING_BUDGET",
+		37: "REJECT_CODE_SUBSIDY_ACTIVITY_PAUSED",
 	}
 	RejectCode_value = map[string]int32{
 		"REJECT_CODE_UNSPECIFIED":                      0,
@@ -533,6 +537,8 @@ var (
 		"REJECT_CODE_REFERENCE_MEDIA_INVALID":          33,
 		"REJECT_CODE_AIT_COVERAGE_THROTTLED":           34,
 		"REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING":  35,
+		"REJECT_CODE_OVER_OFFERING_BUDGET":             36,
+		"REJECT_CODE_SUBSIDY_ACTIVITY_PAUSED":          37,
 	}
 )
 
@@ -861,8 +867,7 @@ const file_maxshot_common_v1_types_proto_rawDesc = "" +
 	"\x1eBUDGET_PERIOD_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16BUDGET_PERIOD_KIND_DAY\x10\x01\x12\x1c\n" +
 	"\x18BUDGET_PERIOD_KIND_MONTH\x10\x02\x12\x1c\n" +
-	"\x18BUDGET_PERIOD_KIND_FIXED\x10\x03*\xd6\n" +
-	"\n" +
+	"\x18BUDGET_PERIOD_KIND_FIXED\x10\x03*\xa5\v\n" +
 	"\n" +
 	"RejectCode\x12\x1b\n" +
 	"\x17REJECT_CODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
@@ -901,7 +906,9 @@ const file_maxshot_common_v1_types_proto_rawDesc = "" +
 	"&REJECT_CODE_AUDIO_TOGGLE_NOT_SUPPORTED\x10 \x12'\n" +
 	"#REJECT_CODE_REFERENCE_MEDIA_INVALID\x10!\x12&\n" +
 	"\"REJECT_CODE_AIT_COVERAGE_THROTTLED\x10\"\x12/\n" +
-	"+REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING\x10#BGZEgithub.com/MaxShotLab/maxshot-proto/gen/go/maxshot/common/v1;commonv1b\x06proto3"
+	"+REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING\x10#\x12$\n" +
+	" REJECT_CODE_OVER_OFFERING_BUDGET\x10$\x12'\n" +
+	"#REJECT_CODE_SUBSIDY_ACTIVITY_PAUSED\x10%BGZEgithub.com/MaxShotLab/maxshot-proto/gen/go/maxshot/common/v1;commonv1b\x06proto3"
 
 var (
 	file_maxshot_common_v1_types_proto_rawDescOnce sync.Once

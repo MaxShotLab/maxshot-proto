@@ -368,6 +368,153 @@ export function tierAssignmentBasisToJSON(object: TierAssignmentBasis): string {
   }
 }
 
+export enum PriceAdjustmentKind {
+  PRICE_ADJUSTMENT_KIND_UNSPECIFIED = 0,
+  PRICE_ADJUSTMENT_KIND_REGULAR = 1,
+  PRICE_ADJUSTMENT_KIND_MARKUP = 2,
+  PRICE_ADJUSTMENT_KIND_DISCOUNT = 3,
+  PRICE_ADJUSTMENT_KIND_CAMPAIGN = 4,
+  PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER = 5,
+  UNRECOGNIZED = -1,
+}
+
+export function priceAdjustmentKindFromJSON(object: any): PriceAdjustmentKind {
+  switch (object) {
+    case 0:
+    case "PRICE_ADJUSTMENT_KIND_UNSPECIFIED":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_UNSPECIFIED;
+    case 1:
+    case "PRICE_ADJUSTMENT_KIND_REGULAR":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_REGULAR;
+    case 2:
+    case "PRICE_ADJUSTMENT_KIND_MARKUP":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_MARKUP;
+    case 3:
+    case "PRICE_ADJUSTMENT_KIND_DISCOUNT":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_DISCOUNT;
+    case 4:
+    case "PRICE_ADJUSTMENT_KIND_CAMPAIGN":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_CAMPAIGN;
+    case 5:
+    case "PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER":
+      return PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PriceAdjustmentKind.UNRECOGNIZED;
+  }
+}
+
+export function priceAdjustmentKindToJSON(object: PriceAdjustmentKind): string {
+  switch (object) {
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_UNSPECIFIED:
+      return "PRICE_ADJUSTMENT_KIND_UNSPECIFIED";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_REGULAR:
+      return "PRICE_ADJUSTMENT_KIND_REGULAR";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_MARKUP:
+      return "PRICE_ADJUSTMENT_KIND_MARKUP";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_DISCOUNT:
+      return "PRICE_ADJUSTMENT_KIND_DISCOUNT";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_CAMPAIGN:
+      return "PRICE_ADJUSTMENT_KIND_CAMPAIGN";
+    case PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER:
+      return "PRICE_ADJUSTMENT_KIND_LIMITED_TIME_OFFER";
+    case PriceAdjustmentKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum SubsidyExitRule {
+  SUBSIDY_EXIT_RULE_UNSPECIFIED = 0,
+  SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE = 1,
+  SUBSIDY_EXIT_RULE_PAUSE_OFFERING = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function subsidyExitRuleFromJSON(object: any): SubsidyExitRule {
+  switch (object) {
+    case 0:
+    case "SUBSIDY_EXIT_RULE_UNSPECIFIED":
+      return SubsidyExitRule.SUBSIDY_EXIT_RULE_UNSPECIFIED;
+    case 1:
+    case "SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE":
+      return SubsidyExitRule.SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE;
+    case 2:
+    case "SUBSIDY_EXIT_RULE_PAUSE_OFFERING":
+      return SubsidyExitRule.SUBSIDY_EXIT_RULE_PAUSE_OFFERING;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SubsidyExitRule.UNRECOGNIZED;
+  }
+}
+
+export function subsidyExitRuleToJSON(object: SubsidyExitRule): string {
+  switch (object) {
+    case SubsidyExitRule.SUBSIDY_EXIT_RULE_UNSPECIFIED:
+      return "SUBSIDY_EXIT_RULE_UNSPECIFIED";
+    case SubsidyExitRule.SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE:
+      return "SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE";
+    case SubsidyExitRule.SUBSIDY_EXIT_RULE_PAUSE_OFFERING:
+      return "SUBSIDY_EXIT_RULE_PAUSE_OFFERING";
+    case SubsidyExitRule.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum SubsidyCampaignStatus {
+  SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED = 0,
+  SUBSIDY_CAMPAIGN_STATUS_ACTIVE = 1,
+  SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED = 2,
+  SUBSIDY_CAMPAIGN_STATUS_EXPIRED = 3,
+  SUBSIDY_CAMPAIGN_STATUS_CLOSED = 4,
+  UNRECOGNIZED = -1,
+}
+
+export function subsidyCampaignStatusFromJSON(object: any): SubsidyCampaignStatus {
+  switch (object) {
+    case 0:
+    case "SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED;
+    case 1:
+    case "SUBSIDY_CAMPAIGN_STATUS_ACTIVE":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_ACTIVE;
+    case 2:
+    case "SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED;
+    case 3:
+    case "SUBSIDY_CAMPAIGN_STATUS_EXPIRED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXPIRED;
+    case 4:
+    case "SUBSIDY_CAMPAIGN_STATUS_CLOSED":
+      return SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_CLOSED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SubsidyCampaignStatus.UNRECOGNIZED;
+  }
+}
+
+export function subsidyCampaignStatusToJSON(object: SubsidyCampaignStatus): string {
+  switch (object) {
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED:
+      return "SUBSIDY_CAMPAIGN_STATUS_UNSPECIFIED";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_ACTIVE:
+      return "SUBSIDY_CAMPAIGN_STATUS_ACTIVE";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED:
+      return "SUBSIDY_CAMPAIGN_STATUS_EXHAUSTED";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_EXPIRED:
+      return "SUBSIDY_CAMPAIGN_STATUS_EXPIRED";
+    case SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_CLOSED:
+      return "SUBSIDY_CAMPAIGN_STATUS_CLOSED";
+    case SubsidyCampaignStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export enum CredentialStatus {
   CREDENTIAL_STATUS_UNSPECIFIED = 0,
   CREDENTIAL_STATUS_ACTIVE = 1,
@@ -1062,7 +1209,61 @@ export interface OfferingRecord {
   pricingSourceKind?: PricingSourceKind | undefined;
   priceVerifiedAtUnixMs?: bigint | undefined;
   priceExpiresAtUnixMs?: bigint | undefined;
-  freeQuotaEligible?: boolean | undefined;
+  freeQuotaEligible?:
+    | boolean
+    | undefined;
+  /**
+   * Optional commercial price adjustment. customer_rate_card and markup_multiplier_dec (>= 1.0)
+   * always remain the approved non-subsidized regular baseline for instant exit fallback.
+   */
+  priceAdjustment?: OfferingPriceAdjustment | undefined;
+  coldStartObservation?: boolean | undefined;
+  offeringBudgetPeriods: BudgetPeriodRule[];
+}
+
+/**
+ * OfferingPriceAdjustment carries markup/promotional/subsidy pricing overlays.
+ * internal_reason is strictly for internal audit/operations and must never be exposed by public BFF endpoints.
+ */
+export interface OfferingPriceAdjustment {
+  adjustmentVersion: string;
+  kind: PriceAdjustmentKind;
+  publicLabel: string;
+  internalReason: string;
+  startsAtUnixMs?: bigint | undefined;
+  endsAtUnixMs?: bigint | undefined;
+  subsidyCampaignId: string;
+  subsidyCampaignVersion: string;
+  activityMultiplierDec: string;
+  activityRateCard?: RateCard | undefined;
+}
+
+export interface SubsidyCampaignRecord {
+  campaignId: string;
+  campaignVersion: string;
+  offeringIds: string[];
+  totalBudgetMicroUsd: bigint;
+  startsAtUnixMs: bigint;
+  endsAtUnixMs: bigint;
+  exitRule: SubsidyExitRule;
+  status: SubsidyCampaignStatus;
+  subsidyHoldBufferBps?: number | undefined;
+  studioQuoteTtlSeconds: number;
+  maxUnsubmittedQuotesPerAccountModel: number;
+  maxUnsubmittedQuotesPerAccount: number;
+}
+
+export interface SubsidyCampaignUsageSummary {
+  campaignId: string;
+  campaignVersion: string;
+  asOfUnixMs: bigint;
+  settledSubsidyMicroUsd: bigint;
+  inFlightReservedSubsidyMicroUsd: bigint;
+  activeQuoteReservedSubsidyMicroUsd: bigint;
+  promotionalDiscountMicroUsd: bigint;
+  failedAttemptCostMicroUsd: bigint;
+  subsidyOverrunDiscrepancyMicroUsd: bigint;
+  budgetExhausted: boolean;
 }
 
 export interface MediaTierReferenceTask {
@@ -1220,6 +1421,7 @@ export interface CatalogSnapshot {
    */
   openrouterPublicMediaCatalogs: OpenRouterPublicMediaCatalog[];
   tierMembershipFingerprint?: string | undefined;
+  subsidyCampaigns: SubsidyCampaignRecord[];
 }
 
 export interface OfferingPriceFreshness {
@@ -1407,6 +1609,8 @@ export interface ReportOfferingMetricsRequest {
   batchId: string;
   gatewayNodeId: string;
   metrics: OfferingWindowMetric[];
+  /** Point-in-time campaign usage summaries pushed authoritatively by gateway-billing / gateway-finance. */
+  subsidyCampaignSummaries: SubsidyCampaignUsageSummary[];
 }
 
 export interface ReportOfferingMetricsResponse {
@@ -1463,6 +1667,10 @@ export interface AttemptSettlementRecord {
   attemptNumber: number;
   providerGenerationId: string;
   httpStatus: number;
+  subsidyCampaignId?: string | undefined;
+  subsidyCampaignVersion?: string | undefined;
+  settledSubsidyMicroUsd?: bigint | undefined;
+  promotionalDiscountMicroUsd?: bigint | undefined;
 }
 
 export interface ListOfferingAttemptRecordsRequest {
@@ -5388,6 +5596,9 @@ function createBaseOfferingRecord(): OfferingRecord {
     priceVerifiedAtUnixMs: undefined,
     priceExpiresAtUnixMs: undefined,
     freeQuotaEligible: undefined,
+    priceAdjustment: undefined,
+    coldStartObservation: undefined,
+    offeringBudgetPeriods: [],
   };
 }
 
@@ -5557,6 +5768,15 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
     }
     if (message.freeQuotaEligible !== undefined) {
       writer.uint32(376).bool(message.freeQuotaEligible);
+    }
+    if (message.priceAdjustment !== undefined) {
+      OfferingPriceAdjustment.encode(message.priceAdjustment, writer.uint32(386).fork()).join();
+    }
+    if (message.coldStartObservation !== undefined) {
+      writer.uint32(392).bool(message.coldStartObservation);
+    }
+    for (const v of message.offeringBudgetPeriods) {
+      BudgetPeriodRule.encode(v!, writer.uint32(402).fork()).join();
     }
     return writer;
   },
@@ -5950,6 +6170,30 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
             message.freeQuotaEligible = reader.bool();
             continue;
           }
+          case 48: {
+            if (tag !== 386) {
+              break;
+            }
+
+            message.priceAdjustment = OfferingPriceAdjustment.decode(reader, reader.uint32());
+            continue;
+          }
+          case 49: {
+            if (tag !== 392) {
+              break;
+            }
+
+            message.coldStartObservation = reader.bool();
+            continue;
+          }
+          case 50: {
+            if (tag !== 402) {
+              break;
+            }
+
+            message.offeringBudgetPeriods.push(BudgetPeriodRule.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6197,6 +6441,21 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
         : isSet(object.free_quota_eligible)
         ? globalThis.Boolean(object.free_quota_eligible)
         : undefined,
+      priceAdjustment: isSet(object.priceAdjustment)
+        ? OfferingPriceAdjustment.fromJSON(object.priceAdjustment)
+        : isSet(object.price_adjustment)
+        ? OfferingPriceAdjustment.fromJSON(object.price_adjustment)
+        : undefined,
+      coldStartObservation: isSet(object.coldStartObservation)
+        ? globalThis.Boolean(object.coldStartObservation)
+        : isSet(object.cold_start_observation)
+        ? globalThis.Boolean(object.cold_start_observation)
+        : undefined,
+      offeringBudgetPeriods: globalThis.Array.isArray(object?.offeringBudgetPeriods)
+        ? object.offeringBudgetPeriods.map((e: any) => BudgetPeriodRule.fromJSON(e))
+        : globalThis.Array.isArray(object?.offering_budget_periods)
+        ? object.offering_budget_periods.map((e: any) => BudgetPeriodRule.fromJSON(e))
+        : [],
     };
   },
 
@@ -6343,6 +6602,15 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
     if (message.freeQuotaEligible !== undefined) {
       obj.freeQuotaEligible = message.freeQuotaEligible;
     }
+    if (message.priceAdjustment !== undefined) {
+      obj.priceAdjustment = OfferingPriceAdjustment.toJSON(message.priceAdjustment);
+    }
+    if (message.coldStartObservation !== undefined) {
+      obj.coldStartObservation = message.coldStartObservation;
+    }
+    if (message.offeringBudgetPeriods?.length) {
+      obj.offeringBudgetPeriods = message.offeringBudgetPeriods.map((e) => BudgetPeriodRule.toJSON(e));
+    }
     return obj;
   },
 
@@ -6429,6 +6697,917 @@ export const OfferingRecord: MessageFns<OfferingRecord> = {
       ? BigInt(object.priceExpiresAtUnixMs)
       : undefined;
     message.freeQuotaEligible = object.freeQuotaEligible ?? undefined;
+    message.priceAdjustment = (object.priceAdjustment !== undefined && object.priceAdjustment !== null)
+      ? OfferingPriceAdjustment.fromPartial(object.priceAdjustment)
+      : undefined;
+    message.coldStartObservation = object.coldStartObservation ?? undefined;
+    message.offeringBudgetPeriods = object.offeringBudgetPeriods?.map((e) => BudgetPeriodRule.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseOfferingPriceAdjustment(): OfferingPriceAdjustment {
+  return {
+    adjustmentVersion: "",
+    kind: 0,
+    publicLabel: "",
+    internalReason: "",
+    startsAtUnixMs: undefined,
+    endsAtUnixMs: undefined,
+    subsidyCampaignId: "",
+    subsidyCampaignVersion: "",
+    activityMultiplierDec: "",
+    activityRateCard: undefined,
+  };
+}
+
+export const OfferingPriceAdjustment: MessageFns<OfferingPriceAdjustment> = {
+  encode(message: OfferingPriceAdjustment, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.adjustmentVersion !== "") {
+      writer.uint32(10).string(message.adjustmentVersion);
+    }
+    if (message.kind !== 0) {
+      writer.uint32(16).int32(message.kind);
+    }
+    if (message.publicLabel !== "") {
+      writer.uint32(26).string(message.publicLabel);
+    }
+    if (message.internalReason !== "") {
+      writer.uint32(34).string(message.internalReason);
+    }
+    if (message.startsAtUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.startsAtUnixMs) !== message.startsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.startsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(40).int64(message.startsAtUnixMs);
+    }
+    if (message.endsAtUnixMs !== undefined) {
+      if (BigInt.asIntN(64, message.endsAtUnixMs) !== message.endsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.endsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(48).int64(message.endsAtUnixMs);
+    }
+    if (message.subsidyCampaignId !== "") {
+      writer.uint32(58).string(message.subsidyCampaignId);
+    }
+    if (message.subsidyCampaignVersion !== "") {
+      writer.uint32(66).string(message.subsidyCampaignVersion);
+    }
+    if (message.activityMultiplierDec !== "") {
+      writer.uint32(74).string(message.activityMultiplierDec);
+    }
+    if (message.activityRateCard !== undefined) {
+      RateCard.encode(message.activityRateCard, writer.uint32(82).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OfferingPriceAdjustment {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOfferingPriceAdjustment();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.adjustmentVersion = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.kind = reader.int32() as any;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.publicLabel = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.internalReason = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.startsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.endsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.subsidyCampaignId = reader.string();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.subsidyCampaignVersion = reader.string();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.activityMultiplierDec = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.activityRateCard = RateCard.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OfferingPriceAdjustment {
+    return {
+      adjustmentVersion: isSet(object.adjustmentVersion)
+        ? globalThis.String(object.adjustmentVersion)
+        : isSet(object.adjustment_version)
+        ? globalThis.String(object.adjustment_version)
+        : "",
+      kind: isSet(object.kind) ? priceAdjustmentKindFromJSON(object.kind) : 0,
+      publicLabel: isSet(object.publicLabel)
+        ? globalThis.String(object.publicLabel)
+        : isSet(object.public_label)
+        ? globalThis.String(object.public_label)
+        : "",
+      internalReason: isSet(object.internalReason)
+        ? globalThis.String(object.internalReason)
+        : isSet(object.internal_reason)
+        ? globalThis.String(object.internal_reason)
+        : "",
+      startsAtUnixMs: isSet(object.startsAtUnixMs)
+        ? BigInt(object.startsAtUnixMs)
+        : isSet(object.starts_at_unix_ms)
+        ? BigInt(object.starts_at_unix_ms)
+        : undefined,
+      endsAtUnixMs: isSet(object.endsAtUnixMs)
+        ? BigInt(object.endsAtUnixMs)
+        : isSet(object.ends_at_unix_ms)
+        ? BigInt(object.ends_at_unix_ms)
+        : undefined,
+      subsidyCampaignId: isSet(object.subsidyCampaignId)
+        ? globalThis.String(object.subsidyCampaignId)
+        : isSet(object.subsidy_campaign_id)
+        ? globalThis.String(object.subsidy_campaign_id)
+        : "",
+      subsidyCampaignVersion: isSet(object.subsidyCampaignVersion)
+        ? globalThis.String(object.subsidyCampaignVersion)
+        : isSet(object.subsidy_campaign_version)
+        ? globalThis.String(object.subsidy_campaign_version)
+        : "",
+      activityMultiplierDec: isSet(object.activityMultiplierDec)
+        ? globalThis.String(object.activityMultiplierDec)
+        : isSet(object.activity_multiplier_dec)
+        ? globalThis.String(object.activity_multiplier_dec)
+        : "",
+      activityRateCard: isSet(object.activityRateCard)
+        ? RateCard.fromJSON(object.activityRateCard)
+        : isSet(object.activity_rate_card)
+        ? RateCard.fromJSON(object.activity_rate_card)
+        : undefined,
+    };
+  },
+
+  toJSON(message: OfferingPriceAdjustment): unknown {
+    const obj: any = {};
+    if (message.adjustmentVersion !== "") {
+      obj.adjustmentVersion = message.adjustmentVersion;
+    }
+    if (message.kind !== 0) {
+      obj.kind = priceAdjustmentKindToJSON(message.kind);
+    }
+    if (message.publicLabel !== "") {
+      obj.publicLabel = message.publicLabel;
+    }
+    if (message.internalReason !== "") {
+      obj.internalReason = message.internalReason;
+    }
+    if (message.startsAtUnixMs !== undefined) {
+      obj.startsAtUnixMs = message.startsAtUnixMs.toString();
+    }
+    if (message.endsAtUnixMs !== undefined) {
+      obj.endsAtUnixMs = message.endsAtUnixMs.toString();
+    }
+    if (message.subsidyCampaignId !== "") {
+      obj.subsidyCampaignId = message.subsidyCampaignId;
+    }
+    if (message.subsidyCampaignVersion !== "") {
+      obj.subsidyCampaignVersion = message.subsidyCampaignVersion;
+    }
+    if (message.activityMultiplierDec !== "") {
+      obj.activityMultiplierDec = message.activityMultiplierDec;
+    }
+    if (message.activityRateCard !== undefined) {
+      obj.activityRateCard = RateCard.toJSON(message.activityRateCard);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OfferingPriceAdjustment>, I>>(base?: I): OfferingPriceAdjustment {
+    return OfferingPriceAdjustment.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OfferingPriceAdjustment>, I>>(object: I): OfferingPriceAdjustment {
+    const message = createBaseOfferingPriceAdjustment();
+    message.adjustmentVersion = object.adjustmentVersion ?? "";
+    message.kind = object.kind ?? 0;
+    message.publicLabel = object.publicLabel ?? "";
+    message.internalReason = object.internalReason ?? "";
+    message.startsAtUnixMs = (object.startsAtUnixMs !== undefined && object.startsAtUnixMs !== null)
+      ? BigInt(object.startsAtUnixMs)
+      : undefined;
+    message.endsAtUnixMs = (object.endsAtUnixMs !== undefined && object.endsAtUnixMs !== null)
+      ? BigInt(object.endsAtUnixMs)
+      : undefined;
+    message.subsidyCampaignId = object.subsidyCampaignId ?? "";
+    message.subsidyCampaignVersion = object.subsidyCampaignVersion ?? "";
+    message.activityMultiplierDec = object.activityMultiplierDec ?? "";
+    message.activityRateCard = (object.activityRateCard !== undefined && object.activityRateCard !== null)
+      ? RateCard.fromPartial(object.activityRateCard)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseSubsidyCampaignRecord(): SubsidyCampaignRecord {
+  return {
+    campaignId: "",
+    campaignVersion: "",
+    offeringIds: [],
+    totalBudgetMicroUsd: 0n,
+    startsAtUnixMs: 0n,
+    endsAtUnixMs: 0n,
+    exitRule: 0,
+    status: 0,
+    subsidyHoldBufferBps: undefined,
+    studioQuoteTtlSeconds: 0,
+    maxUnsubmittedQuotesPerAccountModel: 0,
+    maxUnsubmittedQuotesPerAccount: 0,
+  };
+}
+
+export const SubsidyCampaignRecord: MessageFns<SubsidyCampaignRecord> = {
+  encode(message: SubsidyCampaignRecord, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.campaignId !== "") {
+      writer.uint32(10).string(message.campaignId);
+    }
+    if (message.campaignVersion !== "") {
+      writer.uint32(18).string(message.campaignVersion);
+    }
+    for (const v of message.offeringIds) {
+      writer.uint32(26).string(v!);
+    }
+    if (message.totalBudgetMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.totalBudgetMicroUsd) !== message.totalBudgetMicroUsd) {
+        throw new globalThis.Error("value provided for field message.totalBudgetMicroUsd of type int64 too large");
+      }
+      writer.uint32(32).int64(message.totalBudgetMicroUsd);
+    }
+    if (message.startsAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.startsAtUnixMs) !== message.startsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.startsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(40).int64(message.startsAtUnixMs);
+    }
+    if (message.endsAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.endsAtUnixMs) !== message.endsAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.endsAtUnixMs of type int64 too large");
+      }
+      writer.uint32(48).int64(message.endsAtUnixMs);
+    }
+    if (message.exitRule !== 0) {
+      writer.uint32(56).int32(message.exitRule);
+    }
+    if (message.status !== 0) {
+      writer.uint32(64).int32(message.status);
+    }
+    if (message.subsidyHoldBufferBps !== undefined) {
+      writer.uint32(72).int32(message.subsidyHoldBufferBps);
+    }
+    if (message.studioQuoteTtlSeconds !== 0) {
+      writer.uint32(80).int32(message.studioQuoteTtlSeconds);
+    }
+    if (message.maxUnsubmittedQuotesPerAccountModel !== 0) {
+      writer.uint32(88).int32(message.maxUnsubmittedQuotesPerAccountModel);
+    }
+    if (message.maxUnsubmittedQuotesPerAccount !== 0) {
+      writer.uint32(96).int32(message.maxUnsubmittedQuotesPerAccount);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SubsidyCampaignRecord {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSubsidyCampaignRecord();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.campaignId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.campaignVersion = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.offeringIds.push(reader.string());
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.totalBudgetMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.startsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.endsAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.exitRule = reader.int32() as any;
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.status = reader.int32() as any;
+            continue;
+          }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.subsidyHoldBufferBps = reader.int32();
+            continue;
+          }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.studioQuoteTtlSeconds = reader.int32();
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.maxUnsubmittedQuotesPerAccountModel = reader.int32();
+            continue;
+          }
+          case 12: {
+            if (tag !== 96) {
+              break;
+            }
+
+            message.maxUnsubmittedQuotesPerAccount = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): SubsidyCampaignRecord {
+    return {
+      campaignId: isSet(object.campaignId)
+        ? globalThis.String(object.campaignId)
+        : isSet(object.campaign_id)
+        ? globalThis.String(object.campaign_id)
+        : "",
+      campaignVersion: isSet(object.campaignVersion)
+        ? globalThis.String(object.campaignVersion)
+        : isSet(object.campaign_version)
+        ? globalThis.String(object.campaign_version)
+        : "",
+      offeringIds: globalThis.Array.isArray(object?.offeringIds)
+        ? object.offeringIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.offering_ids)
+        ? object.offering_ids.map((e: any) => globalThis.String(e))
+        : [],
+      totalBudgetMicroUsd: isSet(object.totalBudgetMicroUsd)
+        ? BigInt(object.totalBudgetMicroUsd)
+        : isSet(object.total_budget_micro_usd)
+        ? BigInt(object.total_budget_micro_usd)
+        : 0n,
+      startsAtUnixMs: isSet(object.startsAtUnixMs)
+        ? BigInt(object.startsAtUnixMs)
+        : isSet(object.starts_at_unix_ms)
+        ? BigInt(object.starts_at_unix_ms)
+        : 0n,
+      endsAtUnixMs: isSet(object.endsAtUnixMs)
+        ? BigInt(object.endsAtUnixMs)
+        : isSet(object.ends_at_unix_ms)
+        ? BigInt(object.ends_at_unix_ms)
+        : 0n,
+      exitRule: isSet(object.exitRule)
+        ? subsidyExitRuleFromJSON(object.exitRule)
+        : isSet(object.exit_rule)
+        ? subsidyExitRuleFromJSON(object.exit_rule)
+        : 0,
+      status: isSet(object.status) ? subsidyCampaignStatusFromJSON(object.status) : 0,
+      subsidyHoldBufferBps: isSet(object.subsidyHoldBufferBps)
+        ? globalThis.Number(object.subsidyHoldBufferBps)
+        : isSet(object.subsidy_hold_buffer_bps)
+        ? globalThis.Number(object.subsidy_hold_buffer_bps)
+        : undefined,
+      studioQuoteTtlSeconds: isSet(object.studioQuoteTtlSeconds)
+        ? globalThis.Number(object.studioQuoteTtlSeconds)
+        : isSet(object.studio_quote_ttl_seconds)
+        ? globalThis.Number(object.studio_quote_ttl_seconds)
+        : 0,
+      maxUnsubmittedQuotesPerAccountModel: isSet(object.maxUnsubmittedQuotesPerAccountModel)
+        ? globalThis.Number(object.maxUnsubmittedQuotesPerAccountModel)
+        : isSet(object.max_unsubmitted_quotes_per_account_model)
+        ? globalThis.Number(object.max_unsubmitted_quotes_per_account_model)
+        : 0,
+      maxUnsubmittedQuotesPerAccount: isSet(object.maxUnsubmittedQuotesPerAccount)
+        ? globalThis.Number(object.maxUnsubmittedQuotesPerAccount)
+        : isSet(object.max_unsubmitted_quotes_per_account)
+        ? globalThis.Number(object.max_unsubmitted_quotes_per_account)
+        : 0,
+    };
+  },
+
+  toJSON(message: SubsidyCampaignRecord): unknown {
+    const obj: any = {};
+    if (message.campaignId !== "") {
+      obj.campaignId = message.campaignId;
+    }
+    if (message.campaignVersion !== "") {
+      obj.campaignVersion = message.campaignVersion;
+    }
+    if (message.offeringIds?.length) {
+      obj.offeringIds = message.offeringIds;
+    }
+    if (message.totalBudgetMicroUsd !== 0n) {
+      obj.totalBudgetMicroUsd = message.totalBudgetMicroUsd.toString();
+    }
+    if (message.startsAtUnixMs !== 0n) {
+      obj.startsAtUnixMs = message.startsAtUnixMs.toString();
+    }
+    if (message.endsAtUnixMs !== 0n) {
+      obj.endsAtUnixMs = message.endsAtUnixMs.toString();
+    }
+    if (message.exitRule !== 0) {
+      obj.exitRule = subsidyExitRuleToJSON(message.exitRule);
+    }
+    if (message.status !== 0) {
+      obj.status = subsidyCampaignStatusToJSON(message.status);
+    }
+    if (message.subsidyHoldBufferBps !== undefined) {
+      obj.subsidyHoldBufferBps = Math.round(message.subsidyHoldBufferBps);
+    }
+    if (message.studioQuoteTtlSeconds !== 0) {
+      obj.studioQuoteTtlSeconds = Math.round(message.studioQuoteTtlSeconds);
+    }
+    if (message.maxUnsubmittedQuotesPerAccountModel !== 0) {
+      obj.maxUnsubmittedQuotesPerAccountModel = Math.round(message.maxUnsubmittedQuotesPerAccountModel);
+    }
+    if (message.maxUnsubmittedQuotesPerAccount !== 0) {
+      obj.maxUnsubmittedQuotesPerAccount = Math.round(message.maxUnsubmittedQuotesPerAccount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SubsidyCampaignRecord>, I>>(base?: I): SubsidyCampaignRecord {
+    return SubsidyCampaignRecord.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SubsidyCampaignRecord>, I>>(object: I): SubsidyCampaignRecord {
+    const message = createBaseSubsidyCampaignRecord();
+    message.campaignId = object.campaignId ?? "";
+    message.campaignVersion = object.campaignVersion ?? "";
+    message.offeringIds = object.offeringIds?.map((e) => e) || [];
+    message.totalBudgetMicroUsd = (object.totalBudgetMicroUsd !== undefined && object.totalBudgetMicroUsd !== null)
+      ? BigInt(object.totalBudgetMicroUsd)
+      : 0n;
+    message.startsAtUnixMs = (object.startsAtUnixMs !== undefined && object.startsAtUnixMs !== null)
+      ? BigInt(object.startsAtUnixMs)
+      : 0n;
+    message.endsAtUnixMs = (object.endsAtUnixMs !== undefined && object.endsAtUnixMs !== null)
+      ? BigInt(object.endsAtUnixMs)
+      : 0n;
+    message.exitRule = object.exitRule ?? 0;
+    message.status = object.status ?? 0;
+    message.subsidyHoldBufferBps = object.subsidyHoldBufferBps ?? undefined;
+    message.studioQuoteTtlSeconds = object.studioQuoteTtlSeconds ?? 0;
+    message.maxUnsubmittedQuotesPerAccountModel = object.maxUnsubmittedQuotesPerAccountModel ?? 0;
+    message.maxUnsubmittedQuotesPerAccount = object.maxUnsubmittedQuotesPerAccount ?? 0;
+    return message;
+  },
+};
+
+function createBaseSubsidyCampaignUsageSummary(): SubsidyCampaignUsageSummary {
+  return {
+    campaignId: "",
+    campaignVersion: "",
+    asOfUnixMs: 0n,
+    settledSubsidyMicroUsd: 0n,
+    inFlightReservedSubsidyMicroUsd: 0n,
+    activeQuoteReservedSubsidyMicroUsd: 0n,
+    promotionalDiscountMicroUsd: 0n,
+    failedAttemptCostMicroUsd: 0n,
+    subsidyOverrunDiscrepancyMicroUsd: 0n,
+    budgetExhausted: false,
+  };
+}
+
+export const SubsidyCampaignUsageSummary: MessageFns<SubsidyCampaignUsageSummary> = {
+  encode(message: SubsidyCampaignUsageSummary, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.campaignId !== "") {
+      writer.uint32(10).string(message.campaignId);
+    }
+    if (message.campaignVersion !== "") {
+      writer.uint32(18).string(message.campaignVersion);
+    }
+    if (message.asOfUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.asOfUnixMs) !== message.asOfUnixMs) {
+        throw new globalThis.Error("value provided for field message.asOfUnixMs of type int64 too large");
+      }
+      writer.uint32(24).int64(message.asOfUnixMs);
+    }
+    if (message.settledSubsidyMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.settledSubsidyMicroUsd) !== message.settledSubsidyMicroUsd) {
+        throw new globalThis.Error("value provided for field message.settledSubsidyMicroUsd of type int64 too large");
+      }
+      writer.uint32(32).int64(message.settledSubsidyMicroUsd);
+    }
+    if (message.inFlightReservedSubsidyMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.inFlightReservedSubsidyMicroUsd) !== message.inFlightReservedSubsidyMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.inFlightReservedSubsidyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(40).int64(message.inFlightReservedSubsidyMicroUsd);
+    }
+    if (message.activeQuoteReservedSubsidyMicroUsd !== 0n) {
+      if (
+        BigInt.asIntN(64, message.activeQuoteReservedSubsidyMicroUsd) !== message.activeQuoteReservedSubsidyMicroUsd
+      ) {
+        throw new globalThis.Error(
+          "value provided for field message.activeQuoteReservedSubsidyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(48).int64(message.activeQuoteReservedSubsidyMicroUsd);
+    }
+    if (message.promotionalDiscountMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.promotionalDiscountMicroUsd) !== message.promotionalDiscountMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.promotionalDiscountMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(56).int64(message.promotionalDiscountMicroUsd);
+    }
+    if (message.failedAttemptCostMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.failedAttemptCostMicroUsd) !== message.failedAttemptCostMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.failedAttemptCostMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(64).int64(message.failedAttemptCostMicroUsd);
+    }
+    if (message.subsidyOverrunDiscrepancyMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.subsidyOverrunDiscrepancyMicroUsd) !== message.subsidyOverrunDiscrepancyMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.subsidyOverrunDiscrepancyMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(72).int64(message.subsidyOverrunDiscrepancyMicroUsd);
+    }
+    if (message.budgetExhausted !== false) {
+      writer.uint32(80).bool(message.budgetExhausted);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SubsidyCampaignUsageSummary {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSubsidyCampaignUsageSummary();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.campaignId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.campaignVersion = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.asOfUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.settledSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.inFlightReservedSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.activeQuoteReservedSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.promotionalDiscountMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.failedAttemptCostMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.subsidyOverrunDiscrepancyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.budgetExhausted = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): SubsidyCampaignUsageSummary {
+    return {
+      campaignId: isSet(object.campaignId)
+        ? globalThis.String(object.campaignId)
+        : isSet(object.campaign_id)
+        ? globalThis.String(object.campaign_id)
+        : "",
+      campaignVersion: isSet(object.campaignVersion)
+        ? globalThis.String(object.campaignVersion)
+        : isSet(object.campaign_version)
+        ? globalThis.String(object.campaign_version)
+        : "",
+      asOfUnixMs: isSet(object.asOfUnixMs)
+        ? BigInt(object.asOfUnixMs)
+        : isSet(object.as_of_unix_ms)
+        ? BigInt(object.as_of_unix_ms)
+        : 0n,
+      settledSubsidyMicroUsd: isSet(object.settledSubsidyMicroUsd)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : isSet(object.settled_subsidy_micro_usd)
+        ? BigInt(object.settled_subsidy_micro_usd)
+        : 0n,
+      inFlightReservedSubsidyMicroUsd: isSet(object.inFlightReservedSubsidyMicroUsd)
+        ? BigInt(object.inFlightReservedSubsidyMicroUsd)
+        : isSet(object.in_flight_reserved_subsidy_micro_usd)
+        ? BigInt(object.in_flight_reserved_subsidy_micro_usd)
+        : 0n,
+      activeQuoteReservedSubsidyMicroUsd: isSet(object.activeQuoteReservedSubsidyMicroUsd)
+        ? BigInt(object.activeQuoteReservedSubsidyMicroUsd)
+        : isSet(object.active_quote_reserved_subsidy_micro_usd)
+        ? BigInt(object.active_quote_reserved_subsidy_micro_usd)
+        : 0n,
+      promotionalDiscountMicroUsd: isSet(object.promotionalDiscountMicroUsd)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : isSet(object.promotional_discount_micro_usd)
+        ? BigInt(object.promotional_discount_micro_usd)
+        : 0n,
+      failedAttemptCostMicroUsd: isSet(object.failedAttemptCostMicroUsd)
+        ? BigInt(object.failedAttemptCostMicroUsd)
+        : isSet(object.failed_attempt_cost_micro_usd)
+        ? BigInt(object.failed_attempt_cost_micro_usd)
+        : 0n,
+      subsidyOverrunDiscrepancyMicroUsd: isSet(object.subsidyOverrunDiscrepancyMicroUsd)
+        ? BigInt(object.subsidyOverrunDiscrepancyMicroUsd)
+        : isSet(object.subsidy_overrun_discrepancy_micro_usd)
+        ? BigInt(object.subsidy_overrun_discrepancy_micro_usd)
+        : 0n,
+      budgetExhausted: isSet(object.budgetExhausted)
+        ? globalThis.Boolean(object.budgetExhausted)
+        : isSet(object.budget_exhausted)
+        ? globalThis.Boolean(object.budget_exhausted)
+        : false,
+    };
+  },
+
+  toJSON(message: SubsidyCampaignUsageSummary): unknown {
+    const obj: any = {};
+    if (message.campaignId !== "") {
+      obj.campaignId = message.campaignId;
+    }
+    if (message.campaignVersion !== "") {
+      obj.campaignVersion = message.campaignVersion;
+    }
+    if (message.asOfUnixMs !== 0n) {
+      obj.asOfUnixMs = message.asOfUnixMs.toString();
+    }
+    if (message.settledSubsidyMicroUsd !== 0n) {
+      obj.settledSubsidyMicroUsd = message.settledSubsidyMicroUsd.toString();
+    }
+    if (message.inFlightReservedSubsidyMicroUsd !== 0n) {
+      obj.inFlightReservedSubsidyMicroUsd = message.inFlightReservedSubsidyMicroUsd.toString();
+    }
+    if (message.activeQuoteReservedSubsidyMicroUsd !== 0n) {
+      obj.activeQuoteReservedSubsidyMicroUsd = message.activeQuoteReservedSubsidyMicroUsd.toString();
+    }
+    if (message.promotionalDiscountMicroUsd !== 0n) {
+      obj.promotionalDiscountMicroUsd = message.promotionalDiscountMicroUsd.toString();
+    }
+    if (message.failedAttemptCostMicroUsd !== 0n) {
+      obj.failedAttemptCostMicroUsd = message.failedAttemptCostMicroUsd.toString();
+    }
+    if (message.subsidyOverrunDiscrepancyMicroUsd !== 0n) {
+      obj.subsidyOverrunDiscrepancyMicroUsd = message.subsidyOverrunDiscrepancyMicroUsd.toString();
+    }
+    if (message.budgetExhausted !== false) {
+      obj.budgetExhausted = message.budgetExhausted;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SubsidyCampaignUsageSummary>, I>>(base?: I): SubsidyCampaignUsageSummary {
+    return SubsidyCampaignUsageSummary.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SubsidyCampaignUsageSummary>, I>>(object: I): SubsidyCampaignUsageSummary {
+    const message = createBaseSubsidyCampaignUsageSummary();
+    message.campaignId = object.campaignId ?? "";
+    message.campaignVersion = object.campaignVersion ?? "";
+    message.asOfUnixMs = (object.asOfUnixMs !== undefined && object.asOfUnixMs !== null)
+      ? BigInt(object.asOfUnixMs)
+      : 0n;
+    message.settledSubsidyMicroUsd =
+      (object.settledSubsidyMicroUsd !== undefined && object.settledSubsidyMicroUsd !== null)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : 0n;
+    message.inFlightReservedSubsidyMicroUsd =
+      (object.inFlightReservedSubsidyMicroUsd !== undefined && object.inFlightReservedSubsidyMicroUsd !== null)
+        ? BigInt(object.inFlightReservedSubsidyMicroUsd)
+        : 0n;
+    message.activeQuoteReservedSubsidyMicroUsd =
+      (object.activeQuoteReservedSubsidyMicroUsd !== undefined && object.activeQuoteReservedSubsidyMicroUsd !== null)
+        ? BigInt(object.activeQuoteReservedSubsidyMicroUsd)
+        : 0n;
+    message.promotionalDiscountMicroUsd =
+      (object.promotionalDiscountMicroUsd !== undefined && object.promotionalDiscountMicroUsd !== null)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : 0n;
+    message.failedAttemptCostMicroUsd =
+      (object.failedAttemptCostMicroUsd !== undefined && object.failedAttemptCostMicroUsd !== null)
+        ? BigInt(object.failedAttemptCostMicroUsd)
+        : 0n;
+    message.subsidyOverrunDiscrepancyMicroUsd =
+      (object.subsidyOverrunDiscrepancyMicroUsd !== undefined && object.subsidyOverrunDiscrepancyMicroUsd !== null)
+        ? BigInt(object.subsidyOverrunDiscrepancyMicroUsd)
+        : 0n;
+    message.budgetExhausted = object.budgetExhausted ?? false;
     return message;
   },
 };
@@ -8505,6 +9684,7 @@ function createBaseCatalogSnapshot(): CatalogSnapshot {
     modelTierOverrides: [],
     openrouterPublicMediaCatalogs: [],
     tierMembershipFingerprint: undefined,
+    subsidyCampaigns: [],
   };
 }
 
@@ -8554,6 +9734,9 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     }
     if (message.tierMembershipFingerprint !== undefined) {
       writer.uint32(114).string(message.tierMembershipFingerprint);
+    }
+    for (const v of message.subsidyCampaigns) {
+      SubsidyCampaignRecord.encode(v!, writer.uint32(122).fork()).join();
     }
     return writer;
   },
@@ -8683,6 +9866,14 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
             message.tierMembershipFingerprint = reader.string();
             continue;
           }
+          case 15: {
+            if (tag !== 122) {
+              break;
+            }
+
+            message.subsidyCampaigns.push(SubsidyCampaignRecord.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8755,6 +9946,11 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
         : isSet(object.tier_membership_fingerprint)
         ? globalThis.String(object.tier_membership_fingerprint)
         : undefined,
+      subsidyCampaigns: globalThis.Array.isArray(object?.subsidyCampaigns)
+        ? object.subsidyCampaigns.map((e: any) => SubsidyCampaignRecord.fromJSON(e))
+        : globalThis.Array.isArray(object?.subsidy_campaigns)
+        ? object.subsidy_campaigns.map((e: any) => SubsidyCampaignRecord.fromJSON(e))
+        : [],
     };
   },
 
@@ -8804,6 +10000,9 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     if (message.tierMembershipFingerprint !== undefined) {
       obj.tierMembershipFingerprint = message.tierMembershipFingerprint;
     }
+    if (message.subsidyCampaigns?.length) {
+      obj.subsidyCampaigns = message.subsidyCampaigns.map((e) => SubsidyCampaignRecord.toJSON(e));
+    }
     return obj;
   },
 
@@ -8833,6 +10032,7 @@ export const CatalogSnapshot: MessageFns<CatalogSnapshot> = {
     message.openrouterPublicMediaCatalogs =
       object.openrouterPublicMediaCatalogs?.map((e) => OpenRouterPublicMediaCatalog.fromPartial(e)) || [];
     message.tierMembershipFingerprint = object.tierMembershipFingerprint ?? undefined;
+    message.subsidyCampaigns = object.subsidyCampaigns?.map((e) => SubsidyCampaignRecord.fromPartial(e)) || [];
     return message;
   },
 };
@@ -11977,7 +13177,7 @@ export const OfferingWindowMetric: MessageFns<OfferingWindowMetric> = {
 };
 
 function createBaseReportOfferingMetricsRequest(): ReportOfferingMetricsRequest {
-  return { batchId: "", gatewayNodeId: "", metrics: [] };
+  return { batchId: "", gatewayNodeId: "", metrics: [], subsidyCampaignSummaries: [] };
 }
 
 export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsRequest> = {
@@ -11990,6 +13190,9 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
     }
     for (const v of message.metrics) {
       OfferingWindowMetric.encode(v!, writer.uint32(26).fork()).join();
+    }
+    for (const v of message.subsidyCampaignSummaries) {
+      SubsidyCampaignUsageSummary.encode(v!, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -12031,6 +13234,14 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
             message.metrics.push(OfferingWindowMetric.decode(reader, reader.uint32()));
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.subsidyCampaignSummaries.push(SubsidyCampaignUsageSummary.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -12058,6 +13269,11 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
       metrics: globalThis.Array.isArray(object?.metrics)
         ? object.metrics.map((e: any) => OfferingWindowMetric.fromJSON(e))
         : [],
+      subsidyCampaignSummaries: globalThis.Array.isArray(object?.subsidyCampaignSummaries)
+        ? object.subsidyCampaignSummaries.map((e: any) => SubsidyCampaignUsageSummary.fromJSON(e))
+        : globalThis.Array.isArray(object?.subsidy_campaign_summaries)
+        ? object.subsidy_campaign_summaries.map((e: any) => SubsidyCampaignUsageSummary.fromJSON(e))
+        : [],
     };
   },
 
@@ -12072,6 +13288,9 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
     if (message.metrics?.length) {
       obj.metrics = message.metrics.map((e) => OfferingWindowMetric.toJSON(e));
     }
+    if (message.subsidyCampaignSummaries?.length) {
+      obj.subsidyCampaignSummaries = message.subsidyCampaignSummaries.map((e) => SubsidyCampaignUsageSummary.toJSON(e));
+    }
     return obj;
   },
 
@@ -12083,6 +13302,8 @@ export const ReportOfferingMetricsRequest: MessageFns<ReportOfferingMetricsReque
     message.batchId = object.batchId ?? "";
     message.gatewayNodeId = object.gatewayNodeId ?? "";
     message.metrics = object.metrics?.map((e) => OfferingWindowMetric.fromPartial(e)) || [];
+    message.subsidyCampaignSummaries =
+      object.subsidyCampaignSummaries?.map((e) => SubsidyCampaignUsageSummary.fromPartial(e)) || [];
     return message;
   },
 };
@@ -12705,6 +13926,10 @@ function createBaseAttemptSettlementRecord(): AttemptSettlementRecord {
     attemptNumber: 0,
     providerGenerationId: "",
     httpStatus: 0,
+    subsidyCampaignId: undefined,
+    subsidyCampaignVersion: undefined,
+    settledSubsidyMicroUsd: undefined,
+    promotionalDiscountMicroUsd: undefined,
   };
 }
 
@@ -12784,6 +14009,26 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
     }
     if (message.httpStatus !== 0) {
       writer.uint32(160).int32(message.httpStatus);
+    }
+    if (message.subsidyCampaignId !== undefined) {
+      writer.uint32(170).string(message.subsidyCampaignId);
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      writer.uint32(178).string(message.subsidyCampaignVersion);
+    }
+    if (message.settledSubsidyMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.settledSubsidyMicroUsd) !== message.settledSubsidyMicroUsd) {
+        throw new globalThis.Error("value provided for field message.settledSubsidyMicroUsd of type int64 too large");
+      }
+      writer.uint32(184).int64(message.settledSubsidyMicroUsd);
+    }
+    if (message.promotionalDiscountMicroUsd !== undefined) {
+      if (BigInt.asIntN(64, message.promotionalDiscountMicroUsd) !== message.promotionalDiscountMicroUsd) {
+        throw new globalThis.Error(
+          "value provided for field message.promotionalDiscountMicroUsd of type int64 too large",
+        );
+      }
+      writer.uint32(192).int64(message.promotionalDiscountMicroUsd);
     }
     return writer;
   },
@@ -12961,6 +14206,38 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
             message.httpStatus = reader.int32();
             continue;
           }
+          case 21: {
+            if (tag !== 170) {
+              break;
+            }
+
+            message.subsidyCampaignId = reader.string();
+            continue;
+          }
+          case 22: {
+            if (tag !== 178) {
+              break;
+            }
+
+            message.subsidyCampaignVersion = reader.string();
+            continue;
+          }
+          case 23: {
+            if (tag !== 184) {
+              break;
+            }
+
+            message.settledSubsidyMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 24: {
+            if (tag !== 192) {
+              break;
+            }
+
+            message.promotionalDiscountMicroUsd = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -13071,6 +14348,26 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
         : isSet(object.http_status)
         ? globalThis.Number(object.http_status)
         : 0,
+      subsidyCampaignId: isSet(object.subsidyCampaignId)
+        ? globalThis.String(object.subsidyCampaignId)
+        : isSet(object.subsidy_campaign_id)
+        ? globalThis.String(object.subsidy_campaign_id)
+        : undefined,
+      subsidyCampaignVersion: isSet(object.subsidyCampaignVersion)
+        ? globalThis.String(object.subsidyCampaignVersion)
+        : isSet(object.subsidy_campaign_version)
+        ? globalThis.String(object.subsidy_campaign_version)
+        : undefined,
+      settledSubsidyMicroUsd: isSet(object.settledSubsidyMicroUsd)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : isSet(object.settled_subsidy_micro_usd)
+        ? BigInt(object.settled_subsidy_micro_usd)
+        : undefined,
+      promotionalDiscountMicroUsd: isSet(object.promotionalDiscountMicroUsd)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : isSet(object.promotional_discount_micro_usd)
+        ? BigInt(object.promotional_discount_micro_usd)
+        : undefined,
     };
   },
 
@@ -13136,6 +14433,18 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
     if (message.httpStatus !== 0) {
       obj.httpStatus = Math.round(message.httpStatus);
     }
+    if (message.subsidyCampaignId !== undefined) {
+      obj.subsidyCampaignId = message.subsidyCampaignId;
+    }
+    if (message.subsidyCampaignVersion !== undefined) {
+      obj.subsidyCampaignVersion = message.subsidyCampaignVersion;
+    }
+    if (message.settledSubsidyMicroUsd !== undefined) {
+      obj.settledSubsidyMicroUsd = message.settledSubsidyMicroUsd.toString();
+    }
+    if (message.promotionalDiscountMicroUsd !== undefined) {
+      obj.promotionalDiscountMicroUsd = message.promotionalDiscountMicroUsd.toString();
+    }
     return obj;
   },
 
@@ -13175,6 +14484,16 @@ export const AttemptSettlementRecord: MessageFns<AttemptSettlementRecord> = {
     message.attemptNumber = object.attemptNumber ?? 0;
     message.providerGenerationId = object.providerGenerationId ?? "";
     message.httpStatus = object.httpStatus ?? 0;
+    message.subsidyCampaignId = object.subsidyCampaignId ?? undefined;
+    message.subsidyCampaignVersion = object.subsidyCampaignVersion ?? undefined;
+    message.settledSubsidyMicroUsd =
+      (object.settledSubsidyMicroUsd !== undefined && object.settledSubsidyMicroUsd !== null)
+        ? BigInt(object.settledSubsidyMicroUsd)
+        : undefined;
+    message.promotionalDiscountMicroUsd =
+      (object.promotionalDiscountMicroUsd !== undefined && object.promotionalDiscountMicroUsd !== null)
+        ? BigInt(object.promotionalDiscountMicroUsd)
+        : undefined;
     return message;
   },
 };

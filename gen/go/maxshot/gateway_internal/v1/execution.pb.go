@@ -1374,6 +1374,9 @@ type LockedVersionSet struct {
 	BackupRateCardVersion  string                 `protobuf:"bytes,3,opt,name=backup_rate_card_version,json=backupRateCardVersion,proto3" json:"backup_rate_card_version,omitempty"`
 	PlanVersion            string                 `protobuf:"bytes,4,opt,name=plan_version,json=planVersion,proto3" json:"plan_version,omitempty"`
 	FxVersion              string                 `protobuf:"bytes,5,opt,name=fx_version,json=fxVersion,proto3" json:"fx_version,omitempty"`
+	SubsidyCampaignId      *string                `protobuf:"bytes,6,opt,name=subsidy_campaign_id,json=subsidyCampaignId,proto3,oneof" json:"subsidy_campaign_id,omitempty"`
+	SubsidyCampaignVersion *string                `protobuf:"bytes,7,opt,name=subsidy_campaign_version,json=subsidyCampaignVersion,proto3,oneof" json:"subsidy_campaign_version,omitempty"`
+	PriceAdjustmentVersion *string                `protobuf:"bytes,8,opt,name=price_adjustment_version,json=priceAdjustmentVersion,proto3,oneof" json:"price_adjustment_version,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -1439,6 +1442,27 @@ func (x *LockedVersionSet) GetPlanVersion() string {
 func (x *LockedVersionSet) GetFxVersion() string {
 	if x != nil {
 		return x.FxVersion
+	}
+	return ""
+}
+
+func (x *LockedVersionSet) GetSubsidyCampaignId() string {
+	if x != nil && x.SubsidyCampaignId != nil {
+		return *x.SubsidyCampaignId
+	}
+	return ""
+}
+
+func (x *LockedVersionSet) GetSubsidyCampaignVersion() string {
+	if x != nil && x.SubsidyCampaignVersion != nil {
+		return *x.SubsidyCampaignVersion
+	}
+	return ""
+}
+
+func (x *LockedVersionSet) GetPriceAdjustmentVersion() string {
+	if x != nil && x.PriceAdjustmentVersion != nil {
+		return *x.PriceAdjustmentVersion
 	}
 	return ""
 }
@@ -2231,9 +2255,10 @@ type PreviewQuoteRequest struct {
 	RequestHash           string                 `protobuf:"bytes,16,opt,name=request_hash,json=requestHash,proto3" json:"request_hash,omitempty"`             // normalized generation parameter digest bound to quote_id
 	EffectiveChannel      string                 `protobuf:"bytes,17,opt,name=effective_channel,json=effectiveChannel,proto3" json:"effective_channel,omitempty"`
 	// Trusted HTTP principal flows bind the quote to this canonical request fingerprint.
-	RequestBodySha256 string `protobuf:"bytes,18,opt,name=request_body_sha256,json=requestBodySha256,proto3" json:"request_body_sha256,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	RequestBodySha256   string  `protobuf:"bytes,18,opt,name=request_body_sha256,json=requestBodySha256,proto3" json:"request_body_sha256,omitempty"`
+	QuoteIdempotencyKey *string `protobuf:"bytes,19,opt,name=quote_idempotency_key,json=quoteIdempotencyKey,proto3,oneof" json:"quote_idempotency_key,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *PreviewQuoteRequest) Reset() {
@@ -2392,6 +2417,13 @@ func (x *PreviewQuoteRequest) GetRequestBodySha256() string {
 	return ""
 }
 
+func (x *PreviewQuoteRequest) GetQuoteIdempotencyKey() string {
+	if x != nil && x.QuoteIdempotencyKey != nil {
+		return *x.QuoteIdempotencyKey
+	}
+	return ""
+}
+
 type PreviewQuoteResponse struct {
 	state                           protoimpl.MessageState     `protogen:"open.v1"`
 	Eligible                        bool                       `protobuf:"varint,1,opt,name=eligible,proto3" json:"eligible,omitempty"`
@@ -2420,6 +2452,10 @@ type PreviewQuoteResponse struct {
 	KeyGrossWindow                  *KeyGrossWindowStatus      `protobuf:"bytes,24,opt,name=key_gross_window,json=keyGrossWindow,proto3" json:"key_gross_window,omitempty"`
 	MediaSharesSubscriptionWindows  bool                       `protobuf:"varint,25,opt,name=media_shares_subscription_windows,json=mediaSharesSubscriptionWindows,proto3" json:"media_shares_subscription_windows,omitempty"`
 	FreeQuotaBypassReason           *FreeQuotaBypassReason     `protobuf:"varint,26,opt,name=free_quota_bypass_reason,json=freeQuotaBypassReason,proto3,enum=maxshot.gateway_internal.v1.FreeQuotaBypassReason,oneof" json:"free_quota_bypass_reason,omitempty"`
+	SubsidyCampaignId               *string                    `protobuf:"bytes,27,opt,name=subsidy_campaign_id,json=subsidyCampaignId,proto3,oneof" json:"subsidy_campaign_id,omitempty"`
+	SubsidyCampaignVersion          *string                    `protobuf:"bytes,28,opt,name=subsidy_campaign_version,json=subsidyCampaignVersion,proto3,oneof" json:"subsidy_campaign_version,omitempty"`
+	SubsidyReservedMicroUsd         *int64                     `protobuf:"varint,29,opt,name=subsidy_reserved_micro_usd,json=subsidyReservedMicroUsd,proto3,oneof" json:"subsidy_reserved_micro_usd,omitempty"`
+	SubsidyFallbackToRegular        *bool                      `protobuf:"varint,30,opt,name=subsidy_fallback_to_regular,json=subsidyFallbackToRegular,proto3,oneof" json:"subsidy_fallback_to_regular,omitempty"`
 	unknownFields                   protoimpl.UnknownFields
 	sizeCache                       protoimpl.SizeCache
 }
@@ -2634,6 +2670,34 @@ func (x *PreviewQuoteResponse) GetFreeQuotaBypassReason() FreeQuotaBypassReason 
 		return *x.FreeQuotaBypassReason
 	}
 	return FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_UNSPECIFIED
+}
+
+func (x *PreviewQuoteResponse) GetSubsidyCampaignId() string {
+	if x != nil && x.SubsidyCampaignId != nil {
+		return *x.SubsidyCampaignId
+	}
+	return ""
+}
+
+func (x *PreviewQuoteResponse) GetSubsidyCampaignVersion() string {
+	if x != nil && x.SubsidyCampaignVersion != nil {
+		return *x.SubsidyCampaignVersion
+	}
+	return ""
+}
+
+func (x *PreviewQuoteResponse) GetSubsidyReservedMicroUsd() int64 {
+	if x != nil && x.SubsidyReservedMicroUsd != nil {
+		return *x.SubsidyReservedMicroUsd
+	}
+	return 0
+}
+
+func (x *PreviewQuoteResponse) GetSubsidyFallbackToRegular() bool {
+	if x != nil && x.SubsidyFallbackToRegular != nil {
+		return *x.SubsidyFallbackToRegular
+	}
+	return false
 }
 
 type AuthorizeAndHoldRequest struct {
@@ -2915,11 +2979,12 @@ type AuthorizeAndHoldResponse struct {
 	EffectiveBackupBound        *UsageBound                `protobuf:"bytes,23,opt,name=effective_backup_bound,json=effectiveBackupBound,proto3" json:"effective_backup_bound,omitempty"`
 	CustomerReleaseAtUnixMs     *int64                     `protobuf:"varint,24,opt,name=customer_release_at_unix_ms,json=customerReleaseAtUnixMs,proto3,oneof" json:"customer_release_at_unix_ms,omitempty"`
 	// Present when a confirmed Web request exceeds its locked Dollar maximum or needs a first confirmation.
-	ReplacementQuote       *PreviewQuoteResponse `protobuf:"bytes,25,opt,name=replacement_quote,json=replacementQuote,proto3" json:"replacement_quote,omitempty"`
-	FundingNotices         []FundingNotice       `protobuf:"varint,26,rep,packed,name=funding_notices,json=fundingNotices,proto3,enum=maxshot.gateway_internal.v1.FundingNotice" json:"funding_notices,omitempty"`
-	MaxDollarDebitMicroUsd *int64                `protobuf:"varint,27,opt,name=max_dollar_debit_micro_usd,json=maxDollarDebitMicroUsd,proto3,oneof" json:"max_dollar_debit_micro_usd,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	ReplacementQuote        *PreviewQuoteResponse `protobuf:"bytes,25,opt,name=replacement_quote,json=replacementQuote,proto3" json:"replacement_quote,omitempty"`
+	FundingNotices          []FundingNotice       `protobuf:"varint,26,rep,packed,name=funding_notices,json=fundingNotices,proto3,enum=maxshot.gateway_internal.v1.FundingNotice" json:"funding_notices,omitempty"`
+	MaxDollarDebitMicroUsd  *int64                `protobuf:"varint,27,opt,name=max_dollar_debit_micro_usd,json=maxDollarDebitMicroUsd,proto3,oneof" json:"max_dollar_debit_micro_usd,omitempty"`
+	SubsidyReservedMicroUsd *int64                `protobuf:"varint,28,opt,name=subsidy_reserved_micro_usd,json=subsidyReservedMicroUsd,proto3,oneof" json:"subsidy_reserved_micro_usd,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *AuthorizeAndHoldResponse) Reset() {
@@ -3137,6 +3202,13 @@ func (x *AuthorizeAndHoldResponse) GetFundingNotices() []FundingNotice {
 func (x *AuthorizeAndHoldResponse) GetMaxDollarDebitMicroUsd() int64 {
 	if x != nil && x.MaxDollarDebitMicroUsd != nil {
 		return *x.MaxDollarDebitMicroUsd
+	}
+	return 0
+}
+
+func (x *AuthorizeAndHoldResponse) GetSubsidyReservedMicroUsd() int64 {
+	if x != nil && x.SubsidyReservedMicroUsd != nil {
+		return *x.SubsidyReservedMicroUsd
 	}
 	return 0
 }
@@ -3968,9 +4040,12 @@ type SettleResponse struct {
 	// True only after final evidence for this request and settlement idempotency key has committed.
 	// A repeated identical Settle returns the original committed result, even after lease expiry.
 	// Missing, pending, and lease-lost results do not authorize a successful stream terminator.
-	FinalEvidenceCommitted *bool `protobuf:"varint,13,opt,name=final_evidence_committed,json=finalEvidenceCommitted,proto3,oneof" json:"final_evidence_committed,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	FinalEvidenceCommitted            *bool  `protobuf:"varint,13,opt,name=final_evidence_committed,json=finalEvidenceCommitted,proto3,oneof" json:"final_evidence_committed,omitempty"`
+	SettledSubsidyMicroUsd            *int64 `protobuf:"varint,14,opt,name=settled_subsidy_micro_usd,json=settledSubsidyMicroUsd,proto3,oneof" json:"settled_subsidy_micro_usd,omitempty"`
+	PromotionalDiscountMicroUsd       *int64 `protobuf:"varint,15,opt,name=promotional_discount_micro_usd,json=promotionalDiscountMicroUsd,proto3,oneof" json:"promotional_discount_micro_usd,omitempty"`
+	SubsidyOverrunDiscrepancyMicroUsd *int64 `protobuf:"varint,16,opt,name=subsidy_overrun_discrepancy_micro_usd,json=subsidyOverrunDiscrepancyMicroUsd,proto3,oneof" json:"subsidy_overrun_discrepancy_micro_usd,omitempty"`
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
 }
 
 func (x *SettleResponse) Reset() {
@@ -4092,6 +4167,27 @@ func (x *SettleResponse) GetFinalEvidenceCommitted() bool {
 		return *x.FinalEvidenceCommitted
 	}
 	return false
+}
+
+func (x *SettleResponse) GetSettledSubsidyMicroUsd() int64 {
+	if x != nil && x.SettledSubsidyMicroUsd != nil {
+		return *x.SettledSubsidyMicroUsd
+	}
+	return 0
+}
+
+func (x *SettleResponse) GetPromotionalDiscountMicroUsd() int64 {
+	if x != nil && x.PromotionalDiscountMicroUsd != nil {
+		return *x.PromotionalDiscountMicroUsd
+	}
+	return 0
+}
+
+func (x *SettleResponse) GetSubsidyOverrunDiscrepancyMicroUsd() int64 {
+	if x != nil && x.SubsidyOverrunDiscrepancyMicroUsd != nil {
+		return *x.SubsidyOverrunDiscrepancyMicroUsd
+	}
+	return 0
 }
 
 type MarkUncertainRequest struct {
@@ -11708,14 +11804,20 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x10ThresholdWarning\x12!\n" +
 	"\fwarning_kind\x18\x01 \x01(\tR\vwarningKind\x12!\n" +
 	"\fused_percent\x18\x02 \x01(\x05R\vusedPercent\x12)\n" +
-	"\x11resets_at_unix_ms\x18\x03 \x01(\x03R\x0eresetsAtUnixMs\"\xf1\x01\n" +
+	"\x11resets_at_unix_ms\x18\x03 \x01(\x03R\x0eresetsAtUnixMs\"\xf6\x03\n" +
 	"\x10LockedVersionSet\x12'\n" +
 	"\x0fcatalog_version\x18\x01 \x01(\tR\x0ecatalogVersion\x129\n" +
 	"\x19primary_rate_card_version\x18\x02 \x01(\tR\x16primaryRateCardVersion\x127\n" +
 	"\x18backup_rate_card_version\x18\x03 \x01(\tR\x15backupRateCardVersion\x12!\n" +
 	"\fplan_version\x18\x04 \x01(\tR\vplanVersion\x12\x1d\n" +
 	"\n" +
-	"fx_version\x18\x05 \x01(\tR\tfxVersion\"\x90\x02\n" +
+	"fx_version\x18\x05 \x01(\tR\tfxVersion\x123\n" +
+	"\x13subsidy_campaign_id\x18\x06 \x01(\tH\x00R\x11subsidyCampaignId\x88\x01\x01\x12=\n" +
+	"\x18subsidy_campaign_version\x18\a \x01(\tH\x01R\x16subsidyCampaignVersion\x88\x01\x01\x12=\n" +
+	"\x18price_adjustment_version\x18\b \x01(\tH\x02R\x16priceAdjustmentVersion\x88\x01\x01B\x16\n" +
+	"\x14_subsidy_campaign_idB\x1b\n" +
+	"\x19_subsidy_campaign_versionB\x1b\n" +
+	"\x19_price_adjustment_version\"\x90\x02\n" +
 	"\x11BucketBalanceView\x128\n" +
 	"\x06bucket\x18\x01 \x01(\x0e2 .maxshot.common.v1.FundingBucketR\x06bucket\x12.\n" +
 	"\x13available_micro_usd\x18\x02 \x01(\x03R\x11availableMicroUsd\x12$\n" +
@@ -11789,7 +11891,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x0fbucket_balances\x18\x03 \x03(\v2..maxshot.gateway_internal.v1.BucketBalanceViewR\x0ebucketBalances\x12J\n" +
 	"\awindows\x18\x04 \x03(\v20.maxshot.gateway_internal.v1.FundingWindowStatusR\awindows\x12[\n" +
 	"\x10key_gross_window\x18\x05 \x01(\v21.maxshot.gateway_internal.v1.KeyGrossWindowStatusR\x0ekeyGrossWindow\x12M\n" +
-	"\x06models\x18\x06 \x03(\v25.maxshot.gateway_internal.v1.ModelDiscoveryEvaluationR\x06models\"\xb5\a\n" +
+	"\x06models\x18\x06 \x03(\v25.maxshot.gateway_internal.v1.ModelDiscoveryEvaluationR\x06models\"\x88\b\n" +
 	"\x13PreviewQuoteRequest\x12$\n" +
 	"\x0eapi_key_sha256\x18\x01 \x01(\tR\fapiKeySha256\x12.\n" +
 	"\x13internal_account_id\x18\x02 \x01(\tR\x11internalAccountId\x12G\n" +
@@ -11809,7 +11911,9 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x10issue_quote_lock\x18\x0f \x01(\bR\x0eissueQuoteLock\x12!\n" +
 	"\frequest_hash\x18\x10 \x01(\tR\vrequestHash\x12+\n" +
 	"\x11effective_channel\x18\x11 \x01(\tR\x10effectiveChannel\x12.\n" +
-	"\x13request_body_sha256\x18\x12 \x01(\tR\x11requestBodySha256\"\xb3\r\n" +
+	"\x13request_body_sha256\x18\x12 \x01(\tR\x11requestBodySha256\x127\n" +
+	"\x15quote_idempotency_key\x18\x13 \x01(\tH\x00R\x13quoteIdempotencyKey\x88\x01\x01B\x18\n" +
+	"\x16_quote_idempotency_key\"\xa1\x10\n" +
 	"\x14PreviewQuoteResponse\x12\x1a\n" +
 	"\beligible\x18\x01 \x01(\bR\beligible\x12>\n" +
 	"\vreject_code\x18\x02 \x01(\x0e2\x1d.maxshot.common.v1.RejectCodeR\n" +
@@ -11838,8 +11942,16 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\awindows\x18\x17 \x03(\v20.maxshot.gateway_internal.v1.FundingWindowStatusR\awindows\x12[\n" +
 	"\x10key_gross_window\x18\x18 \x01(\v21.maxshot.gateway_internal.v1.KeyGrossWindowStatusR\x0ekeyGrossWindow\x12I\n" +
 	"!media_shares_subscription_windows\x18\x19 \x01(\bR\x1emediaSharesSubscriptionWindows\x12p\n" +
-	"\x18free_quota_bypass_reason\x18\x1a \x01(\x0e22.maxshot.gateway_internal.v1.FreeQuotaBypassReasonH\x00R\x15freeQuotaBypassReason\x88\x01\x01B\x1b\n" +
-	"\x19_free_quota_bypass_reason\"\xe7\n" +
+	"\x18free_quota_bypass_reason\x18\x1a \x01(\x0e22.maxshot.gateway_internal.v1.FreeQuotaBypassReasonH\x00R\x15freeQuotaBypassReason\x88\x01\x01\x123\n" +
+	"\x13subsidy_campaign_id\x18\x1b \x01(\tH\x01R\x11subsidyCampaignId\x88\x01\x01\x12=\n" +
+	"\x18subsidy_campaign_version\x18\x1c \x01(\tH\x02R\x16subsidyCampaignVersion\x88\x01\x01\x12@\n" +
+	"\x1asubsidy_reserved_micro_usd\x18\x1d \x01(\x03H\x03R\x17subsidyReservedMicroUsd\x88\x01\x01\x12B\n" +
+	"\x1bsubsidy_fallback_to_regular\x18\x1e \x01(\bH\x04R\x18subsidyFallbackToRegular\x88\x01\x01B\x1b\n" +
+	"\x19_free_quota_bypass_reasonB\x16\n" +
+	"\x14_subsidy_campaign_idB\x1b\n" +
+	"\x19_subsidy_campaign_versionB\x1d\n" +
+	"\x1b_subsidy_reserved_micro_usdB\x1e\n" +
+	"\x1c_subsidy_fallback_to_regular\"\xe7\n" +
 	"\n" +
 	"\x17AuthorizeAndHoldRequest\x12\x19\n" +
 	"\btrace_id\x18\x01 \x01(\tR\atraceId\x12+\n" +
@@ -11869,7 +11981,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\bquote_id\x18\x18 \x01(\tR\aquoteId\x12!\n" +
 	"\frequest_hash\x18\x19 \x01(\tR\vrequestHash\x12h\n" +
 	"\x1dcustomer_charge_mode_override\x18\x1a \x01(\x0e2%.maxshot.common.v1.CustomerChargeModeR\x1acustomerChargeModeOverride\x12+\n" +
-	"\x11effective_channel\x18\x1b \x01(\tR\x10effectiveChannel\"\x85\x0f\n" +
+	"\x11effective_channel\x18\x1b \x01(\tR\x10effectiveChannel\"\xe6\x0f\n" +
 	"\x18AuthorizeAndHoldResponse\x12G\n" +
 	"\x06status\x18\x01 \x01(\x0e2/.maxshot.gateway_internal.v1.HoldDecisionStatusR\x06status\x12\x1a\n" +
 	"\badmitted\x18\x02 \x01(\bR\badmitted\x12>\n" +
@@ -11901,9 +12013,11 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x1bcustomer_release_at_unix_ms\x18\x18 \x01(\x03H\x00R\x17customerReleaseAtUnixMs\x88\x01\x01\x12^\n" +
 	"\x11replacement_quote\x18\x19 \x01(\v21.maxshot.gateway_internal.v1.PreviewQuoteResponseR\x10replacementQuote\x12S\n" +
 	"\x0ffunding_notices\x18\x1a \x03(\x0e2*.maxshot.gateway_internal.v1.FundingNoticeR\x0efundingNotices\x12?\n" +
-	"\x1amax_dollar_debit_micro_usd\x18\x1b \x01(\x03H\x01R\x16maxDollarDebitMicroUsd\x88\x01\x01B\x1e\n" +
+	"\x1amax_dollar_debit_micro_usd\x18\x1b \x01(\x03H\x01R\x16maxDollarDebitMicroUsd\x88\x01\x01\x12@\n" +
+	"\x1asubsidy_reserved_micro_usd\x18\x1c \x01(\x03H\x02R\x17subsidyReservedMicroUsd\x88\x01\x01B\x1e\n" +
 	"\x1c_customer_release_at_unix_msB\x1d\n" +
-	"\x1b_max_dollar_debit_micro_usd\"\xd9\x01\n" +
+	"\x1b_max_dollar_debit_micro_usdB\x1d\n" +
+	"\x1b_subsidy_reserved_micro_usd\"\xd9\x01\n" +
 	"\x12MarkSendingRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1d\n" +
@@ -11993,7 +12107,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\battempts\x18\r \x03(\v2..maxshot.gateway_internal.v1.AttemptCostRecordR\battempts\x12W\n" +
 	"\x14customer_charge_mode\x18\x0e \x01(\x0e2%.maxshot.common.v1.CustomerChargeModeR\x12customerChargeMode\x12\\\n" +
 	",provider_reported_customer_base_cost_usd_dec\x18\x0f \x01(\tR&providerReportedCustomerBaseCostUsdDec\x12X\n" +
-	"\rhttp_response\x18\x10 \x01(\v23.maxshot.gateway_internal.v1.IdempotentHttpResponseR\fhttpResponse\"\xa0\a\n" +
+	"\rhttp_response\x18\x10 \x01(\v23.maxshot.gateway_internal.v1.IdempotentHttpResponseR\fhttpResponse\"\xec\t\n" +
 	"\x0eSettleResponse\x12\x18\n" +
 	"\asettled\x18\x01 \x01(\bR\asettled\x124\n" +
 	"\x16final_customer_credits\x18\x02 \x01(\x03R\x14finalCustomerCredits\x12D\n" +
@@ -12008,9 +12122,15 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	" \x03(\v21.maxshot.gateway_internal.v1.BucketAllocationLineR\x0esettledBuckets\x12\\\n" +
 	"\x10released_buckets\x18\v \x03(\v21.maxshot.gateway_internal.v1.BucketAllocationLineR\x0freleasedBuckets\x12Y\n" +
 	"\vdisposition\x18\f \x01(\x0e22.maxshot.gateway_internal.v1.SettlementDispositionH\x00R\vdisposition\x88\x01\x01\x12=\n" +
-	"\x18final_evidence_committed\x18\r \x01(\bH\x01R\x16finalEvidenceCommitted\x88\x01\x01B\x0e\n" +
+	"\x18final_evidence_committed\x18\r \x01(\bH\x01R\x16finalEvidenceCommitted\x88\x01\x01\x12>\n" +
+	"\x19settled_subsidy_micro_usd\x18\x0e \x01(\x03H\x02R\x16settledSubsidyMicroUsd\x88\x01\x01\x12H\n" +
+	"\x1epromotional_discount_micro_usd\x18\x0f \x01(\x03H\x03R\x1bpromotionalDiscountMicroUsd\x88\x01\x01\x12U\n" +
+	"%subsidy_overrun_discrepancy_micro_usd\x18\x10 \x01(\x03H\x04R!subsidyOverrunDiscrepancyMicroUsd\x88\x01\x01B\x0e\n" +
 	"\f_dispositionB\x1b\n" +
-	"\x19_final_evidence_committed\"\xc8\x01\n" +
+	"\x19_final_evidence_committedB\x1c\n" +
+	"\x1a_settled_subsidy_micro_usdB!\n" +
+	"\x1f_promotional_discount_micro_usdB(\n" +
+	"&_subsidy_overrun_discrepancy_micro_usd\"\xc8\x01\n" +
 	"\x14MarkUncertainRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12.\n" +
@@ -13268,6 +13388,8 @@ func file_maxshot_gateway_internal_v1_execution_proto_init() {
 	if File_maxshot_gateway_internal_v1_execution_proto != nil {
 		return
 	}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[7].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[16].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[17].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[19].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[21].OneofWrappers = []any{}
