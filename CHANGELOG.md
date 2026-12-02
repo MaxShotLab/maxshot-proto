@@ -2,6 +2,17 @@
 
 New GitHub Releases are recorded here. Earlier versions are available as Git tags.
 
+## v0.5.0
+
+### What's Changed
+* ci: sync the README installation tag in release PRs by @bushixiucai in https://github.com/MaxShotLab/maxshot-proto/pull/9
+* feat(proto): align cross-repo contracts with Provider Service PRD by @bushixiucai in https://github.com/MaxShotLab/maxshot-proto/pull/10
+
+
+**Full Changelog**: https://github.com/MaxShotLab/maxshot-proto/compare/v0.4.0...v0.5.0
+
+**Source commit:** https://github.com/MaxShotLab/maxshot-proto/commit/2cf8e2302666c83268a56016604a58882d915e38
+
 ## v0.4.0
 
 ### What's Changed
