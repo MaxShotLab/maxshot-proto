@@ -18,14 +18,22 @@ import {
 } from "../../gen/ts/maxshot/contract_grant/v1/contract_grant.js";
 import {
   ClaimDataplaneNonceRequest,
+  FreeQuotaBypassReason,
+  PreviewQuoteResponse,
   ResolvePrincipalScopeResponse,
 } from "../../gen/ts/maxshot/gateway_internal/v1/execution.js";
 import {
+  CatalogSnapshot,
   MediaPricingFormulaKind,
   OfferingRecord,
+  PriceAdjustmentKind,
+  PricingSourceKind,
   ProviderSyncServiceClient,
   ProviderSyncServiceService,
+  SubsidyCampaignStatus,
+  SubsidyExitRule,
   SyncEventKind,
+  TierAssignmentBasis,
   type ProviderSyncServiceServer,
 } from "../../gen/ts/maxshot/provider_sync/v1/provider_sync.js";
 import {
@@ -162,6 +170,21 @@ test("TS loopback gRPC server + client interceptors enforce HMAC, ACL, and strea
       });
       call.end();
     },
+    getPriceFreshnessSnapshot(call, callback) {
+      callback(null, {
+        priceFreshnessRevision: call.request.priceFreshnessRevision,
+        generatedAtUnixMs: 1795670000000n,
+        items: [
+          {
+            offeringId: "off-1",
+            providerRateCardVersion: "prov-rc-1",
+            customerRateCardVersion: "cust-rc-1",
+            priceVerifiedAtUnixMs: 1795670000000n,
+            priceExpiresAtUnixMs: 1795671800000n,
+          },
+        ],
+      });
+    },
   };
 
   server.addService(
@@ -288,6 +311,52 @@ test("TS loopback gRPC server + client interceptors enforce HMAC, ACL, and strea
       stream.on("end", () => resolve());
     });
     assert.deepEqual(versions, ["cat-ts-v1"]);
+
+    // 3b. Authorized GetPriceFreshnessSnapshot succeeds for gateway-dp; contract-svc is denied
+    const freshnessResp = await new Promise<{
+      priceFreshnessRevision: string;
+      items: { offeringId: string }[];
+    }>((resolve, reject) => {
+      providerClient.getPriceFreshnessSnapshot(
+        { priceFreshnessRevision: "fresh-ts-v1" },
+        new grpc.Metadata(),
+        {
+          interceptors: [
+            createHmacClientInterceptor({
+              serviceId: "gateway-dp",
+              keyId: "k1",
+              secret: "secret-gateway-k1",
+              nowUnixSec: () => fixedUnixSec,
+            }),
+          ],
+        },
+        (err, res) => (err ? reject(err) : resolve(res)),
+      );
+    });
+    assert.equal(freshnessResp.priceFreshnessRevision, "fresh-ts-v1");
+    assert.equal(freshnessResp.items[0]?.offeringId, "off-1");
+
+    await assert.rejects(
+      () =>
+        new Promise((resolve, reject) => {
+          providerClient.getPriceFreshnessSnapshot(
+            { priceFreshnessRevision: "fresh-ts-v1" },
+            new grpc.Metadata(),
+            {
+              interceptors: [
+                createHmacClientInterceptor({
+                  serviceId: "contract-svc",
+                  keyId: "k1",
+                  secret: "secret-contract-k1",
+                  nowUnixSec: () => fixedUnixSec,
+                }),
+              ],
+            },
+            (err, res) => (err ? reject(err) : resolve(res)),
+          );
+        }),
+      (err: grpc.ServiceError) => err.code === grpc.status.PERMISSION_DENIED,
+    );
     providerClient.close();
   } finally {
     await new Promise<void>((resolve) => server.tryShutdown(() => resolve()));
@@ -346,6 +415,82 @@ test("Extended 1A-8A contracts encode and decode cleanly in TS", () => {
     CustomerChargeMode.CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST,
   );
   assert.equal(decodedOffering.holdBufferBps, 11500);
+
+  const snapBytes = CatalogSnapshot.encode(
+    CatalogSnapshot.fromPartial({
+      catalogVersion: "cat-prd-v1",
+      models: [{ modelId: "z-ai/glm-5.3", freeModelLabeled: true }],
+      offerings: [
+        {
+          offeringId: "off-openrouter-1",
+          providerId: "openrouter",
+          protocolAdapter: "openrouter-dynamic",
+          pricingSourceKind: PricingSourceKind.PRICING_SOURCE_KIND_AUTOMATIC_FEED,
+          freeQuotaEligible: true,
+          coldStartObservation: true,
+          dynamicRoutingPolicy: {
+            enforceRequireParameters: true,
+            enforceDataCollectionDeny: true,
+            zeroRetentionSubsetRestricted: true,
+            zeroRetentionCapabilities: ["tools"],
+          },
+          priceAdjustment: {
+            adjustmentVersion: "adj-1",
+            kind: PriceAdjustmentKind.PRICE_ADJUSTMENT_KIND_CAMPAIGN,
+            publicLabel: "限时补贴",
+            internalReason: "internal-only",
+            subsidyCampaignId: "camp-1",
+            subsidyCampaignVersion: "camp-v1",
+            activityMultiplierDec: "0.800000",
+          },
+        },
+      ],
+      tierGroups: [
+        {
+          groupId: "tg-text-premium",
+          premiumAbovePct: 60,
+          memberEvidences: [
+            {
+              modelId: "z-ai/glm-5.3",
+              basis: TierAssignmentBasis.TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE,
+              percentileDec: "72.50",
+              comparableBaseCostUsdDec: "0.0000014",
+            },
+          ],
+        },
+      ],
+      subsidyCampaigns: [
+        {
+          campaignId: "camp-1",
+          campaignVersion: "camp-v1",
+          offeringIds: ["off-openrouter-1"],
+          totalBudgetMicroUsd: 100000000n,
+          exitRule: SubsidyExitRule.SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE,
+          status: SubsidyCampaignStatus.SUBSIDY_CAMPAIGN_STATUS_ACTIVE,
+          studioQuoteTtlSeconds: 300,
+          maxUnsubmittedQuotesPerAccountModel: 1,
+          maxUnsubmittedQuotesPerAccount: 2,
+        },
+      ],
+    }),
+  ).finish();
+  const decodedSnap = CatalogSnapshot.decode(snapBytes);
+  assert.equal(decodedSnap.subsidyCampaigns[0]?.campaignId, "camp-1");
+  assert.equal(decodedSnap.offerings[0]?.priceAdjustment?.adjustmentVersion, "adj-1");
+
+  const quoteBytes = PreviewQuoteResponse.encode(
+    PreviewQuoteResponse.fromPartial({
+      eligible: true,
+      freeQuotaBypassReason: FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED,
+      subsidyCampaignId: "camp-1",
+      subsidyCampaignVersion: "camp-v1",
+      subsidyReservedMicroUsd: 250000n,
+      subsidyFallbackToRegular: false,
+    }),
+  ).finish();
+  const decodedQuote = PreviewQuoteResponse.decode(quoteBytes);
+  assert.equal(decodedQuote.freeQuotaBypassReason, FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED);
+  assert.equal(decodedQuote.subsidyReservedMicroUsd, 250000n);
 });
 
 test("dataplane nonce RPC uses the shared wire format", () => {

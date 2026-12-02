@@ -123,6 +123,22 @@ func (s *mockProviderSyncServer) WatchSyncEvents(req *providersyncv1.WatchSyncEv
 	})
 }
 
+func (s *mockProviderSyncServer) GetPriceFreshnessSnapshot(ctx context.Context, req *providersyncv1.GetPriceFreshnessSnapshotRequest) (*providersyncv1.GetPriceFreshnessSnapshotResponse, error) {
+	return &providersyncv1.GetPriceFreshnessSnapshotResponse{
+		PriceFreshnessRevision: req.GetPriceFreshnessRevision(),
+		GeneratedAtUnixMs:      1795670000000,
+		Items: []*providersyncv1.OfferingPriceFreshness{
+			{
+				OfferingId:              "off-1",
+				ProviderRateCardVersion: "prov-rc-1",
+				CustomerRateCardVersion: "cust-rc-1",
+				PriceVerifiedAtUnixMs:   1795670000000,
+				PriceExpiresAtUnixMs:    1795671800000,
+			},
+		},
+	}, nil
+}
+
 func TestLoopbackUnaryStreamACLAndSkew(t *testing.T) {
 	fixedNow := time.Unix(1795670000, 0).UTC()
 	secrets := map[string]string{
@@ -226,6 +242,22 @@ func TestLoopbackUnaryStreamACLAndSkew(t *testing.T) {
 		t.Fatalf("watch stream recv failed: ev=%+v err=%v", ev, err)
 	}
 
+	// 3b. Authorized unary call (gateway-dp calling GetPriceFreshnessSnapshot) succeeds; contract-svc is denied
+	freshResp, err := providersyncv1.NewProviderSyncServiceClient(gwConn).GetPriceFreshnessSnapshot(
+		context.Background(),
+		&providersyncv1.GetPriceFreshnessSnapshotRequest{PriceFreshnessRevision: "fresh-v1"},
+	)
+	if err != nil || freshResp.GetPriceFreshnessRevision() != "fresh-v1" || len(freshResp.GetItems()) != 1 {
+		t.Fatalf("GetPriceFreshnessSnapshot failed: resp=%+v err=%v", freshResp, err)
+	}
+	_, err = providersyncv1.NewProviderSyncServiceClient(contractConn).GetPriceFreshnessSnapshot(
+		context.Background(),
+		&providersyncv1.GetPriceFreshnessSnapshotRequest{PriceFreshnessRevision: "fresh-v1"},
+	)
+	if status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("expected PermissionDenied for contract-svc on GetPriceFreshnessSnapshot, got: %v", err)
+	}
+
 	// 4. Expired timestamp is rejected with Unauthenticated
 	staleConn, err := grpc.NewClient(
 		lis.Addr().String(),
@@ -304,6 +336,111 @@ func TestExtendedContractsRoundTrip(t *testing.T) {
 	}
 	if _, err := proto.Marshal(grantReq); err != nil {
 		t.Fatalf("marshal IssueAitCreditGrantsRequest: %v", err)
+	}
+
+	pricingSource := providersyncv1.PricingSourceKind_PRICING_SOURCE_KIND_AUTOMATIC_FEED
+	freeLabeled := true
+	freeEligible := true
+	coldStart := true
+	premiumPct := int32(60)
+	percentileDec := "72.50"
+	bypassReason := gatewayinternalv1.FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED
+	subsidyCampaignID := "camp-1"
+	subsidyCampaignVer := "camp-v1"
+	subsidyReserved := int64(250000)
+	subsidyFallback := false
+	snap := &providersyncv1.CatalogSnapshot{
+		CatalogVersion: "cat-prd-v1",
+		Models: []*providersyncv1.CustomerModelRecord{
+			{
+				ModelId:          "z-ai/glm-5.3",
+				FreeModelLabeled: &freeLabeled,
+			},
+		},
+		Offerings: []*providersyncv1.OfferingRecord{
+			{
+				OfferingId:        "off-openrouter-1",
+				ProviderId:        "openrouter",
+				ProtocolAdapter:   "openrouter-dynamic",
+				PricingSourceKind: &pricingSource,
+				FreeQuotaEligible: &freeEligible,
+				ColdStartObservation: &coldStart,
+				DynamicRoutingPolicy: &providersyncv1.DynamicUpstreamRoutingPolicy{
+					EnforceRequireParameters:       true,
+					EnforceDataCollectionDeny:      true,
+					ZeroRetentionSubsetRestricted: true,
+					ZeroRetentionCapabilities:      []string{"tools"},
+				},
+				PriceAdjustment: &providersyncv1.OfferingPriceAdjustment{
+					AdjustmentVersion:     "adj-1",
+					Kind:                  providersyncv1.PriceAdjustmentKind_PRICE_ADJUSTMENT_KIND_CAMPAIGN,
+					PublicLabel:           "限时补贴",
+					InternalReason:        "internal-only",
+					SubsidyCampaignId:     "camp-1",
+					SubsidyCampaignVersion: "camp-v1",
+					ActivityMultiplierDec: "0.800000",
+				},
+			},
+		},
+		TierGroups: []*providersyncv1.TierGroupRecord{
+			{
+				GroupId:         "tg-text-premium",
+				PremiumAbovePct: &premiumPct,
+				MemberEvidences: []*providersyncv1.TierMemberEvidence{
+					{
+						ModelId:                 "z-ai/glm-5.3",
+						Basis:                   providersyncv1.TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE,
+						PercentileDec:           &percentileDec,
+						ComparableBaseCostUsdDec: "0.0000014",
+					},
+				},
+			},
+		},
+		SubsidyCampaigns: []*providersyncv1.SubsidyCampaignRecord{
+			{
+				CampaignId:                           "camp-1",
+				CampaignVersion:                      "camp-v1",
+				OfferingIds:                          []string{"off-openrouter-1"},
+				TotalBudgetMicroUsd:                  100000000,
+				ExitRule:                             providersyncv1.SubsidyExitRule_SUBSIDY_EXIT_RULE_RESTORE_REGULAR_PRICE,
+				Status:                               providersyncv1.SubsidyCampaignStatus_SUBSIDY_CAMPAIGN_STATUS_ACTIVE,
+				StudioQuoteTtlSeconds:                300,
+				MaxUnsubmittedQuotesPerAccountModel:  1,
+				MaxUnsubmittedQuotesPerAccount:       2,
+			},
+		},
+	}
+	rawSnap, err := proto.Marshal(snap)
+	if err != nil {
+		t.Fatalf("marshal CatalogSnapshot: %v", err)
+	}
+	var decodedSnap providersyncv1.CatalogSnapshot
+	if err := proto.Unmarshal(rawSnap, &decodedSnap); err != nil {
+		t.Fatalf("unmarshal CatalogSnapshot: %v", err)
+	}
+	if decodedSnap.GetSubsidyCampaigns()[0].GetCampaignId() != "camp-1" ||
+		decodedSnap.GetOfferings()[0].GetPriceAdjustment().GetAdjustmentVersion() != "adj-1" {
+		t.Fatalf("unexpected decoded CatalogSnapshot: %+v", &decodedSnap)
+	}
+
+	quoteResp := &gatewayinternalv1.PreviewQuoteResponse{
+		Eligible:                true,
+		FreeQuotaBypassReason:   &bypassReason,
+		SubsidyCampaignId:       &subsidyCampaignID,
+		SubsidyCampaignVersion:  &subsidyCampaignVer,
+		SubsidyReservedMicroUsd: &subsidyReserved,
+		SubsidyFallbackToRegular: &subsidyFallback,
+	}
+	rawQuote, err := proto.Marshal(quoteResp)
+	if err != nil {
+		t.Fatalf("marshal PreviewQuoteResponse: %v", err)
+	}
+	var decodedQuote gatewayinternalv1.PreviewQuoteResponse
+	if err := proto.Unmarshal(rawQuote, &decodedQuote); err != nil {
+		t.Fatalf("unmarshal PreviewQuoteResponse: %v", err)
+	}
+	if decodedQuote.GetFreeQuotaBypassReason() != bypassReason || decodedQuote.GetSubsidyReservedMicroUsd() != 250000 {
+		t.Fatalf("unexpected decoded PreviewQuoteResponse: %+v", &decodedQuote)
 	}
 }
 
