@@ -233,10 +233,11 @@ func (AutoTaskLabel) EnumDescriptor() ([]byte, []int) {
 type SyncEventKind int32
 
 const (
-	SyncEventKind_SYNC_EVENT_KIND_UNSPECIFIED         SyncEventKind = 0
-	SyncEventKind_SYNC_EVENT_KIND_HEARTBEAT           SyncEventKind = 1
-	SyncEventKind_SYNC_EVENT_KIND_CATALOG_PUBLISHED   SyncEventKind = 2
-	SyncEventKind_SYNC_EVENT_KIND_CREDENTIALS_UPDATED SyncEventKind = 3
+	SyncEventKind_SYNC_EVENT_KIND_UNSPECIFIED             SyncEventKind = 0
+	SyncEventKind_SYNC_EVENT_KIND_HEARTBEAT               SyncEventKind = 1
+	SyncEventKind_SYNC_EVENT_KIND_CATALOG_PUBLISHED       SyncEventKind = 2
+	SyncEventKind_SYNC_EVENT_KIND_CREDENTIALS_UPDATED     SyncEventKind = 3
+	SyncEventKind_SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED SyncEventKind = 4
 )
 
 // Enum value maps for SyncEventKind.
@@ -246,12 +247,14 @@ var (
 		1: "SYNC_EVENT_KIND_HEARTBEAT",
 		2: "SYNC_EVENT_KIND_CATALOG_PUBLISHED",
 		3: "SYNC_EVENT_KIND_CREDENTIALS_UPDATED",
+		4: "SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED",
 	}
 	SyncEventKind_value = map[string]int32{
-		"SYNC_EVENT_KIND_UNSPECIFIED":         0,
-		"SYNC_EVENT_KIND_HEARTBEAT":           1,
-		"SYNC_EVENT_KIND_CATALOG_PUBLISHED":   2,
-		"SYNC_EVENT_KIND_CREDENTIALS_UPDATED": 3,
+		"SYNC_EVENT_KIND_UNSPECIFIED":             0,
+		"SYNC_EVENT_KIND_HEARTBEAT":               1,
+		"SYNC_EVENT_KIND_CATALOG_PUBLISHED":       2,
+		"SYNC_EVENT_KIND_CREDENTIALS_UPDATED":     3,
+		"SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED": 4,
 	}
 )
 
@@ -280,6 +283,113 @@ func (x SyncEventKind) Number() protoreflect.EnumNumber {
 // Deprecated: Use SyncEventKind.Descriptor instead.
 func (SyncEventKind) EnumDescriptor() ([]byte, []int) {
 	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{4}
+}
+
+type PricingSourceKind int32
+
+const (
+	PricingSourceKind_PRICING_SOURCE_KIND_UNSPECIFIED     PricingSourceKind = 0
+	PricingSourceKind_PRICING_SOURCE_KIND_AUTOMATIC_FEED  PricingSourceKind = 1
+	PricingSourceKind_PRICING_SOURCE_KIND_MANUAL_VERIFIED PricingSourceKind = 2
+)
+
+// Enum value maps for PricingSourceKind.
+var (
+	PricingSourceKind_name = map[int32]string{
+		0: "PRICING_SOURCE_KIND_UNSPECIFIED",
+		1: "PRICING_SOURCE_KIND_AUTOMATIC_FEED",
+		2: "PRICING_SOURCE_KIND_MANUAL_VERIFIED",
+	}
+	PricingSourceKind_value = map[string]int32{
+		"PRICING_SOURCE_KIND_UNSPECIFIED":     0,
+		"PRICING_SOURCE_KIND_AUTOMATIC_FEED":  1,
+		"PRICING_SOURCE_KIND_MANUAL_VERIFIED": 2,
+	}
+)
+
+func (x PricingSourceKind) Enum() *PricingSourceKind {
+	p := new(PricingSourceKind)
+	*p = x
+	return p
+}
+
+func (x PricingSourceKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PricingSourceKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[5].Descriptor()
+}
+
+func (PricingSourceKind) Type() protoreflect.EnumType {
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[5]
+}
+
+func (x PricingSourceKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PricingSourceKind.Descriptor instead.
+func (PricingSourceKind) EnumDescriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{5}
+}
+
+type TierAssignmentBasis int32
+
+const (
+	TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_UNSPECIFIED                       TierAssignmentBasis = 0
+	TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE                   TierAssignmentBasis = 1
+	TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_GROUP_RULE                        TierAssignmentBasis = 2
+	TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE                  TierAssignmentBasis = 3
+	TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT                 TierAssignmentBasis = 4
+	TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM TierAssignmentBasis = 5
+)
+
+// Enum value maps for TierAssignmentBasis.
+var (
+	TierAssignmentBasis_name = map[int32]string{
+		0: "TIER_ASSIGNMENT_BASIS_UNSPECIFIED",
+		1: "TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE",
+		2: "TIER_ASSIGNMENT_BASIS_GROUP_RULE",
+		3: "TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE",
+		4: "TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT",
+		5: "TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM",
+	}
+	TierAssignmentBasis_value = map[string]int32{
+		"TIER_ASSIGNMENT_BASIS_UNSPECIFIED":                       0,
+		"TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE":                   1,
+		"TIER_ASSIGNMENT_BASIS_GROUP_RULE":                        2,
+		"TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE":                  3,
+		"TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT":                 4,
+		"TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM": 5,
+	}
+)
+
+func (x TierAssignmentBasis) Enum() *TierAssignmentBasis {
+	p := new(TierAssignmentBasis)
+	*p = x
+	return p
+}
+
+func (x TierAssignmentBasis) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TierAssignmentBasis) Descriptor() protoreflect.EnumDescriptor {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[6].Descriptor()
+}
+
+func (TierAssignmentBasis) Type() protoreflect.EnumType {
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[6]
+}
+
+func (x TierAssignmentBasis) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TierAssignmentBasis.Descriptor instead.
+func (TierAssignmentBasis) EnumDescriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{6}
 }
 
 type CredentialStatus int32
@@ -315,11 +425,11 @@ func (x CredentialStatus) String() string {
 }
 
 func (CredentialStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[5].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[7].Descriptor()
 }
 
 func (CredentialStatus) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[5]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[7]
 }
 
 func (x CredentialStatus) Number() protoreflect.EnumNumber {
@@ -328,7 +438,7 @@ func (x CredentialStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CredentialStatus.Descriptor instead.
 func (CredentialStatus) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{5}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{7}
 }
 
 type PublicKeyAlgorithm int32
@@ -364,11 +474,11 @@ func (x PublicKeyAlgorithm) String() string {
 }
 
 func (PublicKeyAlgorithm) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[6].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[8].Descriptor()
 }
 
 func (PublicKeyAlgorithm) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[6]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[8]
 }
 
 func (x PublicKeyAlgorithm) Number() protoreflect.EnumNumber {
@@ -377,7 +487,7 @@ func (x PublicKeyAlgorithm) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PublicKeyAlgorithm.Descriptor instead.
 func (PublicKeyAlgorithm) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{6}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{8}
 }
 
 type BillingComponentKind int32
@@ -449,11 +559,11 @@ func (x BillingComponentKind) String() string {
 }
 
 func (BillingComponentKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[7].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[9].Descriptor()
 }
 
 func (BillingComponentKind) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[7]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[9]
 }
 
 func (x BillingComponentKind) Number() protoreflect.EnumNumber {
@@ -462,7 +572,7 @@ func (x BillingComponentKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BillingComponentKind.Descriptor instead.
 func (BillingComponentKind) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{7}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{9}
 }
 
 type BillingUnit int32
@@ -519,11 +629,11 @@ func (x BillingUnit) String() string {
 }
 
 func (BillingUnit) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[8].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[10].Descriptor()
 }
 
 func (BillingUnit) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[8]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[10]
 }
 
 func (x BillingUnit) Number() protoreflect.EnumNumber {
@@ -532,7 +642,7 @@ func (x BillingUnit) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BillingUnit.Descriptor instead.
 func (BillingUnit) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{8}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{10}
 }
 
 type StatementEntryKind int32
@@ -574,11 +684,11 @@ func (x StatementEntryKind) String() string {
 }
 
 func (StatementEntryKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[9].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[11].Descriptor()
 }
 
 func (StatementEntryKind) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[9]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[11]
 }
 
 func (x StatementEntryKind) Number() protoreflect.EnumNumber {
@@ -587,7 +697,7 @@ func (x StatementEntryKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use StatementEntryKind.Descriptor instead.
 func (StatementEntryKind) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{9}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{11}
 }
 
 type MediaPricingFormulaKind int32
@@ -629,11 +739,11 @@ func (x MediaPricingFormulaKind) String() string {
 }
 
 func (MediaPricingFormulaKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[10].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[12].Descriptor()
 }
 
 func (MediaPricingFormulaKind) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[10]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[12]
 }
 
 func (x MediaPricingFormulaKind) Number() protoreflect.EnumNumber {
@@ -642,7 +752,7 @@ func (x MediaPricingFormulaKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MediaPricingFormulaKind.Descriptor instead.
 func (MediaPricingFormulaKind) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{10}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{12}
 }
 
 type CredentialRecipientRole int32
@@ -681,11 +791,11 @@ func (x CredentialRecipientRole) String() string {
 }
 
 func (CredentialRecipientRole) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[11].Descriptor()
+	return file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[13].Descriptor()
 }
 
 func (CredentialRecipientRole) Type() protoreflect.EnumType {
-	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[11]
+	return &file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes[13]
 }
 
 func (x CredentialRecipientRole) Number() protoreflect.EnumNumber {
@@ -694,7 +804,7 @@ func (x CredentialRecipientRole) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CredentialRecipientRole.Descriptor instead.
 func (CredentialRecipientRole) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{11}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{13}
 }
 
 type MediaResolutionPriceEntry struct {
@@ -2092,6 +2202,7 @@ type CustomerModelRecord struct {
 	OutputModalities       []string                  `protobuf:"bytes,12,rep,name=output_modalities,json=outputModalities,proto3" json:"output_modalities,omitempty"`
 	MediaCapability        *MediaModelCapabilitySpec `protobuf:"bytes,13,opt,name=media_capability,json=mediaCapability,proto3" json:"media_capability,omitempty"`
 	MediaSafetyPolicy      *MediaSafetyPolicy        `protobuf:"bytes,14,opt,name=media_safety_policy,json=mediaSafetyPolicy,proto3" json:"media_safety_policy,omitempty"`
+	FreeModelLabeled       *bool                     `protobuf:"varint,15,opt,name=free_model_labeled,json=freeModelLabeled,proto3,oneof" json:"free_model_labeled,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -2224,6 +2335,13 @@ func (x *CustomerModelRecord) GetMediaSafetyPolicy() *MediaSafetyPolicy {
 	return nil
 }
 
+func (x *CustomerModelRecord) GetFreeModelLabeled() bool {
+	if x != nil && x.FreeModelLabeled != nil {
+		return *x.FreeModelLabeled
+	}
+	return false
+}
+
 // ObservedPerformanceSummary embeds 7-day rolling Maxshot-observed performance into CatalogSnapshot (PRV-R18, PRV-R34).
 type ObservedPerformanceSummary struct {
 	state                  protoimpl.MessageState `protogen:"open.v1"`
@@ -2333,13 +2451,137 @@ func (x *ObservedPerformanceSummary) GetP95Ms() int64 {
 	return 0
 }
 
+type DynamicUpstreamRoutingPolicy struct {
+	state                            protoimpl.MessageState `protogen:"open.v1"`
+	EnforceRequireParameters         bool                   `protobuf:"varint,1,opt,name=enforce_require_parameters,json=enforceRequireParameters,proto3" json:"enforce_require_parameters,omitempty"`
+	EnforceDataCollectionDeny        bool                   `protobuf:"varint,2,opt,name=enforce_data_collection_deny,json=enforceDataCollectionDeny,proto3" json:"enforce_data_collection_deny,omitempty"`
+	AllowedUpstreamProviders         []string               `protobuf:"bytes,3,rep,name=allowed_upstream_providers,json=allowedUpstreamProviders,proto3" json:"allowed_upstream_providers,omitempty"`
+	IgnoredUpstreamProviders         []string               `protobuf:"bytes,4,rep,name=ignored_upstream_providers,json=ignoredUpstreamProviders,proto3" json:"ignored_upstream_providers,omitempty"`
+	RequiredQuantizations            []string               `protobuf:"bytes,5,rep,name=required_quantizations,json=requiredQuantizations,proto3" json:"required_quantizations,omitempty"`
+	MaxPriceCard                     *RateCard              `protobuf:"bytes,6,opt,name=max_price_card,json=maxPriceCard,proto3" json:"max_price_card,omitempty"`
+	ZeroRetentionSubsetRestricted    bool                   `protobuf:"varint,7,opt,name=zero_retention_subset_restricted,json=zeroRetentionSubsetRestricted,proto3" json:"zero_retention_subset_restricted,omitempty"`
+	ZeroRetentionCapabilities        []string               `protobuf:"bytes,8,rep,name=zero_retention_capabilities,json=zeroRetentionCapabilities,proto3" json:"zero_retention_capabilities,omitempty"`
+	ZeroRetentionSupportedParameters []string               `protobuf:"bytes,9,rep,name=zero_retention_supported_parameters,json=zeroRetentionSupportedParameters,proto3" json:"zero_retention_supported_parameters,omitempty"`
+	ZeroRetentionContextTokens       *int64                 `protobuf:"varint,10,opt,name=zero_retention_context_tokens,json=zeroRetentionContextTokens,proto3,oneof" json:"zero_retention_context_tokens,omitempty"`
+	ZeroRetentionMaxOutputTokens     *int64                 `protobuf:"varint,11,opt,name=zero_retention_max_output_tokens,json=zeroRetentionMaxOutputTokens,proto3,oneof" json:"zero_retention_max_output_tokens,omitempty"`
+	unknownFields                    protoimpl.UnknownFields
+	sizeCache                        protoimpl.SizeCache
+}
+
+func (x *DynamicUpstreamRoutingPolicy) Reset() {
+	*x = DynamicUpstreamRoutingPolicy{}
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DynamicUpstreamRoutingPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DynamicUpstreamRoutingPolicy) ProtoMessage() {}
+
+func (x *DynamicUpstreamRoutingPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DynamicUpstreamRoutingPolicy.ProtoReflect.Descriptor instead.
+func (*DynamicUpstreamRoutingPolicy) Descriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetEnforceRequireParameters() bool {
+	if x != nil {
+		return x.EnforceRequireParameters
+	}
+	return false
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetEnforceDataCollectionDeny() bool {
+	if x != nil {
+		return x.EnforceDataCollectionDeny
+	}
+	return false
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetAllowedUpstreamProviders() []string {
+	if x != nil {
+		return x.AllowedUpstreamProviders
+	}
+	return nil
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetIgnoredUpstreamProviders() []string {
+	if x != nil {
+		return x.IgnoredUpstreamProviders
+	}
+	return nil
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetRequiredQuantizations() []string {
+	if x != nil {
+		return x.RequiredQuantizations
+	}
+	return nil
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetMaxPriceCard() *RateCard {
+	if x != nil {
+		return x.MaxPriceCard
+	}
+	return nil
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetZeroRetentionSubsetRestricted() bool {
+	if x != nil {
+		return x.ZeroRetentionSubsetRestricted
+	}
+	return false
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetZeroRetentionCapabilities() []string {
+	if x != nil {
+		return x.ZeroRetentionCapabilities
+	}
+	return nil
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetZeroRetentionSupportedParameters() []string {
+	if x != nil {
+		return x.ZeroRetentionSupportedParameters
+	}
+	return nil
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetZeroRetentionContextTokens() int64 {
+	if x != nil && x.ZeroRetentionContextTokens != nil {
+		return *x.ZeroRetentionContextTokens
+	}
+	return 0
+}
+
+func (x *DynamicUpstreamRoutingPolicy) GetZeroRetentionMaxOutputTokens() int64 {
+	if x != nil && x.ZeroRetentionMaxOutputTokens != nil {
+		return *x.ZeroRetentionMaxOutputTokens
+	}
+	return 0
+}
+
 type OfferingRecord struct {
 	state                       protoimpl.MessageState      `protogen:"open.v1"`
 	OfferingId                  string                      `protobuf:"bytes,1,opt,name=offering_id,json=offeringId,proto3" json:"offering_id,omitempty"`
 	ProviderId                  string                      `protobuf:"bytes,2,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
 	ModelId                     string                      `protobuf:"bytes,3,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
 	VariantLabel                string                      `protobuf:"bytes,4,opt,name=variant_label,json=variantLabel,proto3" json:"variant_label,omitempty"`
-	ProtocolAdapter             string                      `protobuf:"bytes,5,opt,name=protocol_adapter,json=protocolAdapter,proto3" json:"protocol_adapter,omitempty"` // openai-compat | anthropic-native | google-native | openrouter-pinned | media-async
+	ProtocolAdapter             string                      `protobuf:"bytes,5,opt,name=protocol_adapter,json=protocolAdapter,proto3" json:"protocol_adapter,omitempty"` // openai-compat | anthropic-native | google-native | openrouter-pinned | openrouter-dynamic | media-async
 	EndpointUrl                 string                      `protobuf:"bytes,6,opt,name=endpoint_url,json=endpointUrl,proto3" json:"endpoint_url,omitempty"`
 	NativeModelId               string                      `protobuf:"bytes,7,opt,name=native_model_id,json=nativeModelId,proto3" json:"native_model_id,omitempty"`
 	VerifiedModelVersion        string                      `protobuf:"bytes,8,opt,name=verified_model_version,json=verifiedModelVersion,proto3" json:"verified_model_version,omitempty"`
@@ -2377,14 +2619,19 @@ type OfferingRecord struct {
 	ServerTools                 []*ServerToolConfig         `protobuf:"bytes,40,rep,name=server_tools,json=serverTools,proto3" json:"server_tools,omitempty"`
 	MediaOfferingSpec           *MediaOfferingSpec          `protobuf:"bytes,41,opt,name=media_offering_spec,json=mediaOfferingSpec,proto3" json:"media_offering_spec,omitempty"`
 	// A positive value at most 86400 tightens the Gateway control-plane outage limit. Absent uses 86400.
-	MaxControlPlaneOutageSeconds *uint32 `protobuf:"varint,42,opt,name=max_control_plane_outage_seconds,json=maxControlPlaneOutageSeconds,proto3,oneof" json:"max_control_plane_outage_seconds,omitempty"`
+	MaxControlPlaneOutageSeconds *uint32                       `protobuf:"varint,42,opt,name=max_control_plane_outage_seconds,json=maxControlPlaneOutageSeconds,proto3,oneof" json:"max_control_plane_outage_seconds,omitempty"`
+	DynamicRoutingPolicy         *DynamicUpstreamRoutingPolicy `protobuf:"bytes,43,opt,name=dynamic_routing_policy,json=dynamicRoutingPolicy,proto3" json:"dynamic_routing_policy,omitempty"`
+	PricingSourceKind            *PricingSourceKind            `protobuf:"varint,44,opt,name=pricing_source_kind,json=pricingSourceKind,proto3,enum=maxshot.provider_sync.v1.PricingSourceKind,oneof" json:"pricing_source_kind,omitempty"`
+	PriceVerifiedAtUnixMs        *int64                        `protobuf:"varint,45,opt,name=price_verified_at_unix_ms,json=priceVerifiedAtUnixMs,proto3,oneof" json:"price_verified_at_unix_ms,omitempty"`
+	PriceExpiresAtUnixMs         *int64                        `protobuf:"varint,46,opt,name=price_expires_at_unix_ms,json=priceExpiresAtUnixMs,proto3,oneof" json:"price_expires_at_unix_ms,omitempty"`
+	FreeQuotaEligible            *bool                         `protobuf:"varint,47,opt,name=free_quota_eligible,json=freeQuotaEligible,proto3,oneof" json:"free_quota_eligible,omitempty"`
 	unknownFields                protoimpl.UnknownFields
 	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *OfferingRecord) Reset() {
 	*x = OfferingRecord{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[18]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2396,7 +2643,7 @@ func (x *OfferingRecord) String() string {
 func (*OfferingRecord) ProtoMessage() {}
 
 func (x *OfferingRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[18]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2409,7 +2656,7 @@ func (x *OfferingRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfferingRecord.ProtoReflect.Descriptor instead.
 func (*OfferingRecord) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{18}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *OfferingRecord) GetOfferingId() string {
@@ -2706,26 +2953,224 @@ func (x *OfferingRecord) GetMaxControlPlaneOutageSeconds() uint32 {
 	return 0
 }
 
+func (x *OfferingRecord) GetDynamicRoutingPolicy() *DynamicUpstreamRoutingPolicy {
+	if x != nil {
+		return x.DynamicRoutingPolicy
+	}
+	return nil
+}
+
+func (x *OfferingRecord) GetPricingSourceKind() PricingSourceKind {
+	if x != nil && x.PricingSourceKind != nil {
+		return *x.PricingSourceKind
+	}
+	return PricingSourceKind_PRICING_SOURCE_KIND_UNSPECIFIED
+}
+
+func (x *OfferingRecord) GetPriceVerifiedAtUnixMs() int64 {
+	if x != nil && x.PriceVerifiedAtUnixMs != nil {
+		return *x.PriceVerifiedAtUnixMs
+	}
+	return 0
+}
+
+func (x *OfferingRecord) GetPriceExpiresAtUnixMs() int64 {
+	if x != nil && x.PriceExpiresAtUnixMs != nil {
+		return *x.PriceExpiresAtUnixMs
+	}
+	return 0
+}
+
+func (x *OfferingRecord) GetFreeQuotaEligible() bool {
+	if x != nil && x.FreeQuotaEligible != nil {
+		return *x.FreeQuotaEligible
+	}
+	return false
+}
+
+type MediaTierReferenceTask struct {
+	state            protoimpl.MessageState  `protogen:"open.v1"`
+	RequestedOutputs int32                   `protobuf:"varint,1,opt,name=requested_outputs,json=requestedOutputs,proto3" json:"requested_outputs,omitempty"`
+	Size             string                  `protobuf:"bytes,2,opt,name=size,proto3" json:"size,omitempty"`
+	Resolution       string                  `protobuf:"bytes,3,opt,name=resolution,proto3" json:"resolution,omitempty"`
+	Quality          string                  `protobuf:"bytes,4,opt,name=quality,proto3" json:"quality,omitempty"`
+	DurationSeconds  int32                   `protobuf:"varint,5,opt,name=duration_seconds,json=durationSeconds,proto3" json:"duration_seconds,omitempty"`
+	MediaAttributes  []*v1.KeyValueAttribute `protobuf:"bytes,6,rep,name=media_attributes,json=mediaAttributes,proto3" json:"media_attributes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MediaTierReferenceTask) Reset() {
+	*x = MediaTierReferenceTask{}
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MediaTierReferenceTask) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MediaTierReferenceTask) ProtoMessage() {}
+
+func (x *MediaTierReferenceTask) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MediaTierReferenceTask.ProtoReflect.Descriptor instead.
+func (*MediaTierReferenceTask) Descriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *MediaTierReferenceTask) GetRequestedOutputs() int32 {
+	if x != nil {
+		return x.RequestedOutputs
+	}
+	return 0
+}
+
+func (x *MediaTierReferenceTask) GetSize() string {
+	if x != nil {
+		return x.Size
+	}
+	return ""
+}
+
+func (x *MediaTierReferenceTask) GetResolution() string {
+	if x != nil {
+		return x.Resolution
+	}
+	return ""
+}
+
+func (x *MediaTierReferenceTask) GetQuality() string {
+	if x != nil {
+		return x.Quality
+	}
+	return ""
+}
+
+func (x *MediaTierReferenceTask) GetDurationSeconds() int32 {
+	if x != nil {
+		return x.DurationSeconds
+	}
+	return 0
+}
+
+func (x *MediaTierReferenceTask) GetMediaAttributes() []*v1.KeyValueAttribute {
+	if x != nil {
+		return x.MediaAttributes
+	}
+	return nil
+}
+
+type TierMemberEvidence struct {
+	state                    protoimpl.MessageState `protogen:"open.v1"`
+	ModelId                  string                 `protobuf:"bytes,1,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
+	Basis                    TierAssignmentBasis    `protobuf:"varint,2,opt,name=basis,proto3,enum=maxshot.provider_sync.v1.TierAssignmentBasis" json:"basis,omitempty"`
+	PercentileDec            *string                `protobuf:"bytes,3,opt,name=percentile_dec,json=percentileDec,proto3,oneof" json:"percentile_dec,omitempty"`
+	MatchedRuleId            string                 `protobuf:"bytes,4,opt,name=matched_rule_id,json=matchedRuleId,proto3" json:"matched_rule_id,omitempty"`
+	ComparableBaseCostUsdDec string                 `protobuf:"bytes,5,opt,name=comparable_base_cost_usd_dec,json=comparableBaseCostUsdDec,proto3" json:"comparable_base_cost_usd_dec,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *TierMemberEvidence) Reset() {
+	*x = TierMemberEvidence{}
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TierMemberEvidence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TierMemberEvidence) ProtoMessage() {}
+
+func (x *TierMemberEvidence) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TierMemberEvidence.ProtoReflect.Descriptor instead.
+func (*TierMemberEvidence) Descriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *TierMemberEvidence) GetModelId() string {
+	if x != nil {
+		return x.ModelId
+	}
+	return ""
+}
+
+func (x *TierMemberEvidence) GetBasis() TierAssignmentBasis {
+	if x != nil {
+		return x.Basis
+	}
+	return TierAssignmentBasis_TIER_ASSIGNMENT_BASIS_UNSPECIFIED
+}
+
+func (x *TierMemberEvidence) GetPercentileDec() string {
+	if x != nil && x.PercentileDec != nil {
+		return *x.PercentileDec
+	}
+	return ""
+}
+
+func (x *TierMemberEvidence) GetMatchedRuleId() string {
+	if x != nil {
+		return x.MatchedRuleId
+	}
+	return ""
+}
+
+func (x *TierMemberEvidence) GetComparableBaseCostUsdDec() string {
+	if x != nil {
+		return x.ComparableBaseCostUsdDec
+	}
+	return ""
+}
+
 // TierGroupRecord carries Provider-computed Basic/Premium model tier groups
 // referenced by subscription plan versions in Gateway Billing (subscription-plan-tiers.ts).
 type TierGroupRecord struct {
-	state                   protoimpl.MessageState `protogen:"open.v1"`
-	GroupId                 string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
-	DisplayName             string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Modality                v1.Modality            `protobuf:"varint,3,opt,name=modality,proto3,enum=maxshot.common.v1.Modality" json:"modality,omitempty"`
-	TargetTier              v1.ModelTier           `protobuf:"varint,4,opt,name=target_tier,json=targetTier,proto3,enum=maxshot.common.v1.ModelTier" json:"target_tier,omitempty"` // BASIC or PREMIUM
-	MemberModelIds          []string               `protobuf:"bytes,5,rep,name=member_model_ids,json=memberModelIds,proto3" json:"member_model_ids,omitempty"`
-	AutoPublishMaxChangePct int32                  `protobuf:"varint,6,opt,name=auto_publish_max_change_pct,json=autoPublishMaxChangePct,proto3" json:"auto_publish_max_change_pct,omitempty"` // default 25% safety valve (decision 5A)
-	SourceGroupIds          []string               `protobuf:"bytes,7,rep,name=source_group_ids,json=sourceGroupIds,proto3" json:"source_group_ids,omitempty"`
-	FixedModelIds           []string               `protobuf:"bytes,8,rep,name=fixed_model_ids,json=fixedModelIds,proto3" json:"fixed_model_ids,omitempty"`
-	ExcludedModelIds        []string               `protobuf:"bytes,9,rep,name=excluded_model_ids,json=excludedModelIds,proto3" json:"excluded_model_ids,omitempty"`
+	state                   protoimpl.MessageState  `protogen:"open.v1"`
+	GroupId                 string                  `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	DisplayName             string                  `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Modality                v1.Modality             `protobuf:"varint,3,opt,name=modality,proto3,enum=maxshot.common.v1.Modality" json:"modality,omitempty"`
+	TargetTier              v1.ModelTier            `protobuf:"varint,4,opt,name=target_tier,json=targetTier,proto3,enum=maxshot.common.v1.ModelTier" json:"target_tier,omitempty"` // BASIC or PREMIUM
+	MemberModelIds          []string                `protobuf:"bytes,5,rep,name=member_model_ids,json=memberModelIds,proto3" json:"member_model_ids,omitempty"`
+	AutoPublishMaxChangePct int32                   `protobuf:"varint,6,opt,name=auto_publish_max_change_pct,json=autoPublishMaxChangePct,proto3" json:"auto_publish_max_change_pct,omitempty"` // default 25% safety valve (decision 5A)
+	SourceGroupIds          []string                `protobuf:"bytes,7,rep,name=source_group_ids,json=sourceGroupIds,proto3" json:"source_group_ids,omitempty"`
+	FixedModelIds           []string                `protobuf:"bytes,8,rep,name=fixed_model_ids,json=fixedModelIds,proto3" json:"fixed_model_ids,omitempty"`
+	ExcludedModelIds        []string                `protobuf:"bytes,9,rep,name=excluded_model_ids,json=excludedModelIds,proto3" json:"excluded_model_ids,omitempty"`
+	MemberEvidences         []*TierMemberEvidence   `protobuf:"bytes,10,rep,name=member_evidences,json=memberEvidences,proto3" json:"member_evidences,omitempty"`
+	PremiumAbovePct         *int32                  `protobuf:"varint,11,opt,name=premium_above_pct,json=premiumAbovePct,proto3,oneof" json:"premium_above_pct,omitempty"`
+	MediaReferenceTask      *MediaTierReferenceTask `protobuf:"bytes,12,opt,name=media_reference_task,json=mediaReferenceTask,proto3" json:"media_reference_task,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
 
 func (x *TierGroupRecord) Reset() {
 	*x = TierGroupRecord{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[19]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2737,7 +3182,7 @@ func (x *TierGroupRecord) String() string {
 func (*TierGroupRecord) ProtoMessage() {}
 
 func (x *TierGroupRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[19]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2750,7 +3195,7 @@ func (x *TierGroupRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TierGroupRecord.ProtoReflect.Descriptor instead.
 func (*TierGroupRecord) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{19}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *TierGroupRecord) GetGroupId() string {
@@ -2816,6 +3261,27 @@ func (x *TierGroupRecord) GetExcludedModelIds() []string {
 	return nil
 }
 
+func (x *TierGroupRecord) GetMemberEvidences() []*TierMemberEvidence {
+	if x != nil {
+		return x.MemberEvidences
+	}
+	return nil
+}
+
+func (x *TierGroupRecord) GetPremiumAbovePct() int32 {
+	if x != nil && x.PremiumAbovePct != nil {
+		return *x.PremiumAbovePct
+	}
+	return 0
+}
+
+func (x *TierGroupRecord) GetMediaReferenceTask() *MediaTierReferenceTask {
+	if x != nil {
+		return x.MediaReferenceTask
+	}
+	return nil
+}
+
 type SourceGroupRecord struct {
 	state                  protoimpl.MessageState `protogen:"open.v1"`
 	GroupId                string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
@@ -2832,7 +3298,7 @@ type SourceGroupRecord struct {
 
 func (x *SourceGroupRecord) Reset() {
 	*x = SourceGroupRecord{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[20]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2844,7 +3310,7 @@ func (x *SourceGroupRecord) String() string {
 func (*SourceGroupRecord) ProtoMessage() {}
 
 func (x *SourceGroupRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[20]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2857,7 +3323,7 @@ func (x *SourceGroupRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SourceGroupRecord.ProtoReflect.Descriptor instead.
 func (*SourceGroupRecord) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{20}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SourceGroupRecord) GetGroupId() string {
@@ -2929,7 +3395,7 @@ type ModelTierOverrideRecord struct {
 
 func (x *ModelTierOverrideRecord) Reset() {
 	*x = ModelTierOverrideRecord{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[21]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2941,7 +3407,7 @@ func (x *ModelTierOverrideRecord) String() string {
 func (*ModelTierOverrideRecord) ProtoMessage() {}
 
 func (x *ModelTierOverrideRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[21]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2954,7 +3420,7 @@ func (x *ModelTierOverrideRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelTierOverrideRecord.ProtoReflect.Descriptor instead.
 func (*ModelTierOverrideRecord) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{21}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ModelTierOverrideRecord) GetCustomerModelId() string {
@@ -2999,13 +3465,14 @@ type CuratedModelItem struct {
 	Recommended   bool                   `protobuf:"varint,3,opt,name=recommended,proto3" json:"recommended,omitempty"`
 	BadgeLabel    string                 `protobuf:"bytes,4,opt,name=badge_label,json=badgeLabel,proto3" json:"badge_label,omitempty"`
 	Tags          []string               `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty"`
+	Category      *string                `protobuf:"bytes,6,opt,name=category,proto3,oneof" json:"category,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CuratedModelItem) Reset() {
 	*x = CuratedModelItem{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[22]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3017,7 +3484,7 @@ func (x *CuratedModelItem) String() string {
 func (*CuratedModelItem) ProtoMessage() {}
 
 func (x *CuratedModelItem) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[22]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3030,7 +3497,7 @@ func (x *CuratedModelItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CuratedModelItem.ProtoReflect.Descriptor instead.
 func (*CuratedModelItem) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{22}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CuratedModelItem) GetModelId() string {
@@ -3068,6 +3535,13 @@ func (x *CuratedModelItem) GetTags() []string {
 	return nil
 }
 
+func (x *CuratedModelItem) GetCategory() string {
+	if x != nil && x.Category != nil {
+		return *x.Category
+	}
+	return ""
+}
+
 type CurationConfig struct {
 	state                     protoimpl.MessageState `protogen:"open.v1"`
 	ChatDefaultModelId        string                 `protobuf:"bytes,1,opt,name=chat_default_model_id,json=chatDefaultModelId,proto3" json:"chat_default_model_id,omitempty"`
@@ -3076,13 +3550,14 @@ type CurationConfig struct {
 	StudioImageModels         []*CuratedModelItem    `protobuf:"bytes,4,rep,name=studio_image_models,json=studioImageModels,proto3" json:"studio_image_models,omitempty"`
 	StudioVideoDefaultModelId string                 `protobuf:"bytes,5,opt,name=studio_video_default_model_id,json=studioVideoDefaultModelId,proto3" json:"studio_video_default_model_id,omitempty"`
 	StudioVideoModels         []*CuratedModelItem    `protobuf:"bytes,6,rep,name=studio_video_models,json=studioVideoModels,proto3" json:"studio_video_models,omitempty"`
+	CurationVersion           *string                `protobuf:"bytes,7,opt,name=curation_version,json=curationVersion,proto3,oneof" json:"curation_version,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *CurationConfig) Reset() {
 	*x = CurationConfig{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[23]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3094,7 +3569,7 @@ func (x *CurationConfig) String() string {
 func (*CurationConfig) ProtoMessage() {}
 
 func (x *CurationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[23]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3107,7 +3582,7 @@ func (x *CurationConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurationConfig.ProtoReflect.Descriptor instead.
 func (*CurationConfig) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{23}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CurationConfig) GetChatDefaultModelId() string {
@@ -3152,6 +3627,13 @@ func (x *CurationConfig) GetStudioVideoModels() []*CuratedModelItem {
 	return nil
 }
 
+func (x *CurationConfig) GetCurationVersion() string {
+	if x != nil && x.CurationVersion != nil {
+		return *x.CurationVersion
+	}
+	return ""
+}
+
 type AutoPoolEntry struct {
 	state                     protoimpl.MessageState `protogen:"open.v1"`
 	OfferingId                string                 `protobuf:"bytes,1,opt,name=offering_id,json=offeringId,proto3" json:"offering_id,omitempty"`
@@ -3165,7 +3647,7 @@ type AutoPoolEntry struct {
 
 func (x *AutoPoolEntry) Reset() {
 	*x = AutoPoolEntry{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[24]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3177,7 +3659,7 @@ func (x *AutoPoolEntry) String() string {
 func (*AutoPoolEntry) ProtoMessage() {}
 
 func (x *AutoPoolEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[24]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3190,7 +3672,7 @@ func (x *AutoPoolEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AutoPoolEntry.ProtoReflect.Descriptor instead.
 func (*AutoPoolEntry) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{24}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AutoPoolEntry) GetOfferingId() string {
@@ -3241,7 +3723,7 @@ type BudgetPolicy struct {
 
 func (x *BudgetPolicy) Reset() {
 	*x = BudgetPolicy{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[25]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3253,7 +3735,7 @@ func (x *BudgetPolicy) String() string {
 func (*BudgetPolicy) ProtoMessage() {}
 
 func (x *BudgetPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[25]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3266,7 +3748,7 @@ func (x *BudgetPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BudgetPolicy.ProtoReflect.Descriptor instead.
 func (*BudgetPolicy) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{25}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *BudgetPolicy) GetPlatformPeriods() []*v1.BudgetPeriodRule {
@@ -3321,7 +3803,7 @@ type OpenRouterPublicMediaModel struct {
 
 func (x *OpenRouterPublicMediaModel) Reset() {
 	*x = OpenRouterPublicMediaModel{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[26]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3333,7 +3815,7 @@ func (x *OpenRouterPublicMediaModel) String() string {
 func (*OpenRouterPublicMediaModel) ProtoMessage() {}
 
 func (x *OpenRouterPublicMediaModel) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[26]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3346,7 +3828,7 @@ func (x *OpenRouterPublicMediaModel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenRouterPublicMediaModel.ProtoReflect.Descriptor instead.
 func (*OpenRouterPublicMediaModel) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{26}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *OpenRouterPublicMediaModel) GetModelId() string {
@@ -3373,7 +3855,7 @@ type OpenRouterPublicMediaIssue struct {
 
 func (x *OpenRouterPublicMediaIssue) Reset() {
 	*x = OpenRouterPublicMediaIssue{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[27]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3385,7 +3867,7 @@ func (x *OpenRouterPublicMediaIssue) String() string {
 func (*OpenRouterPublicMediaIssue) ProtoMessage() {}
 
 func (x *OpenRouterPublicMediaIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[27]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3398,7 +3880,7 @@ func (x *OpenRouterPublicMediaIssue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenRouterPublicMediaIssue.ProtoReflect.Descriptor instead.
 func (*OpenRouterPublicMediaIssue) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{27}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *OpenRouterPublicMediaIssue) GetModelId() string {
@@ -3433,7 +3915,7 @@ type OpenRouterPublicMediaCatalog struct {
 
 func (x *OpenRouterPublicMediaCatalog) Reset() {
 	*x = OpenRouterPublicMediaCatalog{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[28]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3445,7 +3927,7 @@ func (x *OpenRouterPublicMediaCatalog) String() string {
 func (*OpenRouterPublicMediaCatalog) ProtoMessage() {}
 
 func (x *OpenRouterPublicMediaCatalog) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[28]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3458,7 +3940,7 @@ func (x *OpenRouterPublicMediaCatalog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenRouterPublicMediaCatalog.ProtoReflect.Descriptor instead.
 func (*OpenRouterPublicMediaCatalog) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{28}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *OpenRouterPublicMediaCatalog) GetModality() v1.Modality {
@@ -3527,13 +4009,14 @@ type CatalogSnapshot struct {
 	// Optional public display projection bound to this catalog_version. Gateway
 	// still enforces model visibility, eligible Offerings, freshness and redaction.
 	OpenrouterPublicMediaCatalogs []*OpenRouterPublicMediaCatalog `protobuf:"bytes,13,rep,name=openrouter_public_media_catalogs,json=openrouterPublicMediaCatalogs,proto3" json:"openrouter_public_media_catalogs,omitempty"`
+	TierMembershipFingerprint     *string                         `protobuf:"bytes,14,opt,name=tier_membership_fingerprint,json=tierMembershipFingerprint,proto3,oneof" json:"tier_membership_fingerprint,omitempty"`
 	unknownFields                 protoimpl.UnknownFields
 	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *CatalogSnapshot) Reset() {
 	*x = CatalogSnapshot{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[29]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3545,7 +4028,7 @@ func (x *CatalogSnapshot) String() string {
 func (*CatalogSnapshot) ProtoMessage() {}
 
 func (x *CatalogSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[29]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3558,7 +4041,7 @@ func (x *CatalogSnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogSnapshot.ProtoReflect.Descriptor instead.
 func (*CatalogSnapshot) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{29}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CatalogSnapshot) GetCatalogVersion() string {
@@ -3652,19 +4135,207 @@ func (x *CatalogSnapshot) GetOpenrouterPublicMediaCatalogs() []*OpenRouterPublic
 	return nil
 }
 
+func (x *CatalogSnapshot) GetTierMembershipFingerprint() string {
+	if x != nil && x.TierMembershipFingerprint != nil {
+		return *x.TierMembershipFingerprint
+	}
+	return ""
+}
+
+type OfferingPriceFreshness struct {
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	OfferingId              string                 `protobuf:"bytes,1,opt,name=offering_id,json=offeringId,proto3" json:"offering_id,omitempty"`
+	ProviderRateCardVersion string                 `protobuf:"bytes,2,opt,name=provider_rate_card_version,json=providerRateCardVersion,proto3" json:"provider_rate_card_version,omitempty"`
+	CustomerRateCardVersion string                 `protobuf:"bytes,3,opt,name=customer_rate_card_version,json=customerRateCardVersion,proto3" json:"customer_rate_card_version,omitempty"`
+	PriceVerifiedAtUnixMs   int64                  `protobuf:"varint,4,opt,name=price_verified_at_unix_ms,json=priceVerifiedAtUnixMs,proto3" json:"price_verified_at_unix_ms,omitempty"`
+	PriceExpiresAtUnixMs    int64                  `protobuf:"varint,5,opt,name=price_expires_at_unix_ms,json=priceExpiresAtUnixMs,proto3" json:"price_expires_at_unix_ms,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *OfferingPriceFreshness) Reset() {
+	*x = OfferingPriceFreshness{}
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfferingPriceFreshness) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfferingPriceFreshness) ProtoMessage() {}
+
+func (x *OfferingPriceFreshness) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfferingPriceFreshness.ProtoReflect.Descriptor instead.
+func (*OfferingPriceFreshness) Descriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *OfferingPriceFreshness) GetOfferingId() string {
+	if x != nil {
+		return x.OfferingId
+	}
+	return ""
+}
+
+func (x *OfferingPriceFreshness) GetProviderRateCardVersion() string {
+	if x != nil {
+		return x.ProviderRateCardVersion
+	}
+	return ""
+}
+
+func (x *OfferingPriceFreshness) GetCustomerRateCardVersion() string {
+	if x != nil {
+		return x.CustomerRateCardVersion
+	}
+	return ""
+}
+
+func (x *OfferingPriceFreshness) GetPriceVerifiedAtUnixMs() int64 {
+	if x != nil {
+		return x.PriceVerifiedAtUnixMs
+	}
+	return 0
+}
+
+func (x *OfferingPriceFreshness) GetPriceExpiresAtUnixMs() int64 {
+	if x != nil {
+		return x.PriceExpiresAtUnixMs
+	}
+	return 0
+}
+
+type GetPriceFreshnessSnapshotRequest struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	PriceFreshnessRevision string                 `protobuf:"bytes,1,opt,name=price_freshness_revision,json=priceFreshnessRevision,proto3" json:"price_freshness_revision,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetPriceFreshnessSnapshotRequest) Reset() {
+	*x = GetPriceFreshnessSnapshotRequest{}
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPriceFreshnessSnapshotRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPriceFreshnessSnapshotRequest) ProtoMessage() {}
+
+func (x *GetPriceFreshnessSnapshotRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPriceFreshnessSnapshotRequest.ProtoReflect.Descriptor instead.
+func (*GetPriceFreshnessSnapshotRequest) Descriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *GetPriceFreshnessSnapshotRequest) GetPriceFreshnessRevision() string {
+	if x != nil {
+		return x.PriceFreshnessRevision
+	}
+	return ""
+}
+
+type GetPriceFreshnessSnapshotResponse struct {
+	state                  protoimpl.MessageState    `protogen:"open.v1"`
+	PriceFreshnessRevision string                    `protobuf:"bytes,1,opt,name=price_freshness_revision,json=priceFreshnessRevision,proto3" json:"price_freshness_revision,omitempty"`
+	GeneratedAtUnixMs      int64                     `protobuf:"varint,2,opt,name=generated_at_unix_ms,json=generatedAtUnixMs,proto3" json:"generated_at_unix_ms,omitempty"`
+	Items                  []*OfferingPriceFreshness `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetPriceFreshnessSnapshotResponse) Reset() {
+	*x = GetPriceFreshnessSnapshotResponse{}
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPriceFreshnessSnapshotResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPriceFreshnessSnapshotResponse) ProtoMessage() {}
+
+func (x *GetPriceFreshnessSnapshotResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPriceFreshnessSnapshotResponse.ProtoReflect.Descriptor instead.
+func (*GetPriceFreshnessSnapshotResponse) Descriptor() ([]byte, []int) {
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *GetPriceFreshnessSnapshotResponse) GetPriceFreshnessRevision() string {
+	if x != nil {
+		return x.PriceFreshnessRevision
+	}
+	return ""
+}
+
+func (x *GetPriceFreshnessSnapshotResponse) GetGeneratedAtUnixMs() int64 {
+	if x != nil {
+		return x.GeneratedAtUnixMs
+	}
+	return 0
+}
+
+func (x *GetPriceFreshnessSnapshotResponse) GetItems() []*OfferingPriceFreshness {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
 type WatchSyncEventsRequest struct {
-	state                      protoimpl.MessageState `protogen:"open.v1"`
-	GatewayNodeId              string                 `protobuf:"bytes,1,opt,name=gateway_node_id,json=gatewayNodeId,proto3" json:"gateway_node_id,omitempty"`
-	NodeRole                   string                 `protobuf:"bytes,2,opt,name=node_role,json=nodeRole,proto3" json:"node_role,omitempty"` // "dataplane" | "billing" | "studio" | "finance" | "bff"
-	LastSeenCatalogVersion     string                 `protobuf:"bytes,3,opt,name=last_seen_catalog_version,json=lastSeenCatalogVersion,proto3" json:"last_seen_catalog_version,omitempty"`
-	LastSeenCredentialRevision string                 `protobuf:"bytes,4,opt,name=last_seen_credential_revision,json=lastSeenCredentialRevision,proto3" json:"last_seen_credential_revision,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	state                          protoimpl.MessageState `protogen:"open.v1"`
+	GatewayNodeId                  string                 `protobuf:"bytes,1,opt,name=gateway_node_id,json=gatewayNodeId,proto3" json:"gateway_node_id,omitempty"`
+	NodeRole                       string                 `protobuf:"bytes,2,opt,name=node_role,json=nodeRole,proto3" json:"node_role,omitempty"` // "dataplane" | "billing" | "studio" | "finance" | "bff"
+	LastSeenCatalogVersion         string                 `protobuf:"bytes,3,opt,name=last_seen_catalog_version,json=lastSeenCatalogVersion,proto3" json:"last_seen_catalog_version,omitempty"`
+	LastSeenCredentialRevision     string                 `protobuf:"bytes,4,opt,name=last_seen_credential_revision,json=lastSeenCredentialRevision,proto3" json:"last_seen_credential_revision,omitempty"`
+	LastSeenPriceFreshnessRevision *string                `protobuf:"bytes,5,opt,name=last_seen_price_freshness_revision,json=lastSeenPriceFreshnessRevision,proto3,oneof" json:"last_seen_price_freshness_revision,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *WatchSyncEventsRequest) Reset() {
 	*x = WatchSyncEventsRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[30]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3676,7 +4347,7 @@ func (x *WatchSyncEventsRequest) String() string {
 func (*WatchSyncEventsRequest) ProtoMessage() {}
 
 func (x *WatchSyncEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[30]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3689,7 +4360,7 @@ func (x *WatchSyncEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchSyncEventsRequest.ProtoReflect.Descriptor instead.
 func (*WatchSyncEventsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{30}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *WatchSyncEventsRequest) GetGatewayNodeId() string {
@@ -3720,19 +4391,28 @@ func (x *WatchSyncEventsRequest) GetLastSeenCredentialRevision() string {
 	return ""
 }
 
+func (x *WatchSyncEventsRequest) GetLastSeenPriceFreshnessRevision() string {
+	if x != nil && x.LastSeenPriceFreshnessRevision != nil {
+		return *x.LastSeenPriceFreshnessRevision
+	}
+	return ""
+}
+
 type WatchSyncEventsResponse struct {
-	state                    protoimpl.MessageState `protogen:"open.v1"`
-	EventKind                SyncEventKind          `protobuf:"varint,1,opt,name=event_kind,json=eventKind,proto3,enum=maxshot.provider_sync.v1.SyncEventKind" json:"event_kind,omitempty"`
-	LatestCatalogVersion     string                 `protobuf:"bytes,2,opt,name=latest_catalog_version,json=latestCatalogVersion,proto3" json:"latest_catalog_version,omitempty"`
-	LatestCredentialRevision string                 `protobuf:"bytes,3,opt,name=latest_credential_revision,json=latestCredentialRevision,proto3" json:"latest_credential_revision,omitempty"`
-	PublishedAtUnixMs        int64                  `protobuf:"varint,4,opt,name=published_at_unix_ms,json=publishedAtUnixMs,proto3" json:"published_at_unix_ms,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	state                        protoimpl.MessageState `protogen:"open.v1"`
+	EventKind                    SyncEventKind          `protobuf:"varint,1,opt,name=event_kind,json=eventKind,proto3,enum=maxshot.provider_sync.v1.SyncEventKind" json:"event_kind,omitempty"`
+	LatestCatalogVersion         string                 `protobuf:"bytes,2,opt,name=latest_catalog_version,json=latestCatalogVersion,proto3" json:"latest_catalog_version,omitempty"`
+	LatestCredentialRevision     string                 `protobuf:"bytes,3,opt,name=latest_credential_revision,json=latestCredentialRevision,proto3" json:"latest_credential_revision,omitempty"`
+	PublishedAtUnixMs            int64                  `protobuf:"varint,4,opt,name=published_at_unix_ms,json=publishedAtUnixMs,proto3" json:"published_at_unix_ms,omitempty"`
+	LatestPriceFreshnessRevision *string                `protobuf:"bytes,5,opt,name=latest_price_freshness_revision,json=latestPriceFreshnessRevision,proto3,oneof" json:"latest_price_freshness_revision,omitempty"`
+	TierMembershipChanged        *bool                  `protobuf:"varint,6,opt,name=tier_membership_changed,json=tierMembershipChanged,proto3,oneof" json:"tier_membership_changed,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *WatchSyncEventsResponse) Reset() {
 	*x = WatchSyncEventsResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[31]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3744,7 +4424,7 @@ func (x *WatchSyncEventsResponse) String() string {
 func (*WatchSyncEventsResponse) ProtoMessage() {}
 
 func (x *WatchSyncEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[31]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3757,7 +4437,7 @@ func (x *WatchSyncEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchSyncEventsResponse.ProtoReflect.Descriptor instead.
 func (*WatchSyncEventsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{31}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *WatchSyncEventsResponse) GetEventKind() SyncEventKind {
@@ -3788,20 +4468,37 @@ func (x *WatchSyncEventsResponse) GetPublishedAtUnixMs() int64 {
 	return 0
 }
 
+func (x *WatchSyncEventsResponse) GetLatestPriceFreshnessRevision() string {
+	if x != nil && x.LatestPriceFreshnessRevision != nil {
+		return *x.LatestPriceFreshnessRevision
+	}
+	return ""
+}
+
+func (x *WatchSyncEventsResponse) GetTierMembershipChanged() bool {
+	if x != nil && x.TierMembershipChanged != nil {
+		return *x.TierMembershipChanged
+	}
+	return false
+}
+
 type ReportNodeSyncStateRequest struct {
-	state                     protoimpl.MessageState `protogen:"open.v1"`
-	GatewayNodeId             string                 `protobuf:"bytes,1,opt,name=gateway_node_id,json=gatewayNodeId,proto3" json:"gateway_node_id,omitempty"`
-	NodeRole                  string                 `protobuf:"bytes,2,opt,name=node_role,json=nodeRole,proto3" json:"node_role,omitempty"`
-	AppliedCatalogVersion     string                 `protobuf:"bytes,3,opt,name=applied_catalog_version,json=appliedCatalogVersion,proto3" json:"applied_catalog_version,omitempty"`
-	AppliedCredentialRevision string                 `protobuf:"bytes,4,opt,name=applied_credential_revision,json=appliedCredentialRevision,proto3" json:"applied_credential_revision,omitempty"`
-	ReportedAtUnixMs          int64                  `protobuf:"varint,5,opt,name=reported_at_unix_ms,json=reportedAtUnixMs,proto3" json:"reported_at_unix_ms,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                         protoimpl.MessageState `protogen:"open.v1"`
+	GatewayNodeId                 string                 `protobuf:"bytes,1,opt,name=gateway_node_id,json=gatewayNodeId,proto3" json:"gateway_node_id,omitempty"`
+	NodeRole                      string                 `protobuf:"bytes,2,opt,name=node_role,json=nodeRole,proto3" json:"node_role,omitempty"`
+	AppliedCatalogVersion         string                 `protobuf:"bytes,3,opt,name=applied_catalog_version,json=appliedCatalogVersion,proto3" json:"applied_catalog_version,omitempty"`
+	AppliedCredentialRevision     string                 `protobuf:"bytes,4,opt,name=applied_credential_revision,json=appliedCredentialRevision,proto3" json:"applied_credential_revision,omitempty"`
+	ReportedAtUnixMs              int64                  `protobuf:"varint,5,opt,name=reported_at_unix_ms,json=reportedAtUnixMs,proto3" json:"reported_at_unix_ms,omitempty"`
+	BillingActiveCatalogVersion   *string                `protobuf:"bytes,6,opt,name=billing_active_catalog_version,json=billingActiveCatalogVersion,proto3,oneof" json:"billing_active_catalog_version,omitempty"`
+	AppliedPriceFreshnessRevision *string                `protobuf:"bytes,7,opt,name=applied_price_freshness_revision,json=appliedPriceFreshnessRevision,proto3,oneof" json:"applied_price_freshness_revision,omitempty"`
+	DispatchGateAligned           *bool                  `protobuf:"varint,8,opt,name=dispatch_gate_aligned,json=dispatchGateAligned,proto3,oneof" json:"dispatch_gate_aligned,omitempty"`
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *ReportNodeSyncStateRequest) Reset() {
 	*x = ReportNodeSyncStateRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[32]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3813,7 +4510,7 @@ func (x *ReportNodeSyncStateRequest) String() string {
 func (*ReportNodeSyncStateRequest) ProtoMessage() {}
 
 func (x *ReportNodeSyncStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[32]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3826,7 +4523,7 @@ func (x *ReportNodeSyncStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportNodeSyncStateRequest.ProtoReflect.Descriptor instead.
 func (*ReportNodeSyncStateRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{32}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ReportNodeSyncStateRequest) GetGatewayNodeId() string {
@@ -3864,20 +4561,42 @@ func (x *ReportNodeSyncStateRequest) GetReportedAtUnixMs() int64 {
 	return 0
 }
 
+func (x *ReportNodeSyncStateRequest) GetBillingActiveCatalogVersion() string {
+	if x != nil && x.BillingActiveCatalogVersion != nil {
+		return *x.BillingActiveCatalogVersion
+	}
+	return ""
+}
+
+func (x *ReportNodeSyncStateRequest) GetAppliedPriceFreshnessRevision() string {
+	if x != nil && x.AppliedPriceFreshnessRevision != nil {
+		return *x.AppliedPriceFreshnessRevision
+	}
+	return ""
+}
+
+func (x *ReportNodeSyncStateRequest) GetDispatchGateAligned() bool {
+	if x != nil && x.DispatchGateAligned != nil {
+		return *x.DispatchGateAligned
+	}
+	return false
+}
+
 type ReportNodeSyncStateResponse struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	Acknowledged bool                   `protobuf:"varint,1,opt,name=acknowledged,proto3" json:"acknowledged,omitempty"`
 	// Return authoritative heads even if the catalogs have not changed.
 	LatestCatalogVersion *string `protobuf:"bytes,2,opt,name=latest_catalog_version,json=latestCatalogVersion,proto3,oneof" json:"latest_catalog_version,omitempty"`
 	// Returned only to identities authorized to receive credential revisions.
-	LatestCredentialRevision *string `protobuf:"bytes,3,opt,name=latest_credential_revision,json=latestCredentialRevision,proto3,oneof" json:"latest_credential_revision,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	LatestCredentialRevision     *string `protobuf:"bytes,3,opt,name=latest_credential_revision,json=latestCredentialRevision,proto3,oneof" json:"latest_credential_revision,omitempty"`
+	LatestPriceFreshnessRevision *string `protobuf:"bytes,4,opt,name=latest_price_freshness_revision,json=latestPriceFreshnessRevision,proto3,oneof" json:"latest_price_freshness_revision,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *ReportNodeSyncStateResponse) Reset() {
 	*x = ReportNodeSyncStateResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[33]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3889,7 +4608,7 @@ func (x *ReportNodeSyncStateResponse) String() string {
 func (*ReportNodeSyncStateResponse) ProtoMessage() {}
 
 func (x *ReportNodeSyncStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[33]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3902,7 +4621,7 @@ func (x *ReportNodeSyncStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportNodeSyncStateResponse.ProtoReflect.Descriptor instead.
 func (*ReportNodeSyncStateResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{33}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ReportNodeSyncStateResponse) GetAcknowledged() bool {
@@ -3926,6 +4645,13 @@ func (x *ReportNodeSyncStateResponse) GetLatestCredentialRevision() string {
 	return ""
 }
 
+func (x *ReportNodeSyncStateResponse) GetLatestPriceFreshnessRevision() string {
+	if x != nil && x.LatestPriceFreshnessRevision != nil {
+		return *x.LatestPriceFreshnessRevision
+	}
+	return ""
+}
+
 type GetCatalogSnapshotRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	CatalogVersion string                 `protobuf:"bytes,1,opt,name=catalog_version,json=catalogVersion,proto3" json:"catalog_version,omitempty"` // empty means latest published snapshot
@@ -3935,7 +4661,7 @@ type GetCatalogSnapshotRequest struct {
 
 func (x *GetCatalogSnapshotRequest) Reset() {
 	*x = GetCatalogSnapshotRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[34]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3947,7 +4673,7 @@ func (x *GetCatalogSnapshotRequest) String() string {
 func (*GetCatalogSnapshotRequest) ProtoMessage() {}
 
 func (x *GetCatalogSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[34]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3960,7 +4686,7 @@ func (x *GetCatalogSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCatalogSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*GetCatalogSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{34}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GetCatalogSnapshotRequest) GetCatalogVersion() string {
@@ -3979,7 +4705,7 @@ type GetCatalogSnapshotResponse struct {
 
 func (x *GetCatalogSnapshotResponse) Reset() {
 	*x = GetCatalogSnapshotResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[35]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3991,7 +4717,7 @@ func (x *GetCatalogSnapshotResponse) String() string {
 func (*GetCatalogSnapshotResponse) ProtoMessage() {}
 
 func (x *GetCatalogSnapshotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[35]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4004,7 +4730,7 @@ func (x *GetCatalogSnapshotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCatalogSnapshotResponse.ProtoReflect.Descriptor instead.
 func (*GetCatalogSnapshotResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{35}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GetCatalogSnapshotResponse) GetSnapshot() *CatalogSnapshot {
@@ -4024,7 +4750,7 @@ type StreamCatalogSnapshotChunksRequest struct {
 
 func (x *StreamCatalogSnapshotChunksRequest) Reset() {
 	*x = StreamCatalogSnapshotChunksRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[36]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4036,7 +4762,7 @@ func (x *StreamCatalogSnapshotChunksRequest) String() string {
 func (*StreamCatalogSnapshotChunksRequest) ProtoMessage() {}
 
 func (x *StreamCatalogSnapshotChunksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[36]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4049,7 +4775,7 @@ func (x *StreamCatalogSnapshotChunksRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use StreamCatalogSnapshotChunksRequest.ProtoReflect.Descriptor instead.
 func (*StreamCatalogSnapshotChunksRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{36}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *StreamCatalogSnapshotChunksRequest) GetCatalogVersion() string {
@@ -4079,7 +4805,7 @@ type StreamCatalogSnapshotChunksResponse struct {
 
 func (x *StreamCatalogSnapshotChunksResponse) Reset() {
 	*x = StreamCatalogSnapshotChunksResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[37]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4091,7 +4817,7 @@ func (x *StreamCatalogSnapshotChunksResponse) String() string {
 func (*StreamCatalogSnapshotChunksResponse) ProtoMessage() {}
 
 func (x *StreamCatalogSnapshotChunksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[37]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4104,7 +4830,7 @@ func (x *StreamCatalogSnapshotChunksResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use StreamCatalogSnapshotChunksResponse.ProtoReflect.Descriptor instead.
 func (*StreamCatalogSnapshotChunksResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{37}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *StreamCatalogSnapshotChunksResponse) GetCatalogVersion() string {
@@ -4157,7 +4883,7 @@ type GatewayPublicKeyItem struct {
 
 func (x *GatewayPublicKeyItem) Reset() {
 	*x = GatewayPublicKeyItem{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[38]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4169,7 +4895,7 @@ func (x *GatewayPublicKeyItem) String() string {
 func (*GatewayPublicKeyItem) ProtoMessage() {}
 
 func (x *GatewayPublicKeyItem) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[38]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4182,7 +4908,7 @@ func (x *GatewayPublicKeyItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GatewayPublicKeyItem.ProtoReflect.Descriptor instead.
 func (*GatewayPublicKeyItem) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{38}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *GatewayPublicKeyItem) GetGatewayPublicKeyId() string {
@@ -4238,7 +4964,7 @@ type SyncGatewayPublicKeysRequest struct {
 
 func (x *SyncGatewayPublicKeysRequest) Reset() {
 	*x = SyncGatewayPublicKeysRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[39]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4250,7 +4976,7 @@ func (x *SyncGatewayPublicKeysRequest) String() string {
 func (*SyncGatewayPublicKeysRequest) ProtoMessage() {}
 
 func (x *SyncGatewayPublicKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[39]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4263,7 +4989,7 @@ func (x *SyncGatewayPublicKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncGatewayPublicKeysRequest.ProtoReflect.Descriptor instead.
 func (*SyncGatewayPublicKeysRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{39}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SyncGatewayPublicKeysRequest) GetKeys() []*GatewayPublicKeyItem {
@@ -4283,7 +5009,7 @@ type ActiveGatewayRoleKey struct {
 
 func (x *ActiveGatewayRoleKey) Reset() {
 	*x = ActiveGatewayRoleKey{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[40]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4295,7 +5021,7 @@ func (x *ActiveGatewayRoleKey) String() string {
 func (*ActiveGatewayRoleKey) ProtoMessage() {}
 
 func (x *ActiveGatewayRoleKey) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[40]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4308,7 +5034,7 @@ func (x *ActiveGatewayRoleKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActiveGatewayRoleKey.ProtoReflect.Descriptor instead.
 func (*ActiveGatewayRoleKey) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{40}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ActiveGatewayRoleKey) GetRecipientRole() CredentialRecipientRole {
@@ -4336,7 +5062,7 @@ type SyncGatewayPublicKeysResponse struct {
 
 func (x *SyncGatewayPublicKeysResponse) Reset() {
 	*x = SyncGatewayPublicKeysResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[41]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4348,7 +5074,7 @@ func (x *SyncGatewayPublicKeysResponse) String() string {
 func (*SyncGatewayPublicKeysResponse) ProtoMessage() {}
 
 func (x *SyncGatewayPublicKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[41]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4361,7 +5087,7 @@ func (x *SyncGatewayPublicKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncGatewayPublicKeysResponse.ProtoReflect.Descriptor instead.
 func (*SyncGatewayPublicKeysResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{41}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SyncGatewayPublicKeysResponse) GetAccepted() bool {
@@ -4407,7 +5133,7 @@ type EncryptedCredentialItem struct {
 
 func (x *EncryptedCredentialItem) Reset() {
 	*x = EncryptedCredentialItem{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[42]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4419,7 +5145,7 @@ func (x *EncryptedCredentialItem) String() string {
 func (*EncryptedCredentialItem) ProtoMessage() {}
 
 func (x *EncryptedCredentialItem) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[42]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4432,7 +5158,7 @@ func (x *EncryptedCredentialItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EncryptedCredentialItem.ProtoReflect.Descriptor instead.
 func (*EncryptedCredentialItem) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{42}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *EncryptedCredentialItem) GetCredentialId() string {
@@ -4531,7 +5257,7 @@ type SyncEncryptedCredentialsRequest struct {
 
 func (x *SyncEncryptedCredentialsRequest) Reset() {
 	*x = SyncEncryptedCredentialsRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[43]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4543,7 +5269,7 @@ func (x *SyncEncryptedCredentialsRequest) String() string {
 func (*SyncEncryptedCredentialsRequest) ProtoMessage() {}
 
 func (x *SyncEncryptedCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[43]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4556,7 +5282,7 @@ func (x *SyncEncryptedCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncEncryptedCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*SyncEncryptedCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{43}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SyncEncryptedCredentialsRequest) GetSinceRevision() string {
@@ -4585,7 +5311,7 @@ type SyncEncryptedCredentialsResponse struct {
 
 func (x *SyncEncryptedCredentialsResponse) Reset() {
 	*x = SyncEncryptedCredentialsResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[44]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4597,7 +5323,7 @@ func (x *SyncEncryptedCredentialsResponse) String() string {
 func (*SyncEncryptedCredentialsResponse) ProtoMessage() {}
 
 func (x *SyncEncryptedCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[44]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4610,7 +5336,7 @@ func (x *SyncEncryptedCredentialsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncEncryptedCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*SyncEncryptedCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{44}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SyncEncryptedCredentialsResponse) GetCurrentRevision() string {
@@ -4644,7 +5370,7 @@ type LatencyHistogramBucket struct {
 
 func (x *LatencyHistogramBucket) Reset() {
 	*x = LatencyHistogramBucket{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[45]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4656,7 +5382,7 @@ func (x *LatencyHistogramBucket) String() string {
 func (*LatencyHistogramBucket) ProtoMessage() {}
 
 func (x *LatencyHistogramBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[45]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4669,7 +5395,7 @@ func (x *LatencyHistogramBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LatencyHistogramBucket.ProtoReflect.Descriptor instead.
 func (*LatencyHistogramBucket) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{45}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *LatencyHistogramBucket) GetUpperBoundMs() int64 {
@@ -4715,7 +5441,7 @@ type OfferingWindowMetric struct {
 
 func (x *OfferingWindowMetric) Reset() {
 	*x = OfferingWindowMetric{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[46]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4727,7 +5453,7 @@ func (x *OfferingWindowMetric) String() string {
 func (*OfferingWindowMetric) ProtoMessage() {}
 
 func (x *OfferingWindowMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[46]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4740,7 +5466,7 @@ func (x *OfferingWindowMetric) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfferingWindowMetric.ProtoReflect.Descriptor instead.
 func (*OfferingWindowMetric) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{46}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *OfferingWindowMetric) GetOfferingId() string {
@@ -4901,7 +5627,7 @@ type ReportOfferingMetricsRequest struct {
 
 func (x *ReportOfferingMetricsRequest) Reset() {
 	*x = ReportOfferingMetricsRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[47]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4913,7 +5639,7 @@ func (x *ReportOfferingMetricsRequest) String() string {
 func (*ReportOfferingMetricsRequest) ProtoMessage() {}
 
 func (x *ReportOfferingMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[47]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4926,7 +5652,7 @@ func (x *ReportOfferingMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportOfferingMetricsRequest.ProtoReflect.Descriptor instead.
 func (*ReportOfferingMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{47}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ReportOfferingMetricsRequest) GetBatchId() string {
@@ -4959,7 +5685,7 @@ type ReportOfferingMetricsResponse struct {
 
 func (x *ReportOfferingMetricsResponse) Reset() {
 	*x = ReportOfferingMetricsResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[48]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4971,7 +5697,7 @@ func (x *ReportOfferingMetricsResponse) String() string {
 func (*ReportOfferingMetricsResponse) ProtoMessage() {}
 
 func (x *ReportOfferingMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[48]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4984,7 +5710,7 @@ func (x *ReportOfferingMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportOfferingMetricsResponse.ProtoReflect.Descriptor instead.
 func (*ReportOfferingMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{48}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ReportOfferingMetricsResponse) GetAccepted() bool {
@@ -5016,7 +5742,7 @@ type ProviderStatementEntry struct {
 
 func (x *ProviderStatementEntry) Reset() {
 	*x = ProviderStatementEntry{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[49]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5028,7 +5754,7 @@ func (x *ProviderStatementEntry) String() string {
 func (*ProviderStatementEntry) ProtoMessage() {}
 
 func (x *ProviderStatementEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[49]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5041,7 +5767,7 @@ func (x *ProviderStatementEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProviderStatementEntry.ProtoReflect.Descriptor instead.
 func (*ProviderStatementEntry) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{49}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ProviderStatementEntry) GetEntryId() string {
@@ -5152,7 +5878,7 @@ type SyncProviderStatementsRequest struct {
 
 func (x *SyncProviderStatementsRequest) Reset() {
 	*x = SyncProviderStatementsRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[50]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5164,7 +5890,7 @@ func (x *SyncProviderStatementsRequest) String() string {
 func (*SyncProviderStatementsRequest) ProtoMessage() {}
 
 func (x *SyncProviderStatementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[50]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5177,7 +5903,7 @@ func (x *SyncProviderStatementsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncProviderStatementsRequest.ProtoReflect.Descriptor instead.
 func (*SyncProviderStatementsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{50}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *SyncProviderStatementsRequest) GetBatchId() string {
@@ -5203,7 +5929,7 @@ type SyncProviderStatementsResponse struct {
 
 func (x *SyncProviderStatementsResponse) Reset() {
 	*x = SyncProviderStatementsResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[51]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5215,7 +5941,7 @@ func (x *SyncProviderStatementsResponse) String() string {
 func (*SyncProviderStatementsResponse) ProtoMessage() {}
 
 func (x *SyncProviderStatementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[51]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5228,7 +5954,7 @@ func (x *SyncProviderStatementsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncProviderStatementsResponse.ProtoReflect.Descriptor instead.
 func (*SyncProviderStatementsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{51}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *SyncProviderStatementsResponse) GetAccepted() bool {
@@ -5266,7 +5992,7 @@ type AttemptSettlementRecord struct {
 
 func (x *AttemptSettlementRecord) Reset() {
 	*x = AttemptSettlementRecord{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[52]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5278,7 +6004,7 @@ func (x *AttemptSettlementRecord) String() string {
 func (*AttemptSettlementRecord) ProtoMessage() {}
 
 func (x *AttemptSettlementRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[52]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5291,7 +6017,7 @@ func (x *AttemptSettlementRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptSettlementRecord.ProtoReflect.Descriptor instead.
 func (*AttemptSettlementRecord) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{52}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *AttemptSettlementRecord) GetAttemptId() string {
@@ -5450,7 +6176,7 @@ type ListOfferingAttemptRecordsRequest struct {
 
 func (x *ListOfferingAttemptRecordsRequest) Reset() {
 	*x = ListOfferingAttemptRecordsRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[53]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5462,7 +6188,7 @@ func (x *ListOfferingAttemptRecordsRequest) String() string {
 func (*ListOfferingAttemptRecordsRequest) ProtoMessage() {}
 
 func (x *ListOfferingAttemptRecordsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[53]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5475,7 +6201,7 @@ func (x *ListOfferingAttemptRecordsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListOfferingAttemptRecordsRequest.ProtoReflect.Descriptor instead.
 func (*ListOfferingAttemptRecordsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{53}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ListOfferingAttemptRecordsRequest) GetProviderId() string {
@@ -5544,7 +6270,7 @@ type ListOfferingAttemptRecordsResponse struct {
 
 func (x *ListOfferingAttemptRecordsResponse) Reset() {
 	*x = ListOfferingAttemptRecordsResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[54]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5556,7 +6282,7 @@ func (x *ListOfferingAttemptRecordsResponse) String() string {
 func (*ListOfferingAttemptRecordsResponse) ProtoMessage() {}
 
 func (x *ListOfferingAttemptRecordsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[54]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5569,7 +6295,7 @@ func (x *ListOfferingAttemptRecordsResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListOfferingAttemptRecordsResponse.ProtoReflect.Descriptor instead.
 func (*ListOfferingAttemptRecordsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{54}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ListOfferingAttemptRecordsResponse) GetRecords() []*AttemptSettlementRecord {
@@ -5600,13 +6326,16 @@ type ApplyProviderDisputeAdjustmentRequest struct {
 	Reason                string                 `protobuf:"bytes,10,opt,name=reason,proto3" json:"reason,omitempty"`
 	OperatorId            string                 `protobuf:"bytes,11,opt,name=operator_id,json=operatorId,proto3" json:"operator_id,omitempty"`
 	ResolvedAtUnixMs      int64                  `protobuf:"varint,12,opt,name=resolved_at_unix_ms,json=resolvedAtUnixMs,proto3" json:"resolved_at_unix_ms,omitempty"`
+	LinkedRequestIds      []string               `protobuf:"bytes,13,rep,name=linked_request_ids,json=linkedRequestIds,proto3" json:"linked_request_ids,omitempty"`
+	WindowStartUnixMs     *int64                 `protobuf:"varint,14,opt,name=window_start_unix_ms,json=windowStartUnixMs,proto3,oneof" json:"window_start_unix_ms,omitempty"`
+	WindowEndUnixMs       *int64                 `protobuf:"varint,15,opt,name=window_end_unix_ms,json=windowEndUnixMs,proto3,oneof" json:"window_end_unix_ms,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
 
 func (x *ApplyProviderDisputeAdjustmentRequest) Reset() {
 	*x = ApplyProviderDisputeAdjustmentRequest{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[55]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5618,7 +6347,7 @@ func (x *ApplyProviderDisputeAdjustmentRequest) String() string {
 func (*ApplyProviderDisputeAdjustmentRequest) ProtoMessage() {}
 
 func (x *ApplyProviderDisputeAdjustmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[55]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5631,7 +6360,7 @@ func (x *ApplyProviderDisputeAdjustmentRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ApplyProviderDisputeAdjustmentRequest.ProtoReflect.Descriptor instead.
 func (*ApplyProviderDisputeAdjustmentRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{55}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ApplyProviderDisputeAdjustmentRequest) GetAdjustmentId() string {
@@ -5718,18 +6447,40 @@ func (x *ApplyProviderDisputeAdjustmentRequest) GetResolvedAtUnixMs() int64 {
 	return 0
 }
 
+func (x *ApplyProviderDisputeAdjustmentRequest) GetLinkedRequestIds() []string {
+	if x != nil {
+		return x.LinkedRequestIds
+	}
+	return nil
+}
+
+func (x *ApplyProviderDisputeAdjustmentRequest) GetWindowStartUnixMs() int64 {
+	if x != nil && x.WindowStartUnixMs != nil {
+		return *x.WindowStartUnixMs
+	}
+	return 0
+}
+
+func (x *ApplyProviderDisputeAdjustmentRequest) GetWindowEndUnixMs() int64 {
+	if x != nil && x.WindowEndUnixMs != nil {
+		return *x.WindowEndUnixMs
+	}
+	return 0
+}
+
 type ApplyProviderDisputeAdjustmentResponse struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	Applied                  bool                   `protobuf:"varint,1,opt,name=applied,proto3" json:"applied,omitempty"`
 	DiscrepancyLedgerEntryId string                 `protobuf:"bytes,2,opt,name=discrepancy_ledger_entry_id,json=discrepancyLedgerEntryId,proto3" json:"discrepancy_ledger_entry_id,omitempty"`
 	UpdatedStatementStatus   string                 `protobuf:"bytes,3,opt,name=updated_statement_status,json=updatedStatementStatus,proto3" json:"updated_statement_status,omitempty"`
+	UpdatedPayableMicroUsd   *int64                 `protobuf:"varint,4,opt,name=updated_payable_micro_usd,json=updatedPayableMicroUsd,proto3,oneof" json:"updated_payable_micro_usd,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
 
 func (x *ApplyProviderDisputeAdjustmentResponse) Reset() {
 	*x = ApplyProviderDisputeAdjustmentResponse{}
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[56]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5741,7 +6492,7 @@ func (x *ApplyProviderDisputeAdjustmentResponse) String() string {
 func (*ApplyProviderDisputeAdjustmentResponse) ProtoMessage() {}
 
 func (x *ApplyProviderDisputeAdjustmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[56]
+	mi := &file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5754,7 +6505,7 @@ func (x *ApplyProviderDisputeAdjustmentResponse) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use ApplyProviderDisputeAdjustmentResponse.ProtoReflect.Descriptor instead.
 func (*ApplyProviderDisputeAdjustmentResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{56}
+	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ApplyProviderDisputeAdjustmentResponse) GetApplied() bool {
@@ -5776,6 +6527,13 @@ func (x *ApplyProviderDisputeAdjustmentResponse) GetUpdatedStatementStatus() str
 		return x.UpdatedStatementStatus
 	}
 	return ""
+}
+
+func (x *ApplyProviderDisputeAdjustmentResponse) GetUpdatedPayableMicroUsd() int64 {
+	if x != nil && x.UpdatedPayableMicroUsd != nil {
+		return *x.UpdatedPayableMicroUsd
+	}
+	return 0
 }
 
 var File_maxshot_provider_sync_v1_provider_sync_proto protoreflect.FileDescriptor
@@ -5917,7 +6675,7 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x11MediaOfferingSpec\x12+\n" +
 	"\x11clarity_parameter\x18\x01 \x01(\tR\x10clarityParameter\x128\n" +
 	"\x18output_hostname_suffixes\x18\x02 \x03(\tR\x16outputHostnameSuffixes\x124\n" +
-	"\x16upstream_endpoint_kind\x18\x03 \x01(\tR\x14upstreamEndpointKind\"\xc1\x05\n" +
+	"\x16upstream_endpoint_kind\x18\x03 \x01(\tR\x14upstreamEndpointKind\"\x8b\x06\n" +
 	"\x13CustomerModelRecord\x12\x19\n" +
 	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12 \n" +
@@ -5934,7 +6692,9 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x10input_modalities\x18\v \x03(\tR\x0finputModalities\x12+\n" +
 	"\x11output_modalities\x18\f \x03(\tR\x10outputModalities\x12]\n" +
 	"\x10media_capability\x18\r \x01(\v22.maxshot.provider_sync.v1.MediaModelCapabilitySpecR\x0fmediaCapability\x12[\n" +
-	"\x13media_safety_policy\x18\x0e \x01(\v2+.maxshot.provider_sync.v1.MediaSafetyPolicyR\x11mediaSafetyPolicy\"\x9d\x03\n" +
+	"\x13media_safety_policy\x18\x0e \x01(\v2+.maxshot.provider_sync.v1.MediaSafetyPolicyR\x11mediaSafetyPolicy\x121\n" +
+	"\x12free_model_labeled\x18\x0f \x01(\bH\x00R\x10freeModelLabeled\x88\x01\x01B\x15\n" +
+	"\x13_free_model_labeled\"\x9d\x03\n" +
 	"\x1aObservedPerformanceSummary\x12/\n" +
 	"\x14window_start_unix_ms\x18\x01 \x01(\x03R\x11windowStartUnixMs\x12+\n" +
 	"\x12window_end_unix_ms\x18\x02 \x01(\x03R\x0fwindowEndUnixMs\x12/\n" +
@@ -5944,7 +6704,22 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x15is_first_token_metric\x18\x06 \x01(\bR\x12isFirstTokenMetric\x12'\n" +
 	"\x0flatency_samples\x18\a \x01(\x03R\x0elatencySamples\x12\x15\n" +
 	"\x06p50_ms\x18\b \x01(\x03R\x05p50Ms\x12\x15\n" +
-	"\x06p95_ms\x18\t \x01(\x03R\x05p95Ms\"\x84\x13\n" +
+	"\x06p95_ms\x18\t \x01(\x03R\x05p95Ms\"\xce\x06\n" +
+	"\x1cDynamicUpstreamRoutingPolicy\x12<\n" +
+	"\x1aenforce_require_parameters\x18\x01 \x01(\bR\x18enforceRequireParameters\x12?\n" +
+	"\x1cenforce_data_collection_deny\x18\x02 \x01(\bR\x19enforceDataCollectionDeny\x12<\n" +
+	"\x1aallowed_upstream_providers\x18\x03 \x03(\tR\x18allowedUpstreamProviders\x12<\n" +
+	"\x1aignored_upstream_providers\x18\x04 \x03(\tR\x18ignoredUpstreamProviders\x125\n" +
+	"\x16required_quantizations\x18\x05 \x03(\tR\x15requiredQuantizations\x12H\n" +
+	"\x0emax_price_card\x18\x06 \x01(\v2\".maxshot.provider_sync.v1.RateCardR\fmaxPriceCard\x12G\n" +
+	" zero_retention_subset_restricted\x18\a \x01(\bR\x1dzeroRetentionSubsetRestricted\x12>\n" +
+	"\x1bzero_retention_capabilities\x18\b \x03(\tR\x19zeroRetentionCapabilities\x12M\n" +
+	"#zero_retention_supported_parameters\x18\t \x03(\tR zeroRetentionSupportedParameters\x12F\n" +
+	"\x1dzero_retention_context_tokens\x18\n" +
+	" \x01(\x03H\x00R\x1azeroRetentionContextTokens\x88\x01\x01\x12K\n" +
+	" zero_retention_max_output_tokens\x18\v \x01(\x03H\x01R\x1czeroRetentionMaxOutputTokens\x88\x01\x01B \n" +
+	"\x1e_zero_retention_context_tokensB#\n" +
+	"!_zero_retention_max_output_tokens\"\xf0\x16\n" +
 	"\x0eOfferingRecord\x12\x1f\n" +
 	"\voffering_id\x18\x01 \x01(\tR\n" +
 	"offeringId\x12\x1f\n" +
@@ -5990,8 +6765,33 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x14omittable_parameters\x18' \x03(\tR\x13omittableParameters\x12M\n" +
 	"\fserver_tools\x18( \x03(\v2*.maxshot.provider_sync.v1.ServerToolConfigR\vserverTools\x12[\n" +
 	"\x13media_offering_spec\x18) \x01(\v2+.maxshot.provider_sync.v1.MediaOfferingSpecR\x11mediaOfferingSpec\x12K\n" +
-	" max_control_plane_outage_seconds\x18* \x01(\rH\x00R\x1cmaxControlPlaneOutageSeconds\x88\x01\x01B#\n" +
-	"!_max_control_plane_outage_seconds\"\xaf\x03\n" +
+	" max_control_plane_outage_seconds\x18* \x01(\rH\x00R\x1cmaxControlPlaneOutageSeconds\x88\x01\x01\x12l\n" +
+	"\x16dynamic_routing_policy\x18+ \x01(\v26.maxshot.provider_sync.v1.DynamicUpstreamRoutingPolicyR\x14dynamicRoutingPolicy\x12`\n" +
+	"\x13pricing_source_kind\x18, \x01(\x0e2+.maxshot.provider_sync.v1.PricingSourceKindH\x01R\x11pricingSourceKind\x88\x01\x01\x12=\n" +
+	"\x19price_verified_at_unix_ms\x18- \x01(\x03H\x02R\x15priceVerifiedAtUnixMs\x88\x01\x01\x12;\n" +
+	"\x18price_expires_at_unix_ms\x18. \x01(\x03H\x03R\x14priceExpiresAtUnixMs\x88\x01\x01\x123\n" +
+	"\x13free_quota_eligible\x18/ \x01(\bH\x04R\x11freeQuotaEligible\x88\x01\x01B#\n" +
+	"!_max_control_plane_outage_secondsB\x16\n" +
+	"\x14_pricing_source_kindB\x1c\n" +
+	"\x1a_price_verified_at_unix_msB\x1b\n" +
+	"\x19_price_expires_at_unix_msB\x16\n" +
+	"\x14_free_quota_eligible\"\x8f\x02\n" +
+	"\x16MediaTierReferenceTask\x12+\n" +
+	"\x11requested_outputs\x18\x01 \x01(\x05R\x10requestedOutputs\x12\x12\n" +
+	"\x04size\x18\x02 \x01(\tR\x04size\x12\x1e\n" +
+	"\n" +
+	"resolution\x18\x03 \x01(\tR\n" +
+	"resolution\x12\x18\n" +
+	"\aquality\x18\x04 \x01(\tR\aquality\x12)\n" +
+	"\x10duration_seconds\x18\x05 \x01(\x05R\x0fdurationSeconds\x12O\n" +
+	"\x10media_attributes\x18\x06 \x03(\v2$.maxshot.common.v1.KeyValueAttributeR\x0fmediaAttributes\"\x9b\x02\n" +
+	"\x12TierMemberEvidence\x12\x19\n" +
+	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12C\n" +
+	"\x05basis\x18\x02 \x01(\x0e2-.maxshot.provider_sync.v1.TierAssignmentBasisR\x05basis\x12*\n" +
+	"\x0epercentile_dec\x18\x03 \x01(\tH\x00R\rpercentileDec\x88\x01\x01\x12&\n" +
+	"\x0fmatched_rule_id\x18\x04 \x01(\tR\rmatchedRuleId\x12>\n" +
+	"\x1ccomparable_base_cost_usd_dec\x18\x05 \x01(\tR\x18comparableBaseCostUsdDecB\x11\n" +
+	"\x0f_percentile_dec\"\xb3\x05\n" +
 	"\x0fTierGroupRecord\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x127\n" +
@@ -6002,7 +6802,12 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x1bauto_publish_max_change_pct\x18\x06 \x01(\x05R\x17autoPublishMaxChangePct\x12(\n" +
 	"\x10source_group_ids\x18\a \x03(\tR\x0esourceGroupIds\x12&\n" +
 	"\x0ffixed_model_ids\x18\b \x03(\tR\rfixedModelIds\x12,\n" +
-	"\x12excluded_model_ids\x18\t \x03(\tR\x10excludedModelIds\"\xe6\x02\n" +
+	"\x12excluded_model_ids\x18\t \x03(\tR\x10excludedModelIds\x12W\n" +
+	"\x10member_evidences\x18\n" +
+	" \x03(\v2,.maxshot.provider_sync.v1.TierMemberEvidenceR\x0fmemberEvidences\x12/\n" +
+	"\x11premium_above_pct\x18\v \x01(\x05H\x00R\x0fpremiumAbovePct\x88\x01\x01\x12b\n" +
+	"\x14media_reference_task\x18\f \x01(\v20.maxshot.provider_sync.v1.MediaTierReferenceTaskR\x12mediaReferenceTaskB\x14\n" +
+	"\x12_premium_above_pct\"\xe6\x02\n" +
 	"\x11SourceGroupRecord\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x127\n" +
@@ -6017,14 +6822,16 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\bmodality\x18\x02 \x01(\x0e2\x1b.maxshot.common.v1.ModalityR\bmodality\x12A\n" +
 	"\roverride_tier\x18\x03 \x01(\x0e2\x1c.maxshot.common.v1.ModelTierR\foverrideTier\x12\x16\n" +
 	"\x06reason\x18\x04 \x01(\tR\x06reason\x12+\n" +
-	"\x12updated_at_unix_ms\x18\x05 \x01(\x03R\x0fupdatedAtUnixMs\"\x98\x01\n" +
+	"\x12updated_at_unix_ms\x18\x05 \x01(\x03R\x0fupdatedAtUnixMs\"\xc6\x01\n" +
 	"\x10CuratedModelItem\x12\x19\n" +
 	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12\x12\n" +
 	"\x04rank\x18\x02 \x01(\x05R\x04rank\x12 \n" +
 	"\vrecommended\x18\x03 \x01(\bR\vrecommended\x12\x1f\n" +
 	"\vbadge_label\x18\x04 \x01(\tR\n" +
 	"badgeLabel\x12\x12\n" +
-	"\x04tags\x18\x05 \x03(\tR\x04tags\"\xcc\x03\n" +
+	"\x04tags\x18\x05 \x03(\tR\x04tags\x12\x1f\n" +
+	"\bcategory\x18\x06 \x01(\tH\x00R\bcategory\x88\x01\x01B\v\n" +
+	"\t_category\"\x91\x04\n" +
 	"\x0eCurationConfig\x121\n" +
 	"\x15chat_default_model_id\x18\x01 \x01(\tR\x12chatDefaultModelId\x12K\n" +
 	"\vchat_models\x18\x02 \x03(\v2*.maxshot.provider_sync.v1.CuratedModelItemR\n" +
@@ -6032,7 +6839,9 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x1dstudio_image_default_model_id\x18\x03 \x01(\tR\x19studioImageDefaultModelId\x12Z\n" +
 	"\x13studio_image_models\x18\x04 \x03(\v2*.maxshot.provider_sync.v1.CuratedModelItemR\x11studioImageModels\x12@\n" +
 	"\x1dstudio_video_default_model_id\x18\x05 \x01(\tR\x19studioVideoDefaultModelId\x12Z\n" +
-	"\x13studio_video_models\x18\x06 \x03(\v2*.maxshot.provider_sync.v1.CuratedModelItemR\x11studioVideoModels\"\xfc\x01\n" +
+	"\x13studio_video_models\x18\x06 \x03(\v2*.maxshot.provider_sync.v1.CuratedModelItemR\x11studioVideoModels\x12.\n" +
+	"\x10curation_version\x18\a \x01(\tH\x00R\x0fcurationVersion\x88\x01\x01B\x13\n" +
+	"\x11_curation_version\"\xfc\x01\n" +
 	"\rAutoPoolEntry\x12\x1f\n" +
 	"\voffering_id\x18\x01 \x01(\tR\n" +
 	"offeringId\x12\x19\n" +
@@ -6060,7 +6869,7 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x12expires_at_unix_ms\x18\x04 \x01(\x03R\x0fexpiresAtUnixMs\x12\x1a\n" +
 	"\bcomplete\x18\x05 \x01(\bR\bcomplete\x12L\n" +
 	"\x06models\x18\x06 \x03(\v24.maxshot.provider_sync.v1.OpenRouterPublicMediaModelR\x06models\x12L\n" +
-	"\x06issues\x18\a \x03(\v24.maxshot.provider_sync.v1.OpenRouterPublicMediaIssueR\x06issues\"\xe8\a\n" +
+	"\x06issues\x18\a \x03(\v24.maxshot.provider_sync.v1.OpenRouterPublicMediaIssueR\x06issues\"\xcd\b\n" +
 	"\x0fCatalogSnapshot\x12'\n" +
 	"\x0fcatalog_version\x18\x01 \x01(\tR\x0ecatalogVersion\x12/\n" +
 	"\x14generated_at_unix_ms\x18\x02 \x01(\x03R\x11generatedAtUnixMs\x12G\n" +
@@ -6076,30 +6885,59 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	" \x01(\v2&.maxshot.provider_sync.v1.BudgetPolicyR\fbudgetPolicy\x12P\n" +
 	"\rsource_groups\x18\v \x03(\v2+.maxshot.provider_sync.v1.SourceGroupRecordR\fsourceGroups\x12c\n" +
 	"\x14model_tier_overrides\x18\f \x03(\v21.maxshot.provider_sync.v1.ModelTierOverrideRecordR\x12modelTierOverrides\x12\x7f\n" +
-	" openrouter_public_media_catalogs\x18\r \x03(\v26.maxshot.provider_sync.v1.OpenRouterPublicMediaCatalogR\x1dopenrouterPublicMediaCatalogs\"\xdb\x01\n" +
+	" openrouter_public_media_catalogs\x18\r \x03(\v26.maxshot.provider_sync.v1.OpenRouterPublicMediaCatalogR\x1dopenrouterPublicMediaCatalogs\x12C\n" +
+	"\x1btier_membership_fingerprint\x18\x0e \x01(\tH\x00R\x19tierMembershipFingerprint\x88\x01\x01B\x1e\n" +
+	"\x1c_tier_membership_fingerprint\"\xa5\x02\n" +
+	"\x16OfferingPriceFreshness\x12\x1f\n" +
+	"\voffering_id\x18\x01 \x01(\tR\n" +
+	"offeringId\x12;\n" +
+	"\x1aprovider_rate_card_version\x18\x02 \x01(\tR\x17providerRateCardVersion\x12;\n" +
+	"\x1acustomer_rate_card_version\x18\x03 \x01(\tR\x17customerRateCardVersion\x128\n" +
+	"\x19price_verified_at_unix_ms\x18\x04 \x01(\x03R\x15priceVerifiedAtUnixMs\x126\n" +
+	"\x18price_expires_at_unix_ms\x18\x05 \x01(\x03R\x14priceExpiresAtUnixMs\"\\\n" +
+	" GetPriceFreshnessSnapshotRequest\x128\n" +
+	"\x18price_freshness_revision\x18\x01 \x01(\tR\x16priceFreshnessRevision\"\xd6\x01\n" +
+	"!GetPriceFreshnessSnapshotResponse\x128\n" +
+	"\x18price_freshness_revision\x18\x01 \x01(\tR\x16priceFreshnessRevision\x12/\n" +
+	"\x14generated_at_unix_ms\x18\x02 \x01(\x03R\x11generatedAtUnixMs\x12F\n" +
+	"\x05items\x18\x03 \x03(\v20.maxshot.provider_sync.v1.OfferingPriceFreshnessR\x05items\"\xd3\x02\n" +
 	"\x16WatchSyncEventsRequest\x12&\n" +
 	"\x0fgateway_node_id\x18\x01 \x01(\tR\rgatewayNodeId\x12\x1b\n" +
 	"\tnode_role\x18\x02 \x01(\tR\bnodeRole\x129\n" +
 	"\x19last_seen_catalog_version\x18\x03 \x01(\tR\x16lastSeenCatalogVersion\x12A\n" +
-	"\x1dlast_seen_credential_revision\x18\x04 \x01(\tR\x1alastSeenCredentialRevision\"\x86\x02\n" +
+	"\x1dlast_seen_credential_revision\x18\x04 \x01(\tR\x1alastSeenCredentialRevision\x12O\n" +
+	"\"last_seen_price_freshness_revision\x18\x05 \x01(\tH\x00R\x1elastSeenPriceFreshnessRevision\x88\x01\x01B%\n" +
+	"#_last_seen_price_freshness_revision\"\xcf\x03\n" +
 	"\x17WatchSyncEventsResponse\x12F\n" +
 	"\n" +
 	"event_kind\x18\x01 \x01(\x0e2'.maxshot.provider_sync.v1.SyncEventKindR\teventKind\x124\n" +
 	"\x16latest_catalog_version\x18\x02 \x01(\tR\x14latestCatalogVersion\x12<\n" +
 	"\x1alatest_credential_revision\x18\x03 \x01(\tR\x18latestCredentialRevision\x12/\n" +
-	"\x14published_at_unix_ms\x18\x04 \x01(\x03R\x11publishedAtUnixMs\"\x88\x02\n" +
+	"\x14published_at_unix_ms\x18\x04 \x01(\x03R\x11publishedAtUnixMs\x12J\n" +
+	"\x1flatest_price_freshness_revision\x18\x05 \x01(\tH\x00R\x1clatestPriceFreshnessRevision\x88\x01\x01\x12;\n" +
+	"\x17tier_membership_changed\x18\x06 \x01(\bH\x01R\x15tierMembershipChanged\x88\x01\x01B\"\n" +
+	" _latest_price_freshness_revisionB\x1a\n" +
+	"\x18_tier_membership_changed\"\xbb\x04\n" +
 	"\x1aReportNodeSyncStateRequest\x12&\n" +
 	"\x0fgateway_node_id\x18\x01 \x01(\tR\rgatewayNodeId\x12\x1b\n" +
 	"\tnode_role\x18\x02 \x01(\tR\bnodeRole\x126\n" +
 	"\x17applied_catalog_version\x18\x03 \x01(\tR\x15appliedCatalogVersion\x12>\n" +
 	"\x1bapplied_credential_revision\x18\x04 \x01(\tR\x19appliedCredentialRevision\x12-\n" +
-	"\x13reported_at_unix_ms\x18\x05 \x01(\x03R\x10reportedAtUnixMs\"\xf9\x01\n" +
+	"\x13reported_at_unix_ms\x18\x05 \x01(\x03R\x10reportedAtUnixMs\x12H\n" +
+	"\x1ebilling_active_catalog_version\x18\x06 \x01(\tH\x00R\x1bbillingActiveCatalogVersion\x88\x01\x01\x12L\n" +
+	" applied_price_freshness_revision\x18\a \x01(\tH\x01R\x1dappliedPriceFreshnessRevision\x88\x01\x01\x127\n" +
+	"\x15dispatch_gate_aligned\x18\b \x01(\bH\x02R\x13dispatchGateAligned\x88\x01\x01B!\n" +
+	"\x1f_billing_active_catalog_versionB#\n" +
+	"!_applied_price_freshness_revisionB\x18\n" +
+	"\x16_dispatch_gate_aligned\"\xe9\x02\n" +
 	"\x1bReportNodeSyncStateResponse\x12\"\n" +
 	"\facknowledged\x18\x01 \x01(\bR\facknowledged\x129\n" +
 	"\x16latest_catalog_version\x18\x02 \x01(\tH\x00R\x14latestCatalogVersion\x88\x01\x01\x12A\n" +
-	"\x1alatest_credential_revision\x18\x03 \x01(\tH\x01R\x18latestCredentialRevision\x88\x01\x01B\x19\n" +
+	"\x1alatest_credential_revision\x18\x03 \x01(\tH\x01R\x18latestCredentialRevision\x88\x01\x01\x12J\n" +
+	"\x1flatest_price_freshness_revision\x18\x04 \x01(\tH\x02R\x1clatestPriceFreshnessRevision\x88\x01\x01B\x19\n" +
 	"\x17_latest_catalog_versionB\x1d\n" +
-	"\x1b_latest_credential_revision\"D\n" +
+	"\x1b_latest_credential_revisionB\"\n" +
+	" _latest_price_freshness_revision\"D\n" +
 	"\x19GetCatalogSnapshotRequest\x12'\n" +
 	"\x0fcatalog_version\x18\x01 \x01(\tR\x0ecatalogVersion\"c\n" +
 	"\x1aGetCatalogSnapshotResponse\x12E\n" +
@@ -6257,7 +7095,7 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x04page\x18\b \x01(\v2$.maxshot.common.v1.CursorPageRequestR\x04page\"\xac\x01\n" +
 	"\"ListOfferingAttemptRecordsResponse\x12K\n" +
 	"\arecords\x18\x01 \x03(\v21.maxshot.provider_sync.v1.AttemptSettlementRecordR\arecords\x129\n" +
-	"\x04page\x18\x02 \x01(\v2%.maxshot.common.v1.CursorPageResponseR\x04page\"\x86\x04\n" +
+	"\x04page\x18\x02 \x01(\v2%.maxshot.common.v1.CursorPageResponseR\x04page\"\xcc\x05\n" +
 	"%ApplyProviderDisputeAdjustmentRequest\x12#\n" +
 	"\radjustment_id\x18\x01 \x01(\tR\fadjustmentId\x12!\n" +
 	"\fstatement_id\x18\x02 \x01(\tR\vstatementId\x12\x1f\n" +
@@ -6274,11 +7112,18 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	" \x01(\tR\x06reason\x12\x1f\n" +
 	"\voperator_id\x18\v \x01(\tR\n" +
 	"operatorId\x12-\n" +
-	"\x13resolved_at_unix_ms\x18\f \x01(\x03R\x10resolvedAtUnixMs\"\xbb\x01\n" +
+	"\x13resolved_at_unix_ms\x18\f \x01(\x03R\x10resolvedAtUnixMs\x12,\n" +
+	"\x12linked_request_ids\x18\r \x03(\tR\x10linkedRequestIds\x124\n" +
+	"\x14window_start_unix_ms\x18\x0e \x01(\x03H\x00R\x11windowStartUnixMs\x88\x01\x01\x120\n" +
+	"\x12window_end_unix_ms\x18\x0f \x01(\x03H\x01R\x0fwindowEndUnixMs\x88\x01\x01B\x17\n" +
+	"\x15_window_start_unix_msB\x15\n" +
+	"\x13_window_end_unix_ms\"\x99\x02\n" +
 	"&ApplyProviderDisputeAdjustmentResponse\x12\x18\n" +
 	"\aapplied\x18\x01 \x01(\bR\aapplied\x12=\n" +
 	"\x1bdiscrepancy_ledger_entry_id\x18\x02 \x01(\tR\x18discrepancyLedgerEntryId\x128\n" +
-	"\x18updated_statement_status\x18\x03 \x01(\tR\x16updatedStatementStatus*Y\n" +
+	"\x18updated_statement_status\x18\x03 \x01(\tR\x16updatedStatementStatus\x12>\n" +
+	"\x19updated_payable_micro_usd\x18\x04 \x01(\x03H\x00R\x16updatedPayableMicroUsd\x88\x01\x01B\x1c\n" +
+	"\x1a_updated_payable_micro_usd*Y\n" +
 	"\tRouteType\x12\x1a\n" +
 	"\x16ROUTE_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ROUTE_TYPE_DIRECT\x10\x01\x12\x19\n" +
@@ -6298,12 +7143,24 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"\x1bAUTO_TASK_LABEL_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dAUTO_TASK_LABEL_ORDINARY_CHAT\x10\x01\x12\x1a\n" +
 	"\x16AUTO_TASK_LABEL_CODING\x10\x02\x12%\n" +
-	"!AUTO_TASK_LABEL_COMPLEX_REASONING\x10\x03*\x9f\x01\n" +
+	"!AUTO_TASK_LABEL_COMPLEX_REASONING\x10\x03*\xcc\x01\n" +
 	"\rSyncEventKind\x12\x1f\n" +
 	"\x1bSYNC_EVENT_KIND_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19SYNC_EVENT_KIND_HEARTBEAT\x10\x01\x12%\n" +
 	"!SYNC_EVENT_KIND_CATALOG_PUBLISHED\x10\x02\x12'\n" +
-	"#SYNC_EVENT_KIND_CREDENTIALS_UPDATED\x10\x03*r\n" +
+	"#SYNC_EVENT_KIND_CREDENTIALS_UPDATED\x10\x03\x12+\n" +
+	"'SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED\x10\x04*\x89\x01\n" +
+	"\x11PricingSourceKind\x12#\n" +
+	"\x1fPRICING_SOURCE_KIND_UNSPECIFIED\x10\x00\x12&\n" +
+	"\"PRICING_SOURCE_KIND_AUTOMATIC_FEED\x10\x01\x12'\n" +
+	"#PRICING_SOURCE_KIND_MANUAL_VERIFIED\x10\x02*\xa3\x02\n" +
+	"\x13TierAssignmentBasis\x12%\n" +
+	"!TIER_ASSIGNMENT_BASIS_UNSPECIFIED\x10\x00\x12)\n" +
+	"%TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE\x10\x01\x12$\n" +
+	" TIER_ASSIGNMENT_BASIS_GROUP_RULE\x10\x02\x12*\n" +
+	"&TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE\x10\x03\x12+\n" +
+	"'TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT\x10\x04\x12;\n" +
+	"7TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM\x10\x05*r\n" +
 	"\x10CredentialStatus\x12!\n" +
 	"\x1dCREDENTIAL_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18CREDENTIAL_STATUS_ACTIVE\x10\x01\x12\x1d\n" +
@@ -6356,14 +7213,16 @@ const file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc = "" +
 	"%CREDENTIAL_RECIPIENT_ROLE_UNSPECIFIED\x10\x00\x12'\n" +
 	"#CREDENTIAL_RECIPIENT_ROLE_DATAPLANE\x10\x01\x12$\n" +
 	" CREDENTIAL_RECIPIENT_ROLE_STUDIO\x10\x02\x12%\n" +
-	"!CREDENTIAL_RECIPIENT_ROLE_FINANCE\x10\x032\xec\b\n" +
+	"!CREDENTIAL_RECIPIENT_ROLE_FINANCE\x10\x032\x83\n" +
+	"\n" +
 	"\x13ProviderSyncService\x12x\n" +
 	"\x0fWatchSyncEvents\x120.maxshot.provider_sync.v1.WatchSyncEventsRequest\x1a1.maxshot.provider_sync.v1.WatchSyncEventsResponse0\x01\x12\x82\x01\n" +
 	"\x13ReportNodeSyncState\x124.maxshot.provider_sync.v1.ReportNodeSyncStateRequest\x1a5.maxshot.provider_sync.v1.ReportNodeSyncStateResponse\x12\x7f\n" +
 	"\x12GetCatalogSnapshot\x123.maxshot.provider_sync.v1.GetCatalogSnapshotRequest\x1a4.maxshot.provider_sync.v1.GetCatalogSnapshotResponse\x12\x9c\x01\n" +
 	"\x1bStreamCatalogSnapshotChunks\x12<.maxshot.provider_sync.v1.StreamCatalogSnapshotChunksRequest\x1a=.maxshot.provider_sync.v1.StreamCatalogSnapshotChunksResponse0\x01\x12\x88\x01\n" +
 	"\x15SyncGatewayPublicKeys\x126.maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest\x1a7.maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse\x12\x91\x01\n" +
-	"\x18SyncEncryptedCredentials\x129.maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest\x1a:.maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse\x12\x88\x01\n" +
+	"\x18SyncEncryptedCredentials\x129.maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest\x1a:.maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse\x12\x94\x01\n" +
+	"\x19GetPriceFreshnessSnapshot\x12:.maxshot.provider_sync.v1.GetPriceFreshnessSnapshotRequest\x1a;.maxshot.provider_sync.v1.GetPriceFreshnessSnapshotResponse\x12\x88\x01\n" +
 	"\x15ReportOfferingMetrics\x126.maxshot.provider_sync.v1.ReportOfferingMetricsRequest\x1a7.maxshot.provider_sync.v1.ReportOfferingMetricsResponse\x12\x8b\x01\n" +
 	"\x16SyncProviderStatements\x127.maxshot.provider_sync.v1.SyncProviderStatementsRequest\x1a8.maxshot.provider_sync.v1.SyncProviderStatementsResponse2\xde\x02\n" +
 	"\x1cGatewayReconciliationService\x12\x97\x01\n" +
@@ -6382,191 +7241,209 @@ func file_maxshot_provider_sync_v1_provider_sync_proto_rawDescGZIP() []byte {
 	return file_maxshot_provider_sync_v1_provider_sync_proto_rawDescData
 }
 
-var file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
+var file_maxshot_provider_sync_v1_provider_sync_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
+var file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
 var file_maxshot_provider_sync_v1_provider_sync_proto_goTypes = []any{
 	(RouteType)(0),                                 // 0: maxshot.provider_sync.v1.RouteType
 	(AdmissionStatus)(0),                           // 1: maxshot.provider_sync.v1.AdmissionStatus
 	(AvailabilityStatus)(0),                        // 2: maxshot.provider_sync.v1.AvailabilityStatus
 	(AutoTaskLabel)(0),                             // 3: maxshot.provider_sync.v1.AutoTaskLabel
 	(SyncEventKind)(0),                             // 4: maxshot.provider_sync.v1.SyncEventKind
-	(CredentialStatus)(0),                          // 5: maxshot.provider_sync.v1.CredentialStatus
-	(PublicKeyAlgorithm)(0),                        // 6: maxshot.provider_sync.v1.PublicKeyAlgorithm
-	(BillingComponentKind)(0),                      // 7: maxshot.provider_sync.v1.BillingComponentKind
-	(BillingUnit)(0),                               // 8: maxshot.provider_sync.v1.BillingUnit
-	(StatementEntryKind)(0),                        // 9: maxshot.provider_sync.v1.StatementEntryKind
-	(MediaPricingFormulaKind)(0),                   // 10: maxshot.provider_sync.v1.MediaPricingFormulaKind
-	(CredentialRecipientRole)(0),                   // 11: maxshot.provider_sync.v1.CredentialRecipientRole
-	(*MediaResolutionPriceEntry)(nil),              // 12: maxshot.provider_sync.v1.MediaResolutionPriceEntry
-	(*MediaPricingFormula)(nil),                    // 13: maxshot.provider_sync.v1.MediaPricingFormula
-	(*RateCondition)(nil),                          // 14: maxshot.provider_sync.v1.RateCondition
-	(*RateComponent)(nil),                          // 15: maxshot.provider_sync.v1.RateComponent
-	(*RateCard)(nil),                               // 16: maxshot.provider_sync.v1.RateCard
-	(*ProviderRecord)(nil),                         // 17: maxshot.provider_sync.v1.ProviderRecord
-	(*CatalogDefinition)(nil),                      // 18: maxshot.provider_sync.v1.CatalogDefinition
-	(*IntRange)(nil),                               // 19: maxshot.provider_sync.v1.IntRange
-	(*MediaDefaultParameters)(nil),                 // 20: maxshot.provider_sync.v1.MediaDefaultParameters
-	(*MediaInputConstraint)(nil),                   // 21: maxshot.provider_sync.v1.MediaInputConstraint
-	(*MediaProviderOptionDescriptor)(nil),          // 22: maxshot.provider_sync.v1.MediaProviderOptionDescriptor
-	(*MediaModelCapabilitySpec)(nil),               // 23: maxshot.provider_sync.v1.MediaModelCapabilitySpec
-	(*MediaSafetyPolicy)(nil),                      // 24: maxshot.provider_sync.v1.MediaSafetyPolicy
-	(*MandatoryReasoningPolicy)(nil),               // 25: maxshot.provider_sync.v1.MandatoryReasoningPolicy
-	(*ServerToolConfig)(nil),                       // 26: maxshot.provider_sync.v1.ServerToolConfig
-	(*MediaOfferingSpec)(nil),                      // 27: maxshot.provider_sync.v1.MediaOfferingSpec
-	(*CustomerModelRecord)(nil),                    // 28: maxshot.provider_sync.v1.CustomerModelRecord
-	(*ObservedPerformanceSummary)(nil),             // 29: maxshot.provider_sync.v1.ObservedPerformanceSummary
-	(*OfferingRecord)(nil),                         // 30: maxshot.provider_sync.v1.OfferingRecord
-	(*TierGroupRecord)(nil),                        // 31: maxshot.provider_sync.v1.TierGroupRecord
-	(*SourceGroupRecord)(nil),                      // 32: maxshot.provider_sync.v1.SourceGroupRecord
-	(*ModelTierOverrideRecord)(nil),                // 33: maxshot.provider_sync.v1.ModelTierOverrideRecord
-	(*CuratedModelItem)(nil),                       // 34: maxshot.provider_sync.v1.CuratedModelItem
-	(*CurationConfig)(nil),                         // 35: maxshot.provider_sync.v1.CurationConfig
-	(*AutoPoolEntry)(nil),                          // 36: maxshot.provider_sync.v1.AutoPoolEntry
-	(*BudgetPolicy)(nil),                           // 37: maxshot.provider_sync.v1.BudgetPolicy
-	(*OpenRouterPublicMediaModel)(nil),             // 38: maxshot.provider_sync.v1.OpenRouterPublicMediaModel
-	(*OpenRouterPublicMediaIssue)(nil),             // 39: maxshot.provider_sync.v1.OpenRouterPublicMediaIssue
-	(*OpenRouterPublicMediaCatalog)(nil),           // 40: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog
-	(*CatalogSnapshot)(nil),                        // 41: maxshot.provider_sync.v1.CatalogSnapshot
-	(*WatchSyncEventsRequest)(nil),                 // 42: maxshot.provider_sync.v1.WatchSyncEventsRequest
-	(*WatchSyncEventsResponse)(nil),                // 43: maxshot.provider_sync.v1.WatchSyncEventsResponse
-	(*ReportNodeSyncStateRequest)(nil),             // 44: maxshot.provider_sync.v1.ReportNodeSyncStateRequest
-	(*ReportNodeSyncStateResponse)(nil),            // 45: maxshot.provider_sync.v1.ReportNodeSyncStateResponse
-	(*GetCatalogSnapshotRequest)(nil),              // 46: maxshot.provider_sync.v1.GetCatalogSnapshotRequest
-	(*GetCatalogSnapshotResponse)(nil),             // 47: maxshot.provider_sync.v1.GetCatalogSnapshotResponse
-	(*StreamCatalogSnapshotChunksRequest)(nil),     // 48: maxshot.provider_sync.v1.StreamCatalogSnapshotChunksRequest
-	(*StreamCatalogSnapshotChunksResponse)(nil),    // 49: maxshot.provider_sync.v1.StreamCatalogSnapshotChunksResponse
-	(*GatewayPublicKeyItem)(nil),                   // 50: maxshot.provider_sync.v1.GatewayPublicKeyItem
-	(*SyncGatewayPublicKeysRequest)(nil),           // 51: maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest
-	(*ActiveGatewayRoleKey)(nil),                   // 52: maxshot.provider_sync.v1.ActiveGatewayRoleKey
-	(*SyncGatewayPublicKeysResponse)(nil),          // 53: maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse
-	(*EncryptedCredentialItem)(nil),                // 54: maxshot.provider_sync.v1.EncryptedCredentialItem
-	(*SyncEncryptedCredentialsRequest)(nil),        // 55: maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest
-	(*SyncEncryptedCredentialsResponse)(nil),       // 56: maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse
-	(*LatencyHistogramBucket)(nil),                 // 57: maxshot.provider_sync.v1.LatencyHistogramBucket
-	(*OfferingWindowMetric)(nil),                   // 58: maxshot.provider_sync.v1.OfferingWindowMetric
-	(*ReportOfferingMetricsRequest)(nil),           // 59: maxshot.provider_sync.v1.ReportOfferingMetricsRequest
-	(*ReportOfferingMetricsResponse)(nil),          // 60: maxshot.provider_sync.v1.ReportOfferingMetricsResponse
-	(*ProviderStatementEntry)(nil),                 // 61: maxshot.provider_sync.v1.ProviderStatementEntry
-	(*SyncProviderStatementsRequest)(nil),          // 62: maxshot.provider_sync.v1.SyncProviderStatementsRequest
-	(*SyncProviderStatementsResponse)(nil),         // 63: maxshot.provider_sync.v1.SyncProviderStatementsResponse
-	(*AttemptSettlementRecord)(nil),                // 64: maxshot.provider_sync.v1.AttemptSettlementRecord
-	(*ListOfferingAttemptRecordsRequest)(nil),      // 65: maxshot.provider_sync.v1.ListOfferingAttemptRecordsRequest
-	(*ListOfferingAttemptRecordsResponse)(nil),     // 66: maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse
-	(*ApplyProviderDisputeAdjustmentRequest)(nil),  // 67: maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentRequest
-	(*ApplyProviderDisputeAdjustmentResponse)(nil), // 68: maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentResponse
-	(*v1.KeyValueAttribute)(nil),                   // 69: maxshot.common.v1.KeyValueAttribute
-	(*v1.BudgetPeriodRule)(nil),                    // 70: maxshot.common.v1.BudgetPeriodRule
-	(v1.Modality)(0),                               // 71: maxshot.common.v1.Modality
-	(v1.ModelTier)(0),                              // 72: maxshot.common.v1.ModelTier
-	(v1.CustomerChargeMode)(0),                     // 73: maxshot.common.v1.CustomerChargeMode
-	(*v1.CursorPageRequest)(nil),                   // 74: maxshot.common.v1.CursorPageRequest
-	(*v1.CursorPageResponse)(nil),                  // 75: maxshot.common.v1.CursorPageResponse
+	(PricingSourceKind)(0),                         // 5: maxshot.provider_sync.v1.PricingSourceKind
+	(TierAssignmentBasis)(0),                       // 6: maxshot.provider_sync.v1.TierAssignmentBasis
+	(CredentialStatus)(0),                          // 7: maxshot.provider_sync.v1.CredentialStatus
+	(PublicKeyAlgorithm)(0),                        // 8: maxshot.provider_sync.v1.PublicKeyAlgorithm
+	(BillingComponentKind)(0),                      // 9: maxshot.provider_sync.v1.BillingComponentKind
+	(BillingUnit)(0),                               // 10: maxshot.provider_sync.v1.BillingUnit
+	(StatementEntryKind)(0),                        // 11: maxshot.provider_sync.v1.StatementEntryKind
+	(MediaPricingFormulaKind)(0),                   // 12: maxshot.provider_sync.v1.MediaPricingFormulaKind
+	(CredentialRecipientRole)(0),                   // 13: maxshot.provider_sync.v1.CredentialRecipientRole
+	(*MediaResolutionPriceEntry)(nil),              // 14: maxshot.provider_sync.v1.MediaResolutionPriceEntry
+	(*MediaPricingFormula)(nil),                    // 15: maxshot.provider_sync.v1.MediaPricingFormula
+	(*RateCondition)(nil),                          // 16: maxshot.provider_sync.v1.RateCondition
+	(*RateComponent)(nil),                          // 17: maxshot.provider_sync.v1.RateComponent
+	(*RateCard)(nil),                               // 18: maxshot.provider_sync.v1.RateCard
+	(*ProviderRecord)(nil),                         // 19: maxshot.provider_sync.v1.ProviderRecord
+	(*CatalogDefinition)(nil),                      // 20: maxshot.provider_sync.v1.CatalogDefinition
+	(*IntRange)(nil),                               // 21: maxshot.provider_sync.v1.IntRange
+	(*MediaDefaultParameters)(nil),                 // 22: maxshot.provider_sync.v1.MediaDefaultParameters
+	(*MediaInputConstraint)(nil),                   // 23: maxshot.provider_sync.v1.MediaInputConstraint
+	(*MediaProviderOptionDescriptor)(nil),          // 24: maxshot.provider_sync.v1.MediaProviderOptionDescriptor
+	(*MediaModelCapabilitySpec)(nil),               // 25: maxshot.provider_sync.v1.MediaModelCapabilitySpec
+	(*MediaSafetyPolicy)(nil),                      // 26: maxshot.provider_sync.v1.MediaSafetyPolicy
+	(*MandatoryReasoningPolicy)(nil),               // 27: maxshot.provider_sync.v1.MandatoryReasoningPolicy
+	(*ServerToolConfig)(nil),                       // 28: maxshot.provider_sync.v1.ServerToolConfig
+	(*MediaOfferingSpec)(nil),                      // 29: maxshot.provider_sync.v1.MediaOfferingSpec
+	(*CustomerModelRecord)(nil),                    // 30: maxshot.provider_sync.v1.CustomerModelRecord
+	(*ObservedPerformanceSummary)(nil),             // 31: maxshot.provider_sync.v1.ObservedPerformanceSummary
+	(*DynamicUpstreamRoutingPolicy)(nil),           // 32: maxshot.provider_sync.v1.DynamicUpstreamRoutingPolicy
+	(*OfferingRecord)(nil),                         // 33: maxshot.provider_sync.v1.OfferingRecord
+	(*MediaTierReferenceTask)(nil),                 // 34: maxshot.provider_sync.v1.MediaTierReferenceTask
+	(*TierMemberEvidence)(nil),                     // 35: maxshot.provider_sync.v1.TierMemberEvidence
+	(*TierGroupRecord)(nil),                        // 36: maxshot.provider_sync.v1.TierGroupRecord
+	(*SourceGroupRecord)(nil),                      // 37: maxshot.provider_sync.v1.SourceGroupRecord
+	(*ModelTierOverrideRecord)(nil),                // 38: maxshot.provider_sync.v1.ModelTierOverrideRecord
+	(*CuratedModelItem)(nil),                       // 39: maxshot.provider_sync.v1.CuratedModelItem
+	(*CurationConfig)(nil),                         // 40: maxshot.provider_sync.v1.CurationConfig
+	(*AutoPoolEntry)(nil),                          // 41: maxshot.provider_sync.v1.AutoPoolEntry
+	(*BudgetPolicy)(nil),                           // 42: maxshot.provider_sync.v1.BudgetPolicy
+	(*OpenRouterPublicMediaModel)(nil),             // 43: maxshot.provider_sync.v1.OpenRouterPublicMediaModel
+	(*OpenRouterPublicMediaIssue)(nil),             // 44: maxshot.provider_sync.v1.OpenRouterPublicMediaIssue
+	(*OpenRouterPublicMediaCatalog)(nil),           // 45: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog
+	(*CatalogSnapshot)(nil),                        // 46: maxshot.provider_sync.v1.CatalogSnapshot
+	(*OfferingPriceFreshness)(nil),                 // 47: maxshot.provider_sync.v1.OfferingPriceFreshness
+	(*GetPriceFreshnessSnapshotRequest)(nil),       // 48: maxshot.provider_sync.v1.GetPriceFreshnessSnapshotRequest
+	(*GetPriceFreshnessSnapshotResponse)(nil),      // 49: maxshot.provider_sync.v1.GetPriceFreshnessSnapshotResponse
+	(*WatchSyncEventsRequest)(nil),                 // 50: maxshot.provider_sync.v1.WatchSyncEventsRequest
+	(*WatchSyncEventsResponse)(nil),                // 51: maxshot.provider_sync.v1.WatchSyncEventsResponse
+	(*ReportNodeSyncStateRequest)(nil),             // 52: maxshot.provider_sync.v1.ReportNodeSyncStateRequest
+	(*ReportNodeSyncStateResponse)(nil),            // 53: maxshot.provider_sync.v1.ReportNodeSyncStateResponse
+	(*GetCatalogSnapshotRequest)(nil),              // 54: maxshot.provider_sync.v1.GetCatalogSnapshotRequest
+	(*GetCatalogSnapshotResponse)(nil),             // 55: maxshot.provider_sync.v1.GetCatalogSnapshotResponse
+	(*StreamCatalogSnapshotChunksRequest)(nil),     // 56: maxshot.provider_sync.v1.StreamCatalogSnapshotChunksRequest
+	(*StreamCatalogSnapshotChunksResponse)(nil),    // 57: maxshot.provider_sync.v1.StreamCatalogSnapshotChunksResponse
+	(*GatewayPublicKeyItem)(nil),                   // 58: maxshot.provider_sync.v1.GatewayPublicKeyItem
+	(*SyncGatewayPublicKeysRequest)(nil),           // 59: maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest
+	(*ActiveGatewayRoleKey)(nil),                   // 60: maxshot.provider_sync.v1.ActiveGatewayRoleKey
+	(*SyncGatewayPublicKeysResponse)(nil),          // 61: maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse
+	(*EncryptedCredentialItem)(nil),                // 62: maxshot.provider_sync.v1.EncryptedCredentialItem
+	(*SyncEncryptedCredentialsRequest)(nil),        // 63: maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest
+	(*SyncEncryptedCredentialsResponse)(nil),       // 64: maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse
+	(*LatencyHistogramBucket)(nil),                 // 65: maxshot.provider_sync.v1.LatencyHistogramBucket
+	(*OfferingWindowMetric)(nil),                   // 66: maxshot.provider_sync.v1.OfferingWindowMetric
+	(*ReportOfferingMetricsRequest)(nil),           // 67: maxshot.provider_sync.v1.ReportOfferingMetricsRequest
+	(*ReportOfferingMetricsResponse)(nil),          // 68: maxshot.provider_sync.v1.ReportOfferingMetricsResponse
+	(*ProviderStatementEntry)(nil),                 // 69: maxshot.provider_sync.v1.ProviderStatementEntry
+	(*SyncProviderStatementsRequest)(nil),          // 70: maxshot.provider_sync.v1.SyncProviderStatementsRequest
+	(*SyncProviderStatementsResponse)(nil),         // 71: maxshot.provider_sync.v1.SyncProviderStatementsResponse
+	(*AttemptSettlementRecord)(nil),                // 72: maxshot.provider_sync.v1.AttemptSettlementRecord
+	(*ListOfferingAttemptRecordsRequest)(nil),      // 73: maxshot.provider_sync.v1.ListOfferingAttemptRecordsRequest
+	(*ListOfferingAttemptRecordsResponse)(nil),     // 74: maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse
+	(*ApplyProviderDisputeAdjustmentRequest)(nil),  // 75: maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentRequest
+	(*ApplyProviderDisputeAdjustmentResponse)(nil), // 76: maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentResponse
+	(*v1.KeyValueAttribute)(nil),                   // 77: maxshot.common.v1.KeyValueAttribute
+	(*v1.BudgetPeriodRule)(nil),                    // 78: maxshot.common.v1.BudgetPeriodRule
+	(v1.Modality)(0),                               // 79: maxshot.common.v1.Modality
+	(v1.ModelTier)(0),                              // 80: maxshot.common.v1.ModelTier
+	(v1.CustomerChargeMode)(0),                     // 81: maxshot.common.v1.CustomerChargeMode
+	(*v1.CursorPageRequest)(nil),                   // 82: maxshot.common.v1.CursorPageRequest
+	(*v1.CursorPageResponse)(nil),                  // 83: maxshot.common.v1.CursorPageResponse
 }
 var file_maxshot_provider_sync_v1_provider_sync_proto_depIdxs = []int32{
-	10, // 0: maxshot.provider_sync.v1.MediaPricingFormula.formula_kind:type_name -> maxshot.provider_sync.v1.MediaPricingFormulaKind
-	12, // 1: maxshot.provider_sync.v1.MediaPricingFormula.resolution_entries:type_name -> maxshot.provider_sync.v1.MediaResolutionPriceEntry
-	69, // 2: maxshot.provider_sync.v1.RateCondition.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
-	7,  // 3: maxshot.provider_sync.v1.RateComponent.kind:type_name -> maxshot.provider_sync.v1.BillingComponentKind
-	8,  // 4: maxshot.provider_sync.v1.RateComponent.unit:type_name -> maxshot.provider_sync.v1.BillingUnit
-	14, // 5: maxshot.provider_sync.v1.RateComponent.condition:type_name -> maxshot.provider_sync.v1.RateCondition
-	15, // 6: maxshot.provider_sync.v1.RateCard.base_components:type_name -> maxshot.provider_sync.v1.RateComponent
-	15, // 7: maxshot.provider_sync.v1.RateCard.conditional_overrides:type_name -> maxshot.provider_sync.v1.RateComponent
-	13, // 8: maxshot.provider_sync.v1.RateCard.media_pricing_formula:type_name -> maxshot.provider_sync.v1.MediaPricingFormula
+	12, // 0: maxshot.provider_sync.v1.MediaPricingFormula.formula_kind:type_name -> maxshot.provider_sync.v1.MediaPricingFormulaKind
+	14, // 1: maxshot.provider_sync.v1.MediaPricingFormula.resolution_entries:type_name -> maxshot.provider_sync.v1.MediaResolutionPriceEntry
+	77, // 2: maxshot.provider_sync.v1.RateCondition.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
+	9,  // 3: maxshot.provider_sync.v1.RateComponent.kind:type_name -> maxshot.provider_sync.v1.BillingComponentKind
+	10, // 4: maxshot.provider_sync.v1.RateComponent.unit:type_name -> maxshot.provider_sync.v1.BillingUnit
+	16, // 5: maxshot.provider_sync.v1.RateComponent.condition:type_name -> maxshot.provider_sync.v1.RateCondition
+	17, // 6: maxshot.provider_sync.v1.RateCard.base_components:type_name -> maxshot.provider_sync.v1.RateComponent
+	17, // 7: maxshot.provider_sync.v1.RateCard.conditional_overrides:type_name -> maxshot.provider_sync.v1.RateComponent
+	15, // 8: maxshot.provider_sync.v1.RateCard.media_pricing_formula:type_name -> maxshot.provider_sync.v1.MediaPricingFormula
 	0,  // 9: maxshot.provider_sync.v1.ProviderRecord.route_type:type_name -> maxshot.provider_sync.v1.RouteType
-	70, // 10: maxshot.provider_sync.v1.ProviderRecord.budget_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
-	71, // 11: maxshot.provider_sync.v1.CatalogDefinition.modality:type_name -> maxshot.common.v1.Modality
-	20, // 12: maxshot.provider_sync.v1.MediaModelCapabilitySpec.defaults:type_name -> maxshot.provider_sync.v1.MediaDefaultParameters
-	19, // 13: maxshot.provider_sync.v1.MediaModelCapabilitySpec.reference_image_count:type_name -> maxshot.provider_sync.v1.IntRange
-	21, // 14: maxshot.provider_sync.v1.MediaModelCapabilitySpec.image_input_constraint:type_name -> maxshot.provider_sync.v1.MediaInputConstraint
-	21, // 15: maxshot.provider_sync.v1.MediaModelCapabilitySpec.video_input_constraint:type_name -> maxshot.provider_sync.v1.MediaInputConstraint
-	21, // 16: maxshot.provider_sync.v1.MediaModelCapabilitySpec.audio_input_constraint:type_name -> maxshot.provider_sync.v1.MediaInputConstraint
-	22, // 17: maxshot.provider_sync.v1.MediaModelCapabilitySpec.provider_options:type_name -> maxshot.provider_sync.v1.MediaProviderOptionDescriptor
-	71, // 18: maxshot.provider_sync.v1.CustomerModelRecord.modality:type_name -> maxshot.common.v1.Modality
-	72, // 19: maxshot.provider_sync.v1.CustomerModelRecord.tier:type_name -> maxshot.common.v1.ModelTier
-	23, // 20: maxshot.provider_sync.v1.CustomerModelRecord.media_capability:type_name -> maxshot.provider_sync.v1.MediaModelCapabilitySpec
-	24, // 21: maxshot.provider_sync.v1.CustomerModelRecord.media_safety_policy:type_name -> maxshot.provider_sync.v1.MediaSafetyPolicy
-	1,  // 22: maxshot.provider_sync.v1.OfferingRecord.admission_status:type_name -> maxshot.provider_sync.v1.AdmissionStatus
-	2,  // 23: maxshot.provider_sync.v1.OfferingRecord.availability_status:type_name -> maxshot.provider_sync.v1.AvailabilityStatus
-	16, // 24: maxshot.provider_sync.v1.OfferingRecord.provider_cost_card:type_name -> maxshot.provider_sync.v1.RateCard
-	16, // 25: maxshot.provider_sync.v1.OfferingRecord.customer_rate_card:type_name -> maxshot.provider_sync.v1.RateCard
-	29, // 26: maxshot.provider_sync.v1.OfferingRecord.observed_performance:type_name -> maxshot.provider_sync.v1.ObservedPerformanceSummary
-	73, // 27: maxshot.provider_sync.v1.OfferingRecord.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
-	25, // 28: maxshot.provider_sync.v1.OfferingRecord.mandatory_reasoning_policy:type_name -> maxshot.provider_sync.v1.MandatoryReasoningPolicy
-	26, // 29: maxshot.provider_sync.v1.OfferingRecord.server_tools:type_name -> maxshot.provider_sync.v1.ServerToolConfig
-	27, // 30: maxshot.provider_sync.v1.OfferingRecord.media_offering_spec:type_name -> maxshot.provider_sync.v1.MediaOfferingSpec
-	71, // 31: maxshot.provider_sync.v1.TierGroupRecord.modality:type_name -> maxshot.common.v1.Modality
-	72, // 32: maxshot.provider_sync.v1.TierGroupRecord.target_tier:type_name -> maxshot.common.v1.ModelTier
-	71, // 33: maxshot.provider_sync.v1.SourceGroupRecord.modality:type_name -> maxshot.common.v1.Modality
-	71, // 34: maxshot.provider_sync.v1.ModelTierOverrideRecord.modality:type_name -> maxshot.common.v1.Modality
-	72, // 35: maxshot.provider_sync.v1.ModelTierOverrideRecord.override_tier:type_name -> maxshot.common.v1.ModelTier
-	34, // 36: maxshot.provider_sync.v1.CurationConfig.chat_models:type_name -> maxshot.provider_sync.v1.CuratedModelItem
-	34, // 37: maxshot.provider_sync.v1.CurationConfig.studio_image_models:type_name -> maxshot.provider_sync.v1.CuratedModelItem
-	34, // 38: maxshot.provider_sync.v1.CurationConfig.studio_video_models:type_name -> maxshot.provider_sync.v1.CuratedModelItem
-	3,  // 39: maxshot.provider_sync.v1.AutoPoolEntry.task_labels:type_name -> maxshot.provider_sync.v1.AutoTaskLabel
-	70, // 40: maxshot.provider_sync.v1.BudgetPolicy.platform_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
-	70, // 41: maxshot.provider_sync.v1.BudgetPolicy.default_supplier_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
-	70, // 42: maxshot.provider_sync.v1.BudgetPolicy.business_total_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
-	70, // 43: maxshot.provider_sync.v1.BudgetPolicy.business_chat_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
-	70, // 44: maxshot.provider_sync.v1.BudgetPolicy.business_studio_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
-	71, // 45: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog.modality:type_name -> maxshot.common.v1.Modality
-	38, // 46: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog.models:type_name -> maxshot.provider_sync.v1.OpenRouterPublicMediaModel
-	39, // 47: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog.issues:type_name -> maxshot.provider_sync.v1.OpenRouterPublicMediaIssue
-	18, // 48: maxshot.provider_sync.v1.CatalogSnapshot.catalogs:type_name -> maxshot.provider_sync.v1.CatalogDefinition
-	17, // 49: maxshot.provider_sync.v1.CatalogSnapshot.providers:type_name -> maxshot.provider_sync.v1.ProviderRecord
-	28, // 50: maxshot.provider_sync.v1.CatalogSnapshot.models:type_name -> maxshot.provider_sync.v1.CustomerModelRecord
-	30, // 51: maxshot.provider_sync.v1.CatalogSnapshot.offerings:type_name -> maxshot.provider_sync.v1.OfferingRecord
-	31, // 52: maxshot.provider_sync.v1.CatalogSnapshot.tier_groups:type_name -> maxshot.provider_sync.v1.TierGroupRecord
-	35, // 53: maxshot.provider_sync.v1.CatalogSnapshot.curation:type_name -> maxshot.provider_sync.v1.CurationConfig
-	36, // 54: maxshot.provider_sync.v1.CatalogSnapshot.auto_pool:type_name -> maxshot.provider_sync.v1.AutoPoolEntry
-	37, // 55: maxshot.provider_sync.v1.CatalogSnapshot.budget_policy:type_name -> maxshot.provider_sync.v1.BudgetPolicy
-	32, // 56: maxshot.provider_sync.v1.CatalogSnapshot.source_groups:type_name -> maxshot.provider_sync.v1.SourceGroupRecord
-	33, // 57: maxshot.provider_sync.v1.CatalogSnapshot.model_tier_overrides:type_name -> maxshot.provider_sync.v1.ModelTierOverrideRecord
-	40, // 58: maxshot.provider_sync.v1.CatalogSnapshot.openrouter_public_media_catalogs:type_name -> maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog
-	4,  // 59: maxshot.provider_sync.v1.WatchSyncEventsResponse.event_kind:type_name -> maxshot.provider_sync.v1.SyncEventKind
-	41, // 60: maxshot.provider_sync.v1.GetCatalogSnapshotResponse.snapshot:type_name -> maxshot.provider_sync.v1.CatalogSnapshot
-	6,  // 61: maxshot.provider_sync.v1.GatewayPublicKeyItem.algorithm:type_name -> maxshot.provider_sync.v1.PublicKeyAlgorithm
-	11, // 62: maxshot.provider_sync.v1.GatewayPublicKeyItem.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
-	50, // 63: maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest.keys:type_name -> maxshot.provider_sync.v1.GatewayPublicKeyItem
-	11, // 64: maxshot.provider_sync.v1.ActiveGatewayRoleKey.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
-	52, // 65: maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse.active_role_keys:type_name -> maxshot.provider_sync.v1.ActiveGatewayRoleKey
-	5,  // 66: maxshot.provider_sync.v1.EncryptedCredentialItem.status:type_name -> maxshot.provider_sync.v1.CredentialStatus
-	11, // 67: maxshot.provider_sync.v1.EncryptedCredentialItem.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
-	11, // 68: maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
-	54, // 69: maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse.credentials:type_name -> maxshot.provider_sync.v1.EncryptedCredentialItem
-	11, // 70: maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
-	57, // 71: maxshot.provider_sync.v1.OfferingWindowMetric.latency_histogram:type_name -> maxshot.provider_sync.v1.LatencyHistogramBucket
-	58, // 72: maxshot.provider_sync.v1.ReportOfferingMetricsRequest.metrics:type_name -> maxshot.provider_sync.v1.OfferingWindowMetric
-	9,  // 73: maxshot.provider_sync.v1.ProviderStatementEntry.kind:type_name -> maxshot.provider_sync.v1.StatementEntryKind
-	61, // 74: maxshot.provider_sync.v1.SyncProviderStatementsRequest.entries:type_name -> maxshot.provider_sync.v1.ProviderStatementEntry
-	69, // 75: maxshot.provider_sync.v1.AttemptSettlementRecord.verified_usage_units:type_name -> maxshot.common.v1.KeyValueAttribute
-	74, // 76: maxshot.provider_sync.v1.ListOfferingAttemptRecordsRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	64, // 77: maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse.records:type_name -> maxshot.provider_sync.v1.AttemptSettlementRecord
-	75, // 78: maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	42, // 79: maxshot.provider_sync.v1.ProviderSyncService.WatchSyncEvents:input_type -> maxshot.provider_sync.v1.WatchSyncEventsRequest
-	44, // 80: maxshot.provider_sync.v1.ProviderSyncService.ReportNodeSyncState:input_type -> maxshot.provider_sync.v1.ReportNodeSyncStateRequest
-	46, // 81: maxshot.provider_sync.v1.ProviderSyncService.GetCatalogSnapshot:input_type -> maxshot.provider_sync.v1.GetCatalogSnapshotRequest
-	48, // 82: maxshot.provider_sync.v1.ProviderSyncService.StreamCatalogSnapshotChunks:input_type -> maxshot.provider_sync.v1.StreamCatalogSnapshotChunksRequest
-	51, // 83: maxshot.provider_sync.v1.ProviderSyncService.SyncGatewayPublicKeys:input_type -> maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest
-	55, // 84: maxshot.provider_sync.v1.ProviderSyncService.SyncEncryptedCredentials:input_type -> maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest
-	59, // 85: maxshot.provider_sync.v1.ProviderSyncService.ReportOfferingMetrics:input_type -> maxshot.provider_sync.v1.ReportOfferingMetricsRequest
-	62, // 86: maxshot.provider_sync.v1.ProviderSyncService.SyncProviderStatements:input_type -> maxshot.provider_sync.v1.SyncProviderStatementsRequest
-	65, // 87: maxshot.provider_sync.v1.GatewayReconciliationService.ListOfferingAttemptRecords:input_type -> maxshot.provider_sync.v1.ListOfferingAttemptRecordsRequest
-	67, // 88: maxshot.provider_sync.v1.GatewayReconciliationService.ApplyProviderDisputeAdjustment:input_type -> maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentRequest
-	43, // 89: maxshot.provider_sync.v1.ProviderSyncService.WatchSyncEvents:output_type -> maxshot.provider_sync.v1.WatchSyncEventsResponse
-	45, // 90: maxshot.provider_sync.v1.ProviderSyncService.ReportNodeSyncState:output_type -> maxshot.provider_sync.v1.ReportNodeSyncStateResponse
-	47, // 91: maxshot.provider_sync.v1.ProviderSyncService.GetCatalogSnapshot:output_type -> maxshot.provider_sync.v1.GetCatalogSnapshotResponse
-	49, // 92: maxshot.provider_sync.v1.ProviderSyncService.StreamCatalogSnapshotChunks:output_type -> maxshot.provider_sync.v1.StreamCatalogSnapshotChunksResponse
-	53, // 93: maxshot.provider_sync.v1.ProviderSyncService.SyncGatewayPublicKeys:output_type -> maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse
-	56, // 94: maxshot.provider_sync.v1.ProviderSyncService.SyncEncryptedCredentials:output_type -> maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse
-	60, // 95: maxshot.provider_sync.v1.ProviderSyncService.ReportOfferingMetrics:output_type -> maxshot.provider_sync.v1.ReportOfferingMetricsResponse
-	63, // 96: maxshot.provider_sync.v1.ProviderSyncService.SyncProviderStatements:output_type -> maxshot.provider_sync.v1.SyncProviderStatementsResponse
-	66, // 97: maxshot.provider_sync.v1.GatewayReconciliationService.ListOfferingAttemptRecords:output_type -> maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse
-	68, // 98: maxshot.provider_sync.v1.GatewayReconciliationService.ApplyProviderDisputeAdjustment:output_type -> maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentResponse
-	89, // [89:99] is the sub-list for method output_type
-	79, // [79:89] is the sub-list for method input_type
-	79, // [79:79] is the sub-list for extension type_name
-	79, // [79:79] is the sub-list for extension extendee
-	0,  // [0:79] is the sub-list for field type_name
+	78, // 10: maxshot.provider_sync.v1.ProviderRecord.budget_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
+	79, // 11: maxshot.provider_sync.v1.CatalogDefinition.modality:type_name -> maxshot.common.v1.Modality
+	22, // 12: maxshot.provider_sync.v1.MediaModelCapabilitySpec.defaults:type_name -> maxshot.provider_sync.v1.MediaDefaultParameters
+	21, // 13: maxshot.provider_sync.v1.MediaModelCapabilitySpec.reference_image_count:type_name -> maxshot.provider_sync.v1.IntRange
+	23, // 14: maxshot.provider_sync.v1.MediaModelCapabilitySpec.image_input_constraint:type_name -> maxshot.provider_sync.v1.MediaInputConstraint
+	23, // 15: maxshot.provider_sync.v1.MediaModelCapabilitySpec.video_input_constraint:type_name -> maxshot.provider_sync.v1.MediaInputConstraint
+	23, // 16: maxshot.provider_sync.v1.MediaModelCapabilitySpec.audio_input_constraint:type_name -> maxshot.provider_sync.v1.MediaInputConstraint
+	24, // 17: maxshot.provider_sync.v1.MediaModelCapabilitySpec.provider_options:type_name -> maxshot.provider_sync.v1.MediaProviderOptionDescriptor
+	79, // 18: maxshot.provider_sync.v1.CustomerModelRecord.modality:type_name -> maxshot.common.v1.Modality
+	80, // 19: maxshot.provider_sync.v1.CustomerModelRecord.tier:type_name -> maxshot.common.v1.ModelTier
+	25, // 20: maxshot.provider_sync.v1.CustomerModelRecord.media_capability:type_name -> maxshot.provider_sync.v1.MediaModelCapabilitySpec
+	26, // 21: maxshot.provider_sync.v1.CustomerModelRecord.media_safety_policy:type_name -> maxshot.provider_sync.v1.MediaSafetyPolicy
+	18, // 22: maxshot.provider_sync.v1.DynamicUpstreamRoutingPolicy.max_price_card:type_name -> maxshot.provider_sync.v1.RateCard
+	1,  // 23: maxshot.provider_sync.v1.OfferingRecord.admission_status:type_name -> maxshot.provider_sync.v1.AdmissionStatus
+	2,  // 24: maxshot.provider_sync.v1.OfferingRecord.availability_status:type_name -> maxshot.provider_sync.v1.AvailabilityStatus
+	18, // 25: maxshot.provider_sync.v1.OfferingRecord.provider_cost_card:type_name -> maxshot.provider_sync.v1.RateCard
+	18, // 26: maxshot.provider_sync.v1.OfferingRecord.customer_rate_card:type_name -> maxshot.provider_sync.v1.RateCard
+	31, // 27: maxshot.provider_sync.v1.OfferingRecord.observed_performance:type_name -> maxshot.provider_sync.v1.ObservedPerformanceSummary
+	81, // 28: maxshot.provider_sync.v1.OfferingRecord.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
+	27, // 29: maxshot.provider_sync.v1.OfferingRecord.mandatory_reasoning_policy:type_name -> maxshot.provider_sync.v1.MandatoryReasoningPolicy
+	28, // 30: maxshot.provider_sync.v1.OfferingRecord.server_tools:type_name -> maxshot.provider_sync.v1.ServerToolConfig
+	29, // 31: maxshot.provider_sync.v1.OfferingRecord.media_offering_spec:type_name -> maxshot.provider_sync.v1.MediaOfferingSpec
+	32, // 32: maxshot.provider_sync.v1.OfferingRecord.dynamic_routing_policy:type_name -> maxshot.provider_sync.v1.DynamicUpstreamRoutingPolicy
+	5,  // 33: maxshot.provider_sync.v1.OfferingRecord.pricing_source_kind:type_name -> maxshot.provider_sync.v1.PricingSourceKind
+	77, // 34: maxshot.provider_sync.v1.MediaTierReferenceTask.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
+	6,  // 35: maxshot.provider_sync.v1.TierMemberEvidence.basis:type_name -> maxshot.provider_sync.v1.TierAssignmentBasis
+	79, // 36: maxshot.provider_sync.v1.TierGroupRecord.modality:type_name -> maxshot.common.v1.Modality
+	80, // 37: maxshot.provider_sync.v1.TierGroupRecord.target_tier:type_name -> maxshot.common.v1.ModelTier
+	35, // 38: maxshot.provider_sync.v1.TierGroupRecord.member_evidences:type_name -> maxshot.provider_sync.v1.TierMemberEvidence
+	34, // 39: maxshot.provider_sync.v1.TierGroupRecord.media_reference_task:type_name -> maxshot.provider_sync.v1.MediaTierReferenceTask
+	79, // 40: maxshot.provider_sync.v1.SourceGroupRecord.modality:type_name -> maxshot.common.v1.Modality
+	79, // 41: maxshot.provider_sync.v1.ModelTierOverrideRecord.modality:type_name -> maxshot.common.v1.Modality
+	80, // 42: maxshot.provider_sync.v1.ModelTierOverrideRecord.override_tier:type_name -> maxshot.common.v1.ModelTier
+	39, // 43: maxshot.provider_sync.v1.CurationConfig.chat_models:type_name -> maxshot.provider_sync.v1.CuratedModelItem
+	39, // 44: maxshot.provider_sync.v1.CurationConfig.studio_image_models:type_name -> maxshot.provider_sync.v1.CuratedModelItem
+	39, // 45: maxshot.provider_sync.v1.CurationConfig.studio_video_models:type_name -> maxshot.provider_sync.v1.CuratedModelItem
+	3,  // 46: maxshot.provider_sync.v1.AutoPoolEntry.task_labels:type_name -> maxshot.provider_sync.v1.AutoTaskLabel
+	78, // 47: maxshot.provider_sync.v1.BudgetPolicy.platform_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
+	78, // 48: maxshot.provider_sync.v1.BudgetPolicy.default_supplier_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
+	78, // 49: maxshot.provider_sync.v1.BudgetPolicy.business_total_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
+	78, // 50: maxshot.provider_sync.v1.BudgetPolicy.business_chat_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
+	78, // 51: maxshot.provider_sync.v1.BudgetPolicy.business_studio_periods:type_name -> maxshot.common.v1.BudgetPeriodRule
+	79, // 52: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog.modality:type_name -> maxshot.common.v1.Modality
+	43, // 53: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog.models:type_name -> maxshot.provider_sync.v1.OpenRouterPublicMediaModel
+	44, // 54: maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog.issues:type_name -> maxshot.provider_sync.v1.OpenRouterPublicMediaIssue
+	20, // 55: maxshot.provider_sync.v1.CatalogSnapshot.catalogs:type_name -> maxshot.provider_sync.v1.CatalogDefinition
+	19, // 56: maxshot.provider_sync.v1.CatalogSnapshot.providers:type_name -> maxshot.provider_sync.v1.ProviderRecord
+	30, // 57: maxshot.provider_sync.v1.CatalogSnapshot.models:type_name -> maxshot.provider_sync.v1.CustomerModelRecord
+	33, // 58: maxshot.provider_sync.v1.CatalogSnapshot.offerings:type_name -> maxshot.provider_sync.v1.OfferingRecord
+	36, // 59: maxshot.provider_sync.v1.CatalogSnapshot.tier_groups:type_name -> maxshot.provider_sync.v1.TierGroupRecord
+	40, // 60: maxshot.provider_sync.v1.CatalogSnapshot.curation:type_name -> maxshot.provider_sync.v1.CurationConfig
+	41, // 61: maxshot.provider_sync.v1.CatalogSnapshot.auto_pool:type_name -> maxshot.provider_sync.v1.AutoPoolEntry
+	42, // 62: maxshot.provider_sync.v1.CatalogSnapshot.budget_policy:type_name -> maxshot.provider_sync.v1.BudgetPolicy
+	37, // 63: maxshot.provider_sync.v1.CatalogSnapshot.source_groups:type_name -> maxshot.provider_sync.v1.SourceGroupRecord
+	38, // 64: maxshot.provider_sync.v1.CatalogSnapshot.model_tier_overrides:type_name -> maxshot.provider_sync.v1.ModelTierOverrideRecord
+	45, // 65: maxshot.provider_sync.v1.CatalogSnapshot.openrouter_public_media_catalogs:type_name -> maxshot.provider_sync.v1.OpenRouterPublicMediaCatalog
+	47, // 66: maxshot.provider_sync.v1.GetPriceFreshnessSnapshotResponse.items:type_name -> maxshot.provider_sync.v1.OfferingPriceFreshness
+	4,  // 67: maxshot.provider_sync.v1.WatchSyncEventsResponse.event_kind:type_name -> maxshot.provider_sync.v1.SyncEventKind
+	46, // 68: maxshot.provider_sync.v1.GetCatalogSnapshotResponse.snapshot:type_name -> maxshot.provider_sync.v1.CatalogSnapshot
+	8,  // 69: maxshot.provider_sync.v1.GatewayPublicKeyItem.algorithm:type_name -> maxshot.provider_sync.v1.PublicKeyAlgorithm
+	13, // 70: maxshot.provider_sync.v1.GatewayPublicKeyItem.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
+	58, // 71: maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest.keys:type_name -> maxshot.provider_sync.v1.GatewayPublicKeyItem
+	13, // 72: maxshot.provider_sync.v1.ActiveGatewayRoleKey.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
+	60, // 73: maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse.active_role_keys:type_name -> maxshot.provider_sync.v1.ActiveGatewayRoleKey
+	7,  // 74: maxshot.provider_sync.v1.EncryptedCredentialItem.status:type_name -> maxshot.provider_sync.v1.CredentialStatus
+	13, // 75: maxshot.provider_sync.v1.EncryptedCredentialItem.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
+	13, // 76: maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
+	62, // 77: maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse.credentials:type_name -> maxshot.provider_sync.v1.EncryptedCredentialItem
+	13, // 78: maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse.recipient_role:type_name -> maxshot.provider_sync.v1.CredentialRecipientRole
+	65, // 79: maxshot.provider_sync.v1.OfferingWindowMetric.latency_histogram:type_name -> maxshot.provider_sync.v1.LatencyHistogramBucket
+	66, // 80: maxshot.provider_sync.v1.ReportOfferingMetricsRequest.metrics:type_name -> maxshot.provider_sync.v1.OfferingWindowMetric
+	11, // 81: maxshot.provider_sync.v1.ProviderStatementEntry.kind:type_name -> maxshot.provider_sync.v1.StatementEntryKind
+	69, // 82: maxshot.provider_sync.v1.SyncProviderStatementsRequest.entries:type_name -> maxshot.provider_sync.v1.ProviderStatementEntry
+	77, // 83: maxshot.provider_sync.v1.AttemptSettlementRecord.verified_usage_units:type_name -> maxshot.common.v1.KeyValueAttribute
+	82, // 84: maxshot.provider_sync.v1.ListOfferingAttemptRecordsRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	72, // 85: maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse.records:type_name -> maxshot.provider_sync.v1.AttemptSettlementRecord
+	83, // 86: maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	50, // 87: maxshot.provider_sync.v1.ProviderSyncService.WatchSyncEvents:input_type -> maxshot.provider_sync.v1.WatchSyncEventsRequest
+	52, // 88: maxshot.provider_sync.v1.ProviderSyncService.ReportNodeSyncState:input_type -> maxshot.provider_sync.v1.ReportNodeSyncStateRequest
+	54, // 89: maxshot.provider_sync.v1.ProviderSyncService.GetCatalogSnapshot:input_type -> maxshot.provider_sync.v1.GetCatalogSnapshotRequest
+	56, // 90: maxshot.provider_sync.v1.ProviderSyncService.StreamCatalogSnapshotChunks:input_type -> maxshot.provider_sync.v1.StreamCatalogSnapshotChunksRequest
+	59, // 91: maxshot.provider_sync.v1.ProviderSyncService.SyncGatewayPublicKeys:input_type -> maxshot.provider_sync.v1.SyncGatewayPublicKeysRequest
+	63, // 92: maxshot.provider_sync.v1.ProviderSyncService.SyncEncryptedCredentials:input_type -> maxshot.provider_sync.v1.SyncEncryptedCredentialsRequest
+	48, // 93: maxshot.provider_sync.v1.ProviderSyncService.GetPriceFreshnessSnapshot:input_type -> maxshot.provider_sync.v1.GetPriceFreshnessSnapshotRequest
+	67, // 94: maxshot.provider_sync.v1.ProviderSyncService.ReportOfferingMetrics:input_type -> maxshot.provider_sync.v1.ReportOfferingMetricsRequest
+	70, // 95: maxshot.provider_sync.v1.ProviderSyncService.SyncProviderStatements:input_type -> maxshot.provider_sync.v1.SyncProviderStatementsRequest
+	73, // 96: maxshot.provider_sync.v1.GatewayReconciliationService.ListOfferingAttemptRecords:input_type -> maxshot.provider_sync.v1.ListOfferingAttemptRecordsRequest
+	75, // 97: maxshot.provider_sync.v1.GatewayReconciliationService.ApplyProviderDisputeAdjustment:input_type -> maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentRequest
+	51, // 98: maxshot.provider_sync.v1.ProviderSyncService.WatchSyncEvents:output_type -> maxshot.provider_sync.v1.WatchSyncEventsResponse
+	53, // 99: maxshot.provider_sync.v1.ProviderSyncService.ReportNodeSyncState:output_type -> maxshot.provider_sync.v1.ReportNodeSyncStateResponse
+	55, // 100: maxshot.provider_sync.v1.ProviderSyncService.GetCatalogSnapshot:output_type -> maxshot.provider_sync.v1.GetCatalogSnapshotResponse
+	57, // 101: maxshot.provider_sync.v1.ProviderSyncService.StreamCatalogSnapshotChunks:output_type -> maxshot.provider_sync.v1.StreamCatalogSnapshotChunksResponse
+	61, // 102: maxshot.provider_sync.v1.ProviderSyncService.SyncGatewayPublicKeys:output_type -> maxshot.provider_sync.v1.SyncGatewayPublicKeysResponse
+	64, // 103: maxshot.provider_sync.v1.ProviderSyncService.SyncEncryptedCredentials:output_type -> maxshot.provider_sync.v1.SyncEncryptedCredentialsResponse
+	49, // 104: maxshot.provider_sync.v1.ProviderSyncService.GetPriceFreshnessSnapshot:output_type -> maxshot.provider_sync.v1.GetPriceFreshnessSnapshotResponse
+	68, // 105: maxshot.provider_sync.v1.ProviderSyncService.ReportOfferingMetrics:output_type -> maxshot.provider_sync.v1.ReportOfferingMetricsResponse
+	71, // 106: maxshot.provider_sync.v1.ProviderSyncService.SyncProviderStatements:output_type -> maxshot.provider_sync.v1.SyncProviderStatementsResponse
+	74, // 107: maxshot.provider_sync.v1.GatewayReconciliationService.ListOfferingAttemptRecords:output_type -> maxshot.provider_sync.v1.ListOfferingAttemptRecordsResponse
+	76, // 108: maxshot.provider_sync.v1.GatewayReconciliationService.ApplyProviderDisputeAdjustment:output_type -> maxshot.provider_sync.v1.ApplyProviderDisputeAdjustmentResponse
+	98, // [98:109] is the sub-list for method output_type
+	87, // [87:98] is the sub-list for method input_type
+	87, // [87:87] is the sub-list for extension type_name
+	87, // [87:87] is the sub-list for extension extendee
+	0,  // [0:87] is the sub-list for field type_name
 }
 
 func init() { file_maxshot_provider_sync_v1_provider_sync_proto_init() }
@@ -6574,19 +7451,31 @@ func file_maxshot_provider_sync_v1_provider_sync_proto_init() {
 	if File_maxshot_provider_sync_v1_provider_sync_proto != nil {
 		return
 	}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[16].OneofWrappers = []any{}
 	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[18].OneofWrappers = []any{}
-	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[33].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[19].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[21].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[22].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[25].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[26].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[32].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[36].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[37].OneofWrappers = []any{}
 	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[38].OneofWrappers = []any{}
-	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[42].OneofWrappers = []any{}
-	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[43].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[39].OneofWrappers = []any{}
 	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[44].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[48].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[49].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[50].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[61].OneofWrappers = []any{}
+	file_maxshot_provider_sync_v1_provider_sync_proto_msgTypes[62].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc), len(file_maxshot_provider_sync_v1_provider_sync_proto_rawDesc)),
-			NumEnums:      12,
-			NumMessages:   57,
+			NumEnums:      14,
+			NumMessages:   63,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

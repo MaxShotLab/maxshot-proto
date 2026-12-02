@@ -400,6 +400,57 @@ export function uncertainResolutionActionToJSON(object: UncertainResolutionActio
   }
 }
 
+export enum FreeQuotaBypassReason {
+  FREE_QUOTA_BYPASS_REASON_UNSPECIFIED = 0,
+  FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED = 1,
+  FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING = 2,
+  FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING = 3,
+  FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED = 4,
+  UNRECOGNIZED = -1,
+}
+
+export function freeQuotaBypassReasonFromJSON(object: any): FreeQuotaBypassReason {
+  switch (object) {
+    case 0:
+    case "FREE_QUOTA_BYPASS_REASON_UNSPECIFIED":
+      return FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_UNSPECIFIED;
+    case 1:
+    case "FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED":
+      return FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED;
+    case 2:
+    case "FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING":
+      return FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING;
+    case 3:
+    case "FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING":
+      return FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING;
+    case 4:
+    case "FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED":
+      return FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FreeQuotaBypassReason.UNRECOGNIZED;
+  }
+}
+
+export function freeQuotaBypassReasonToJSON(object: FreeQuotaBypassReason): string {
+  switch (object) {
+    case FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_UNSPECIFIED:
+      return "FREE_QUOTA_BYPASS_REASON_UNSPECIFIED";
+    case FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED:
+      return "FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED";
+    case FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING:
+      return "FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING";
+    case FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING:
+      return "FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING";
+    case FreeQuotaBypassReason.FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED:
+      return "FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED";
+    case FreeQuotaBypassReason.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** Execution-side observations never imply permission to resend an upstream request. */
 export enum AttemptDispatchState {
   ATTEMPT_DISPATCH_STATE_UNSPECIFIED = 0,
@@ -841,6 +892,7 @@ export interface PreviewQuoteResponse {
   windows: FundingWindowStatus[];
   keyGrossWindow?: KeyGrossWindowStatus | undefined;
   mediaSharesSubscriptionWindows: boolean;
+  freeQuotaBypassReason?: FreeQuotaBypassReason | undefined;
 }
 
 export interface AuthorizeAndHoldRequest {
@@ -1135,6 +1187,7 @@ export interface GetBillingCatalogStateResponse {
   activeCatalogVersion: string;
   frozenRouting: boolean;
   frozenAllowedOfferingIds: string[];
+  activePriceFreshnessRevision?: string | undefined;
 }
 
 export interface RegisterAccountRequest {
@@ -5863,6 +5916,7 @@ function createBasePreviewQuoteResponse(): PreviewQuoteResponse {
     windows: [],
     keyGrossWindow: undefined,
     mediaSharesSubscriptionWindows: false,
+    freeQuotaBypassReason: undefined,
   };
 }
 
@@ -5960,6 +6014,9 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
     }
     if (message.mediaSharesSubscriptionWindows !== false) {
       writer.uint32(200).bool(message.mediaSharesSubscriptionWindows);
+    }
+    if (message.freeQuotaBypassReason !== undefined) {
+      writer.uint32(208).int32(message.freeQuotaBypassReason);
     }
     return writer;
   },
@@ -6177,6 +6234,14 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
             message.mediaSharesSubscriptionWindows = reader.bool();
             continue;
           }
+          case 26: {
+            if (tag !== 208) {
+              break;
+            }
+
+            message.freeQuotaBypassReason = reader.int32() as any;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6308,6 +6373,11 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
         : isSet(object.media_shares_subscription_windows)
         ? globalThis.Boolean(object.media_shares_subscription_windows)
         : false,
+      freeQuotaBypassReason: isSet(object.freeQuotaBypassReason)
+        ? freeQuotaBypassReasonFromJSON(object.freeQuotaBypassReason)
+        : isSet(object.free_quota_bypass_reason)
+        ? freeQuotaBypassReasonFromJSON(object.free_quota_bypass_reason)
+        : undefined,
     };
   },
 
@@ -6388,6 +6458,9 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
     if (message.mediaSharesSubscriptionWindows !== false) {
       obj.mediaSharesSubscriptionWindows = message.mediaSharesSubscriptionWindows;
     }
+    if (message.freeQuotaBypassReason !== undefined) {
+      obj.freeQuotaBypassReason = freeQuotaBypassReasonToJSON(message.freeQuotaBypassReason);
+    }
     return obj;
   },
 
@@ -6440,6 +6513,7 @@ export const PreviewQuoteResponse: MessageFns<PreviewQuoteResponse> = {
       ? KeyGrossWindowStatus.fromPartial(object.keyGrossWindow)
       : undefined;
     message.mediaSharesSubscriptionWindows = object.mediaSharesSubscriptionWindows ?? false;
+    message.freeQuotaBypassReason = object.freeQuotaBypassReason ?? undefined;
     return message;
   },
 };
@@ -11369,7 +11443,12 @@ export const GetBillingCatalogStateRequest: MessageFns<GetBillingCatalogStateReq
 };
 
 function createBaseGetBillingCatalogStateResponse(): GetBillingCatalogStateResponse {
-  return { activeCatalogVersion: "", frozenRouting: false, frozenAllowedOfferingIds: [] };
+  return {
+    activeCatalogVersion: "",
+    frozenRouting: false,
+    frozenAllowedOfferingIds: [],
+    activePriceFreshnessRevision: undefined,
+  };
 }
 
 export const GetBillingCatalogStateResponse: MessageFns<GetBillingCatalogStateResponse> = {
@@ -11382,6 +11461,9 @@ export const GetBillingCatalogStateResponse: MessageFns<GetBillingCatalogStateRe
     }
     for (const v of message.frozenAllowedOfferingIds) {
       writer.uint32(26).string(v!);
+    }
+    if (message.activePriceFreshnessRevision !== undefined) {
+      writer.uint32(34).string(message.activePriceFreshnessRevision);
     }
     return writer;
   },
@@ -11423,6 +11505,14 @@ export const GetBillingCatalogStateResponse: MessageFns<GetBillingCatalogStateRe
             message.frozenAllowedOfferingIds.push(reader.string());
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.activePriceFreshnessRevision = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -11452,6 +11542,11 @@ export const GetBillingCatalogStateResponse: MessageFns<GetBillingCatalogStateRe
         : globalThis.Array.isArray(object?.frozen_allowed_offering_ids)
         ? object.frozen_allowed_offering_ids.map((e: any) => globalThis.String(e))
         : [],
+      activePriceFreshnessRevision: isSet(object.activePriceFreshnessRevision)
+        ? globalThis.String(object.activePriceFreshnessRevision)
+        : isSet(object.active_price_freshness_revision)
+        ? globalThis.String(object.active_price_freshness_revision)
+        : undefined,
     };
   },
 
@@ -11466,6 +11561,9 @@ export const GetBillingCatalogStateResponse: MessageFns<GetBillingCatalogStateRe
     if (message.frozenAllowedOfferingIds?.length) {
       obj.frozenAllowedOfferingIds = message.frozenAllowedOfferingIds;
     }
+    if (message.activePriceFreshnessRevision !== undefined) {
+      obj.activePriceFreshnessRevision = message.activePriceFreshnessRevision;
+    }
     return obj;
   },
 
@@ -11479,6 +11577,7 @@ export const GetBillingCatalogStateResponse: MessageFns<GetBillingCatalogStateRe
     message.activeCatalogVersion = object.activeCatalogVersion ?? "";
     message.frozenRouting = object.frozenRouting ?? false;
     message.frozenAllowedOfferingIds = object.frozenAllowedOfferingIds?.map((e) => e) || [];
+    message.activePriceFreshnessRevision = object.activePriceFreshnessRevision ?? undefined;
     return message;
   },
 };

@@ -309,6 +309,14 @@ message PreviewQuoteRequest {
   string request_body_sha256 = 18;
 }
 
+enum FreeQuotaBypassReason {
+  FREE_QUOTA_BYPASS_REASON_UNSPECIFIED = 0;
+  FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED = 1;
+  FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING = 2;
+  FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING = 3;
+  FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED = 4;
+}
+
 message PreviewQuoteResponse {
   bool eligible = 1;
   maxshot.common.v1.RejectCode reject_code = 2;
@@ -335,6 +343,7 @@ message PreviewQuoteResponse {
   repeated FundingWindowStatus windows = 23;
   KeyGrossWindowStatus key_gross_window = 24;
   bool media_shares_subscription_windows = 25;
+  optional FreeQuotaBypassReason free_quota_bypass_reason = 26;
 }
 
 message AuthorizeAndHoldRequest {
@@ -619,6 +628,7 @@ message GetBillingCatalogStateResponse {
   string active_catalog_version = 1;
   bool frozen_routing = 2;
   repeated string frozen_allowed_offering_ids = 3;
+  optional string active_price_freshness_revision = 4;
 }
 
 // All methods are internal. account_id is derived from the authenticated Web principal,

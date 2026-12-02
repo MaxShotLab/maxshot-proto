@@ -426,6 +426,7 @@ export enum RejectCode {
   REJECT_CODE_AUDIO_TOGGLE_NOT_SUPPORTED = 32,
   REJECT_CODE_REFERENCE_MEDIA_INVALID = 33,
   REJECT_CODE_AIT_COVERAGE_THROTTLED = 34,
+  REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING = 35,
   UNRECOGNIZED = -1,
 }
 
@@ -536,6 +537,9 @@ export function rejectCodeFromJSON(object: any): RejectCode {
     case 34:
     case "REJECT_CODE_AIT_COVERAGE_THROTTLED":
       return RejectCode.REJECT_CODE_AIT_COVERAGE_THROTTLED;
+    case 35:
+    case "REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING":
+      return RejectCode.REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -615,6 +619,8 @@ export function rejectCodeToJSON(object: RejectCode): string {
       return "REJECT_CODE_REFERENCE_MEDIA_INVALID";
     case RejectCode.REJECT_CODE_AIT_COVERAGE_THROTTLED:
       return "REJECT_CODE_AIT_COVERAGE_THROTTLED";
+    case RejectCode.REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING:
+      return "REJECT_CODE_FREE_MODEL_NO_ELIGIBLE_OFFERING";
     case RejectCode.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";

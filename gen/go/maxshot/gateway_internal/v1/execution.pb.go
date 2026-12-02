@@ -372,6 +372,61 @@ func (UncertainResolutionAction) EnumDescriptor() ([]byte, []int) {
 	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{5}
 }
 
+type FreeQuotaBypassReason int32
+
+const (
+	FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_UNSPECIFIED               FreeQuotaBypassReason = 0
+	FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED     FreeQuotaBypassReason = 1
+	FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING FreeQuotaBypassReason = 2
+	FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING      FreeQuotaBypassReason = 3
+	FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED       FreeQuotaBypassReason = 4
+)
+
+// Enum value maps for FreeQuotaBypassReason.
+var (
+	FreeQuotaBypassReason_name = map[int32]string{
+		0: "FREE_QUOTA_BYPASS_REASON_UNSPECIFIED",
+		1: "FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED",
+		2: "FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING",
+		3: "FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING",
+		4: "FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED",
+	}
+	FreeQuotaBypassReason_value = map[string]int32{
+		"FREE_QUOTA_BYPASS_REASON_UNSPECIFIED":               0,
+		"FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED":     1,
+		"FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING": 2,
+		"FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING":      3,
+		"FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED":       4,
+	}
+)
+
+func (x FreeQuotaBypassReason) Enum() *FreeQuotaBypassReason {
+	p := new(FreeQuotaBypassReason)
+	*p = x
+	return p
+}
+
+func (x FreeQuotaBypassReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (FreeQuotaBypassReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[6].Descriptor()
+}
+
+func (FreeQuotaBypassReason) Type() protoreflect.EnumType {
+	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[6]
+}
+
+func (x FreeQuotaBypassReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use FreeQuotaBypassReason.Descriptor instead.
+func (FreeQuotaBypassReason) EnumDescriptor() ([]byte, []int) {
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{6}
+}
+
 // Execution-side observations never imply permission to resend an upstream request.
 type AttemptDispatchState int32
 
@@ -418,11 +473,11 @@ func (x AttemptDispatchState) String() string {
 }
 
 func (AttemptDispatchState) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[6].Descriptor()
+	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[7].Descriptor()
 }
 
 func (AttemptDispatchState) Type() protoreflect.EnumType {
-	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[6]
+	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[7]
 }
 
 func (x AttemptDispatchState) Number() protoreflect.EnumNumber {
@@ -431,7 +486,7 @@ func (x AttemptDispatchState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AttemptDispatchState.Descriptor instead.
 func (AttemptDispatchState) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{6}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{7}
 }
 
 type SettlementDisposition int32
@@ -476,11 +531,11 @@ func (x SettlementDisposition) String() string {
 }
 
 func (SettlementDisposition) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[7].Descriptor()
+	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[8].Descriptor()
 }
 
 func (SettlementDisposition) Type() protoreflect.EnumType {
-	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[7]
+	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[8]
 }
 
 func (x SettlementDisposition) Number() protoreflect.EnumNumber {
@@ -489,7 +544,7 @@ func (x SettlementDisposition) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SettlementDisposition.Descriptor instead.
 func (SettlementDisposition) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{7}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{8}
 }
 
 type FundingNotice int32
@@ -525,11 +580,11 @@ func (x FundingNotice) String() string {
 }
 
 func (FundingNotice) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[8].Descriptor()
+	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[9].Descriptor()
 }
 
 func (FundingNotice) Type() protoreflect.EnumType {
-	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[8]
+	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[9]
 }
 
 func (x FundingNotice) Number() protoreflect.EnumNumber {
@@ -538,7 +593,7 @@ func (x FundingNotice) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FundingNotice.Descriptor instead.
 func (FundingNotice) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{8}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{9}
 }
 
 type OperatorAuthenticationMethod int32
@@ -574,11 +629,11 @@ func (x OperatorAuthenticationMethod) String() string {
 }
 
 func (OperatorAuthenticationMethod) Descriptor() protoreflect.EnumDescriptor {
-	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[9].Descriptor()
+	return file_maxshot_gateway_internal_v1_execution_proto_enumTypes[10].Descriptor()
 }
 
 func (OperatorAuthenticationMethod) Type() protoreflect.EnumType {
-	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[9]
+	return &file_maxshot_gateway_internal_v1_execution_proto_enumTypes[10]
 }
 
 func (x OperatorAuthenticationMethod) Number() protoreflect.EnumNumber {
@@ -587,7 +642,7 @@ func (x OperatorAuthenticationMethod) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use OperatorAuthenticationMethod.Descriptor instead.
 func (OperatorAuthenticationMethod) EnumDescriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{9}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{10}
 }
 
 // MediaPricingDimensions carries structured request/result dimensions so BillingExecutionService
@@ -2364,6 +2419,7 @@ type PreviewQuoteResponse struct {
 	Windows                         []*FundingWindowStatus     `protobuf:"bytes,23,rep,name=windows,proto3" json:"windows,omitempty"`
 	KeyGrossWindow                  *KeyGrossWindowStatus      `protobuf:"bytes,24,opt,name=key_gross_window,json=keyGrossWindow,proto3" json:"key_gross_window,omitempty"`
 	MediaSharesSubscriptionWindows  bool                       `protobuf:"varint,25,opt,name=media_shares_subscription_windows,json=mediaSharesSubscriptionWindows,proto3" json:"media_shares_subscription_windows,omitempty"`
+	FreeQuotaBypassReason           *FreeQuotaBypassReason     `protobuf:"varint,26,opt,name=free_quota_bypass_reason,json=freeQuotaBypassReason,proto3,enum=maxshot.gateway_internal.v1.FreeQuotaBypassReason,oneof" json:"free_quota_bypass_reason,omitempty"`
 	unknownFields                   protoimpl.UnknownFields
 	sizeCache                       protoimpl.SizeCache
 }
@@ -2571,6 +2627,13 @@ func (x *PreviewQuoteResponse) GetMediaSharesSubscriptionWindows() bool {
 		return x.MediaSharesSubscriptionWindows
 	}
 	return false
+}
+
+func (x *PreviewQuoteResponse) GetFreeQuotaBypassReason() FreeQuotaBypassReason {
+	if x != nil && x.FreeQuotaBypassReason != nil {
+		return *x.FreeQuotaBypassReason
+	}
+	return FreeQuotaBypassReason_FREE_QUOTA_BYPASS_REASON_UNSPECIFIED
 }
 
 type AuthorizeAndHoldRequest struct {
@@ -4790,12 +4853,13 @@ func (*GetBillingCatalogStateRequest) Descriptor() ([]byte, []int) {
 }
 
 type GetBillingCatalogStateResponse struct {
-	state                    protoimpl.MessageState `protogen:"open.v1"`
-	ActiveCatalogVersion     string                 `protobuf:"bytes,1,opt,name=active_catalog_version,json=activeCatalogVersion,proto3" json:"active_catalog_version,omitempty"`
-	FrozenRouting            bool                   `protobuf:"varint,2,opt,name=frozen_routing,json=frozenRouting,proto3" json:"frozen_routing,omitempty"`
-	FrozenAllowedOfferingIds []string               `protobuf:"bytes,3,rep,name=frozen_allowed_offering_ids,json=frozenAllowedOfferingIds,proto3" json:"frozen_allowed_offering_ids,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	state                        protoimpl.MessageState `protogen:"open.v1"`
+	ActiveCatalogVersion         string                 `protobuf:"bytes,1,opt,name=active_catalog_version,json=activeCatalogVersion,proto3" json:"active_catalog_version,omitempty"`
+	FrozenRouting                bool                   `protobuf:"varint,2,opt,name=frozen_routing,json=frozenRouting,proto3" json:"frozen_routing,omitempty"`
+	FrozenAllowedOfferingIds     []string               `protobuf:"bytes,3,rep,name=frozen_allowed_offering_ids,json=frozenAllowedOfferingIds,proto3" json:"frozen_allowed_offering_ids,omitempty"`
+	ActivePriceFreshnessRevision *string                `protobuf:"bytes,4,opt,name=active_price_freshness_revision,json=activePriceFreshnessRevision,proto3,oneof" json:"active_price_freshness_revision,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *GetBillingCatalogStateResponse) Reset() {
@@ -4847,6 +4911,13 @@ func (x *GetBillingCatalogStateResponse) GetFrozenAllowedOfferingIds() []string 
 		return x.FrozenAllowedOfferingIds
 	}
 	return nil
+}
+
+func (x *GetBillingCatalogStateResponse) GetActivePriceFreshnessRevision() string {
+	if x != nil && x.ActivePriceFreshnessRevision != nil {
+		return *x.ActivePriceFreshnessRevision
+	}
+	return ""
 }
 
 type RegisterAccountRequest struct {
@@ -11738,7 +11809,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x10issue_quote_lock\x18\x0f \x01(\bR\x0eissueQuoteLock\x12!\n" +
 	"\frequest_hash\x18\x10 \x01(\tR\vrequestHash\x12+\n" +
 	"\x11effective_channel\x18\x11 \x01(\tR\x10effectiveChannel\x12.\n" +
-	"\x13request_body_sha256\x18\x12 \x01(\tR\x11requestBodySha256\"\xa4\f\n" +
+	"\x13request_body_sha256\x18\x12 \x01(\tR\x11requestBodySha256\"\xb3\r\n" +
 	"\x14PreviewQuoteResponse\x12\x1a\n" +
 	"\beligible\x18\x01 \x01(\bR\beligible\x12>\n" +
 	"\vreject_code\x18\x02 \x01(\x0e2\x1d.maxshot.common.v1.RejectCodeR\n" +
@@ -11766,7 +11837,9 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x0fbucket_balances\x18\x16 \x03(\v2..maxshot.gateway_internal.v1.BucketBalanceViewR\x0ebucketBalances\x12J\n" +
 	"\awindows\x18\x17 \x03(\v20.maxshot.gateway_internal.v1.FundingWindowStatusR\awindows\x12[\n" +
 	"\x10key_gross_window\x18\x18 \x01(\v21.maxshot.gateway_internal.v1.KeyGrossWindowStatusR\x0ekeyGrossWindow\x12I\n" +
-	"!media_shares_subscription_windows\x18\x19 \x01(\bR\x1emediaSharesSubscriptionWindows\"\xe7\n" +
+	"!media_shares_subscription_windows\x18\x19 \x01(\bR\x1emediaSharesSubscriptionWindows\x12p\n" +
+	"\x18free_quota_bypass_reason\x18\x1a \x01(\x0e22.maxshot.gateway_internal.v1.FreeQuotaBypassReasonH\x00R\x15freeQuotaBypassReason\x88\x01\x01B\x1b\n" +
+	"\x19_free_quota_bypass_reason\"\xe7\n" +
 	"\n" +
 	"\x17AuthorizeAndHoldRequest\x12\x19\n" +
 	"\btrace_id\x18\x01 \x01(\tR\atraceId\x12+\n" +
@@ -12007,11 +12080,13 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	" \x01(\bR\x14customerHoldReleased\"m\n" +
 	"\x1eClaimExecutionRecoveryResponse\x12K\n" +
 	"\x06claims\x18\x01 \x03(\v23.maxshot.gateway_internal.v1.ExecutionRecoveryClaimR\x06claims\"\x1f\n" +
-	"\x1dGetBillingCatalogStateRequest\"\xbc\x01\n" +
+	"\x1dGetBillingCatalogStateRequest\"\xac\x02\n" +
 	"\x1eGetBillingCatalogStateResponse\x124\n" +
 	"\x16active_catalog_version\x18\x01 \x01(\tR\x14activeCatalogVersion\x12%\n" +
 	"\x0efrozen_routing\x18\x02 \x01(\bR\rfrozenRouting\x12=\n" +
-	"\x1bfrozen_allowed_offering_ids\x18\x03 \x03(\tR\x18frozenAllowedOfferingIds\"A\n" +
+	"\x1bfrozen_allowed_offering_ids\x18\x03 \x03(\tR\x18frozenAllowedOfferingIds\x12J\n" +
+	"\x1factive_price_freshness_revision\x18\x04 \x01(\tH\x00R\x1cactivePriceFreshnessRevision\x88\x01\x01B\"\n" +
+	" _active_price_freshness_revision\"A\n" +
 	"\x16RegisterAccountRequest\x12'\n" +
 	"\x0fregistration_id\x18\x01 \x01(\tR\x0eregistrationId\"8\n" +
 	"\x17RegisterAccountResponse\x12\x1d\n" +
@@ -12581,7 +12656,13 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	",UNCERTAIN_RESOLUTION_ACTION_SETTLE_DELIVERED\x10\x01\x12,\n" +
 	"(UNCERTAIN_RESOLUTION_ACTION_RELEASE_LOST\x10\x02\x124\n" +
 	",UNCERTAIN_RESOLUTION_ACTION_AUTO_RELEASE_24H\x10\x03\x1a\x02\b\x01\x12:\n" +
-	"6UNCERTAIN_RESOLUTION_ACTION_AUTO_RELEASE_CUSTOMER_HOLD\x10\x04*\xae\x02\n" +
+	"6UNCERTAIN_RESOLUTION_ACTION_AUTO_RELEASE_CUSTOMER_HOLD\x10\x04*\x92\x02\n" +
+	"\x15FreeQuotaBypassReason\x12(\n" +
+	"$FREE_QUOTA_BYPASS_REASON_UNSPECIFIED\x10\x00\x122\n" +
+	".FREE_QUOTA_BYPASS_REASON_DAILY_QUOTA_EXHAUSTED\x10\x01\x126\n" +
+	"2FREE_QUOTA_BYPASS_REASON_NO_ELIGIBLE_FREE_OFFERING\x10\x02\x121\n" +
+	"-FREE_QUOTA_BYPASS_REASON_PINNED_PAID_OFFERING\x10\x03\x120\n" +
+	",FREE_QUOTA_BYPASS_REASON_PAID_ADDON_REQUIRED\x10\x04*\xae\x02\n" +
 	"\x14AttemptDispatchState\x12&\n" +
 	"\"ATTEMPT_DISPATCH_STATE_UNSPECIFIED\x10\x00\x12*\n" +
 	"&ATTEMPT_DISPATCH_STATE_INTENT_RECORDED\x10\x01\x12'\n" +
@@ -12689,7 +12770,7 @@ func file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP() []byte {
 	return file_maxshot_gateway_internal_v1_execution_proto_rawDescData
 }
 
-var file_maxshot_gateway_internal_v1_execution_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_maxshot_gateway_internal_v1_execution_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
 var file_maxshot_gateway_internal_v1_execution_proto_msgTypes = make([]protoimpl.MessageInfo, 157)
 var file_maxshot_gateway_internal_v1_execution_proto_goTypes = []any{
 	(ExecutionChannel)(0),                      // 0: maxshot.gateway_internal.v1.ExecutionChannel
@@ -12698,486 +12779,488 @@ var file_maxshot_gateway_internal_v1_execution_proto_goTypes = []any{
 	(SettlementOutcome)(0),                     // 3: maxshot.gateway_internal.v1.SettlementOutcome
 	(AttemptErrorClass)(0),                     // 4: maxshot.gateway_internal.v1.AttemptErrorClass
 	(UncertainResolutionAction)(0),             // 5: maxshot.gateway_internal.v1.UncertainResolutionAction
-	(AttemptDispatchState)(0),                  // 6: maxshot.gateway_internal.v1.AttemptDispatchState
-	(SettlementDisposition)(0),                 // 7: maxshot.gateway_internal.v1.SettlementDisposition
-	(FundingNotice)(0),                         // 8: maxshot.gateway_internal.v1.FundingNotice
-	(OperatorAuthenticationMethod)(0),          // 9: maxshot.gateway_internal.v1.OperatorAuthenticationMethod
-	(*MediaPricingDimensions)(nil),             // 10: maxshot.gateway_internal.v1.MediaPricingDimensions
-	(*UsageBound)(nil),                         // 11: maxshot.gateway_internal.v1.UsageBound
-	(*QuoteComponentLine)(nil),                 // 12: maxshot.gateway_internal.v1.QuoteComponentLine
-	(*BucketAllocationLine)(nil),               // 13: maxshot.gateway_internal.v1.BucketAllocationLine
-	(*SpendingLimitDiagnostic)(nil),            // 14: maxshot.gateway_internal.v1.SpendingLimitDiagnostic
-	(*CreditShortfallDiagnostic)(nil),          // 15: maxshot.gateway_internal.v1.CreditShortfallDiagnostic
-	(*ThresholdWarning)(nil),                   // 16: maxshot.gateway_internal.v1.ThresholdWarning
-	(*LockedVersionSet)(nil),                   // 17: maxshot.gateway_internal.v1.LockedVersionSet
-	(*BucketBalanceView)(nil),                  // 18: maxshot.gateway_internal.v1.BucketBalanceView
-	(*FundingWindowStatus)(nil),                // 19: maxshot.gateway_internal.v1.FundingWindowStatus
-	(*KeyGrossWindowStatus)(nil),               // 20: maxshot.gateway_internal.v1.KeyGrossWindowStatus
-	(*ResolvePrincipalScopeRequest)(nil),       // 21: maxshot.gateway_internal.v1.ResolvePrincipalScopeRequest
-	(*ResolvePrincipalScopeResponse)(nil),      // 22: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse
-	(*EvaluateCatalogDiscoveryRequest)(nil),    // 23: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest
-	(*ModelDiscoveryEvaluation)(nil),           // 24: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation
-	(*EvaluateCatalogDiscoveryResponse)(nil),   // 25: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse
-	(*PreviewQuoteRequest)(nil),                // 26: maxshot.gateway_internal.v1.PreviewQuoteRequest
-	(*PreviewQuoteResponse)(nil),               // 27: maxshot.gateway_internal.v1.PreviewQuoteResponse
-	(*AuthorizeAndHoldRequest)(nil),            // 28: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest
-	(*AuthorizeAndHoldResponse)(nil),           // 29: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse
-	(*MarkSendingRequest)(nil),                 // 30: maxshot.gateway_internal.v1.MarkSendingRequest
-	(*MarkSendingResponse)(nil),                // 31: maxshot.gateway_internal.v1.MarkSendingResponse
-	(*ExtendExecutionLeaseRequest)(nil),        // 32: maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
-	(*ExtendExecutionLeaseResponse)(nil),       // 33: maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
-	(*MediaOutputSettlementItem)(nil),          // 34: maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	(*AttemptCostRecord)(nil),                  // 35: maxshot.gateway_internal.v1.AttemptCostRecord
-	(*ClaimDataplaneNonceRequest)(nil),         // 36: maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
-	(*ClaimDataplaneNonceResponse)(nil),        // 37: maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
-	(*SettleRequest)(nil),                      // 38: maxshot.gateway_internal.v1.SettleRequest
-	(*SettleResponse)(nil),                     // 39: maxshot.gateway_internal.v1.SettleResponse
-	(*MarkUncertainRequest)(nil),               // 40: maxshot.gateway_internal.v1.MarkUncertainRequest
-	(*MarkUncertainResponse)(nil),              // 41: maxshot.gateway_internal.v1.MarkUncertainResponse
-	(*ResolveUncertainRequest)(nil),            // 42: maxshot.gateway_internal.v1.ResolveUncertainRequest
-	(*ResolveUncertainResponse)(nil),           // 43: maxshot.gateway_internal.v1.ResolveUncertainResponse
-	(*IdempotentHttpResponse)(nil),             // 44: maxshot.gateway_internal.v1.IdempotentHttpResponse
-	(*RecordAttemptObservationRequest)(nil),    // 45: maxshot.gateway_internal.v1.RecordAttemptObservationRequest
-	(*RecordAttemptObservationResponse)(nil),   // 46: maxshot.gateway_internal.v1.RecordAttemptObservationResponse
-	(*ClaimExecutionRecoveryRequest)(nil),      // 47: maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
-	(*ExecutionRecoveryClaim)(nil),             // 48: maxshot.gateway_internal.v1.ExecutionRecoveryClaim
-	(*ClaimExecutionRecoveryResponse)(nil),     // 49: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
-	(*GetBillingCatalogStateRequest)(nil),      // 50: maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
-	(*GetBillingCatalogStateResponse)(nil),     // 51: maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
-	(*RegisterAccountRequest)(nil),             // 52: maxshot.gateway_internal.v1.RegisterAccountRequest
-	(*RegisterAccountResponse)(nil),            // 53: maxshot.gateway_internal.v1.RegisterAccountResponse
-	(*ApiKeyPolicy)(nil),                       // 54: maxshot.gateway_internal.v1.ApiKeyPolicy
-	(*ManagedApiKey)(nil),                      // 55: maxshot.gateway_internal.v1.ManagedApiKey
-	(*CreateApiKeyRequest)(nil),                // 56: maxshot.gateway_internal.v1.CreateApiKeyRequest
-	(*CreateApiKeyResponse)(nil),               // 57: maxshot.gateway_internal.v1.CreateApiKeyResponse
-	(*UpdateApiKeyRequest)(nil),                // 58: maxshot.gateway_internal.v1.UpdateApiKeyRequest
-	(*UpdateApiKeyResponse)(nil),               // 59: maxshot.gateway_internal.v1.UpdateApiKeyResponse
-	(*RevokeApiKeyRequest)(nil),                // 60: maxshot.gateway_internal.v1.RevokeApiKeyRequest
-	(*RevokeApiKeyResponse)(nil),               // 61: maxshot.gateway_internal.v1.RevokeApiKeyResponse
-	(*ListApiKeysRequest)(nil),                 // 62: maxshot.gateway_internal.v1.ListApiKeysRequest
-	(*ListApiKeysResponse)(nil),                // 63: maxshot.gateway_internal.v1.ListApiKeysResponse
-	(*AccountFundingSettings)(nil),             // 64: maxshot.gateway_internal.v1.AccountFundingSettings
-	(*GetAccountFundingRequest)(nil),           // 65: maxshot.gateway_internal.v1.GetAccountFundingRequest
-	(*GetAccountFundingResponse)(nil),          // 66: maxshot.gateway_internal.v1.GetAccountFundingResponse
-	(*UpdateAccountSettingsRequest)(nil),       // 67: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
-	(*UpdateAccountSettingsResponse)(nil),      // 68: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
-	(*SubscriptionPlanVersion)(nil),            // 69: maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	(*AccountSubscription)(nil),                // 70: maxshot.gateway_internal.v1.AccountSubscription
-	(*SubscriptionInvoice)(nil),                // 71: maxshot.gateway_internal.v1.SubscriptionInvoice
-	(*ListSubscriptionPlansRequest)(nil),       // 72: maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
-	(*ListSubscriptionPlansResponse)(nil),      // 73: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
-	(*GetSubscriptionRequest)(nil),             // 74: maxshot.gateway_internal.v1.GetSubscriptionRequest
-	(*GetSubscriptionResponse)(nil),            // 75: maxshot.gateway_internal.v1.GetSubscriptionResponse
-	(*PurchaseSubscriptionRequest)(nil),        // 76: maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
-	(*PurchaseSubscriptionResponse)(nil),       // 77: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
-	(*RenewSubscriptionRequest)(nil),           // 78: maxshot.gateway_internal.v1.RenewSubscriptionRequest
-	(*RenewSubscriptionResponse)(nil),          // 79: maxshot.gateway_internal.v1.RenewSubscriptionResponse
-	(*CancelSubscriptionRequest)(nil),          // 80: maxshot.gateway_internal.v1.CancelSubscriptionRequest
-	(*CancelSubscriptionResponse)(nil),         // 81: maxshot.gateway_internal.v1.CancelSubscriptionResponse
-	(*SchedulePlanChangeRequest)(nil),          // 82: maxshot.gateway_internal.v1.SchedulePlanChangeRequest
-	(*SchedulePlanChangeResponse)(nil),         // 83: maxshot.gateway_internal.v1.SchedulePlanChangeResponse
-	(*ListInvoicesRequest)(nil),                // 84: maxshot.gateway_internal.v1.ListInvoicesRequest
-	(*ListInvoicesResponse)(nil),               // 85: maxshot.gateway_internal.v1.ListInvoicesResponse
-	(*GetInvoiceRequest)(nil),                  // 86: maxshot.gateway_internal.v1.GetInvoiceRequest
-	(*GetInvoiceResponse)(nil),                 // 87: maxshot.gateway_internal.v1.GetInvoiceResponse
-	(*GetDepositAddressRequest)(nil),           // 88: maxshot.gateway_internal.v1.GetDepositAddressRequest
-	(*GetDepositAddressResponse)(nil),          // 89: maxshot.gateway_internal.v1.GetDepositAddressResponse
-	(*TopupOrder)(nil),                         // 90: maxshot.gateway_internal.v1.TopupOrder
-	(*CreateTopupOrderRequest)(nil),            // 91: maxshot.gateway_internal.v1.CreateTopupOrderRequest
-	(*CreateTopupOrderResponse)(nil),           // 92: maxshot.gateway_internal.v1.CreateTopupOrderResponse
-	(*RecordStripePaymentRequest)(nil),         // 93: maxshot.gateway_internal.v1.RecordStripePaymentRequest
-	(*RecordStripePaymentResponse)(nil),        // 94: maxshot.gateway_internal.v1.RecordStripePaymentResponse
-	(*ListTopupsRequest)(nil),                  // 95: maxshot.gateway_internal.v1.ListTopupsRequest
-	(*ListTopupsResponse)(nil),                 // 96: maxshot.gateway_internal.v1.ListTopupsResponse
-	(*LinkedWallet)(nil),                       // 97: maxshot.gateway_internal.v1.LinkedWallet
-	(*LinkWalletRequest)(nil),                  // 98: maxshot.gateway_internal.v1.LinkWalletRequest
-	(*LinkWalletResponse)(nil),                 // 99: maxshot.gateway_internal.v1.LinkWalletResponse
-	(*GetWalletLinkRequest)(nil),               // 100: maxshot.gateway_internal.v1.GetWalletLinkRequest
-	(*GetWalletLinkResponse)(nil),              // 101: maxshot.gateway_internal.v1.GetWalletLinkResponse
-	(*AcceptFundedTermRequest)(nil),            // 102: maxshot.gateway_internal.v1.AcceptFundedTermRequest
-	(*AcceptFundedTermResponse)(nil),           // 103: maxshot.gateway_internal.v1.AcceptFundedTermResponse
-	(*GetCurrentFundedTermRequest)(nil),        // 104: maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
-	(*GetCurrentFundedTermResponse)(nil),       // 105: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
-	(*PrepareAccountMergeRequest)(nil),         // 106: maxshot.gateway_internal.v1.PrepareAccountMergeRequest
-	(*PrepareAccountMergeResponse)(nil),        // 107: maxshot.gateway_internal.v1.PrepareAccountMergeResponse
-	(*CommitAccountMergeRequest)(nil),          // 108: maxshot.gateway_internal.v1.CommitAccountMergeRequest
-	(*CommitAccountMergeResponse)(nil),         // 109: maxshot.gateway_internal.v1.CommitAccountMergeResponse
-	(*AccountUsage)(nil),                       // 110: maxshot.gateway_internal.v1.AccountUsage
-	(*ListUsageRequest)(nil),                   // 111: maxshot.gateway_internal.v1.ListUsageRequest
-	(*ListUsageResponse)(nil),                  // 112: maxshot.gateway_internal.v1.ListUsageResponse
-	(*GetUsageDetailRequest)(nil),              // 113: maxshot.gateway_internal.v1.GetUsageDetailRequest
-	(*GetUsageDetailResponse)(nil),             // 114: maxshot.gateway_internal.v1.GetUsageDetailResponse
-	(*AccountNotice)(nil),                      // 115: maxshot.gateway_internal.v1.AccountNotice
-	(*ListAccountNoticesRequest)(nil),          // 116: maxshot.gateway_internal.v1.ListAccountNoticesRequest
-	(*ListAccountNoticesResponse)(nil),         // 117: maxshot.gateway_internal.v1.ListAccountNoticesResponse
-	(*AckAccountNoticeRequest)(nil),            // 118: maxshot.gateway_internal.v1.AckAccountNoticeRequest
-	(*AckAccountNoticeResponse)(nil),           // 119: maxshot.gateway_internal.v1.AckAccountNoticeResponse
-	(*GetReferralSummaryRequest)(nil),          // 120: maxshot.gateway_internal.v1.GetReferralSummaryRequest
-	(*GetReferralSummaryResponse)(nil),         // 121: maxshot.gateway_internal.v1.GetReferralSummaryResponse
-	(*SetReferralAttributionRequest)(nil),      // 122: maxshot.gateway_internal.v1.SetReferralAttributionRequest
-	(*SetReferralAttributionResponse)(nil),     // 123: maxshot.gateway_internal.v1.SetReferralAttributionResponse
-	(*OperatorContext)(nil),                    // 124: maxshot.gateway_internal.v1.OperatorContext
-	(*AdminMutationResult)(nil),                // 125: maxshot.gateway_internal.v1.AdminMutationResult
-	(*PlanCostValidation)(nil),                 // 126: maxshot.gateway_internal.v1.PlanCostValidation
-	(*CreatePlanDraftRequest)(nil),             // 127: maxshot.gateway_internal.v1.CreatePlanDraftRequest
-	(*CreatePlanDraftResponse)(nil),            // 128: maxshot.gateway_internal.v1.CreatePlanDraftResponse
-	(*ValidatePlanVersionRequest)(nil),         // 129: maxshot.gateway_internal.v1.ValidatePlanVersionRequest
-	(*ValidatePlanVersionResponse)(nil),        // 130: maxshot.gateway_internal.v1.ValidatePlanVersionResponse
-	(*PreviewPlanImpactRequest)(nil),           // 131: maxshot.gateway_internal.v1.PreviewPlanImpactRequest
-	(*PreviewPlanImpactResponse)(nil),          // 132: maxshot.gateway_internal.v1.PreviewPlanImpactResponse
-	(*PublishPlanVersionRequest)(nil),          // 133: maxshot.gateway_internal.v1.PublishPlanVersionRequest
-	(*PublishPlanVersionResponse)(nil),         // 134: maxshot.gateway_internal.v1.PublishPlanVersionResponse
-	(*SetPlanSalesStatusRequest)(nil),          // 135: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
-	(*SetPlanSalesStatusResponse)(nil),         // 136: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
-	(*SetSpendingLockRequest)(nil),             // 137: maxshot.gateway_internal.v1.SetSpendingLockRequest
-	(*SetSpendingLockResponse)(nil),            // 138: maxshot.gateway_internal.v1.SetSpendingLockResponse
-	(*ManualLedgerAdjustmentRequest)(nil),      // 139: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
-	(*ManualLedgerAdjustmentResponse)(nil),     // 140: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
-	(*ResolveDepositReorgHoldRequest)(nil),     // 141: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
-	(*ResolveDepositReorgHoldResponse)(nil),    // 142: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
-	(*ReviewTopupRequest)(nil),                 // 143: maxshot.gateway_internal.v1.ReviewTopupRequest
-	(*ReviewTopupResponse)(nil),                // 144: maxshot.gateway_internal.v1.ReviewTopupResponse
-	(*RevokeReferralRewardRequest)(nil),        // 145: maxshot.gateway_internal.v1.RevokeReferralRewardRequest
-	(*RevokeReferralRewardResponse)(nil),       // 146: maxshot.gateway_internal.v1.RevokeReferralRewardResponse
-	(*ResolveDiscrepancyRequest)(nil),          // 147: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
-	(*ResolveDiscrepancyResponse)(nil),         // 148: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
-	(*RefundSettledRequestRequest)(nil),        // 149: maxshot.gateway_internal.v1.RefundSettledRequestRequest
-	(*RefundSettledRequestResponse)(nil),       // 150: maxshot.gateway_internal.v1.RefundSettledRequestResponse
-	(*UpsertFundedTermRequest)(nil),            // 151: maxshot.gateway_internal.v1.UpsertFundedTermRequest
-	(*UpsertFundedTermResponse)(nil),           // 152: maxshot.gateway_internal.v1.UpsertFundedTermResponse
-	(*LockFundedTermRequest)(nil),              // 153: maxshot.gateway_internal.v1.LockFundedTermRequest
-	(*LockFundedTermResponse)(nil),             // 154: maxshot.gateway_internal.v1.LockFundedTermResponse
-	(*SetCoverageThrottlePolicyRequest)(nil),   // 155: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
-	(*SetCoverageThrottlePolicyResponse)(nil),  // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
-	(*UpdateSystemSettingRequest)(nil),         // 157: maxshot.gateway_internal.v1.UpdateSystemSettingRequest
-	(*UpdateSystemSettingResponse)(nil),        // 158: maxshot.gateway_internal.v1.UpdateSystemSettingResponse
-	(*UpdateFreeModelQuotaPolicyRequest)(nil),  // 159: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
-	(*UpdateFreeModelQuotaPolicyResponse)(nil), // 160: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
-	(*ResolveUncertainJobRequest)(nil),         // 161: maxshot.gateway_internal.v1.ResolveUncertainJobRequest
-	(*ResolveUncertainJobResponse)(nil),        // 162: maxshot.gateway_internal.v1.ResolveUncertainJobResponse
-	(*ModerateMaterialRequest)(nil),            // 163: maxshot.gateway_internal.v1.ModerateMaterialRequest
-	(*ModerateMaterialResponse)(nil),           // 164: maxshot.gateway_internal.v1.ModerateMaterialResponse
-	(*ResolveAppealRequest)(nil),               // 165: maxshot.gateway_internal.v1.ResolveAppealRequest
-	(*ResolveAppealResponse)(nil),              // 166: maxshot.gateway_internal.v1.ResolveAppealResponse
-	(*v1.KeyValueAttribute)(nil),               // 167: maxshot.common.v1.KeyValueAttribute
-	(v1.FundingBucket)(0),                      // 168: maxshot.common.v1.FundingBucket
-	(v1.BudgetPeriodKind)(0),                   // 169: maxshot.common.v1.BudgetPeriodKind
-	(v1.RejectCode)(0),                         // 170: maxshot.common.v1.RejectCode
-	(v1.KeyFundingStrategy)(0),                 // 171: maxshot.common.v1.KeyFundingStrategy
-	(v1.SearchPolicy)(0),                       // 172: maxshot.common.v1.SearchPolicy
-	(v1.Modality)(0),                           // 173: maxshot.common.v1.Modality
-	(v1.CustomerChargeMode)(0),                 // 174: maxshot.common.v1.CustomerChargeMode
-	(*v1.BudgetPeriodRule)(nil),                // 175: maxshot.common.v1.BudgetPeriodRule
-	(*v1.CursorPageRequest)(nil),               // 176: maxshot.common.v1.CursorPageRequest
-	(*v1.CursorPageResponse)(nil),              // 177: maxshot.common.v1.CursorPageResponse
-	(*v11.TermAcceptance)(nil),                 // 178: maxshot.contract_grant.v1.TermAcceptance
-	(*v11.FundedTermConfig)(nil),               // 179: maxshot.contract_grant.v1.FundedTermConfig
-	(*v11.AitCoverageThrottlePolicy)(nil),      // 180: maxshot.contract_grant.v1.AitCoverageThrottlePolicy
+	(FreeQuotaBypassReason)(0),                 // 6: maxshot.gateway_internal.v1.FreeQuotaBypassReason
+	(AttemptDispatchState)(0),                  // 7: maxshot.gateway_internal.v1.AttemptDispatchState
+	(SettlementDisposition)(0),                 // 8: maxshot.gateway_internal.v1.SettlementDisposition
+	(FundingNotice)(0),                         // 9: maxshot.gateway_internal.v1.FundingNotice
+	(OperatorAuthenticationMethod)(0),          // 10: maxshot.gateway_internal.v1.OperatorAuthenticationMethod
+	(*MediaPricingDimensions)(nil),             // 11: maxshot.gateway_internal.v1.MediaPricingDimensions
+	(*UsageBound)(nil),                         // 12: maxshot.gateway_internal.v1.UsageBound
+	(*QuoteComponentLine)(nil),                 // 13: maxshot.gateway_internal.v1.QuoteComponentLine
+	(*BucketAllocationLine)(nil),               // 14: maxshot.gateway_internal.v1.BucketAllocationLine
+	(*SpendingLimitDiagnostic)(nil),            // 15: maxshot.gateway_internal.v1.SpendingLimitDiagnostic
+	(*CreditShortfallDiagnostic)(nil),          // 16: maxshot.gateway_internal.v1.CreditShortfallDiagnostic
+	(*ThresholdWarning)(nil),                   // 17: maxshot.gateway_internal.v1.ThresholdWarning
+	(*LockedVersionSet)(nil),                   // 18: maxshot.gateway_internal.v1.LockedVersionSet
+	(*BucketBalanceView)(nil),                  // 19: maxshot.gateway_internal.v1.BucketBalanceView
+	(*FundingWindowStatus)(nil),                // 20: maxshot.gateway_internal.v1.FundingWindowStatus
+	(*KeyGrossWindowStatus)(nil),               // 21: maxshot.gateway_internal.v1.KeyGrossWindowStatus
+	(*ResolvePrincipalScopeRequest)(nil),       // 22: maxshot.gateway_internal.v1.ResolvePrincipalScopeRequest
+	(*ResolvePrincipalScopeResponse)(nil),      // 23: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse
+	(*EvaluateCatalogDiscoveryRequest)(nil),    // 24: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest
+	(*ModelDiscoveryEvaluation)(nil),           // 25: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation
+	(*EvaluateCatalogDiscoveryResponse)(nil),   // 26: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse
+	(*PreviewQuoteRequest)(nil),                // 27: maxshot.gateway_internal.v1.PreviewQuoteRequest
+	(*PreviewQuoteResponse)(nil),               // 28: maxshot.gateway_internal.v1.PreviewQuoteResponse
+	(*AuthorizeAndHoldRequest)(nil),            // 29: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest
+	(*AuthorizeAndHoldResponse)(nil),           // 30: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse
+	(*MarkSendingRequest)(nil),                 // 31: maxshot.gateway_internal.v1.MarkSendingRequest
+	(*MarkSendingResponse)(nil),                // 32: maxshot.gateway_internal.v1.MarkSendingResponse
+	(*ExtendExecutionLeaseRequest)(nil),        // 33: maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
+	(*ExtendExecutionLeaseResponse)(nil),       // 34: maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
+	(*MediaOutputSettlementItem)(nil),          // 35: maxshot.gateway_internal.v1.MediaOutputSettlementItem
+	(*AttemptCostRecord)(nil),                  // 36: maxshot.gateway_internal.v1.AttemptCostRecord
+	(*ClaimDataplaneNonceRequest)(nil),         // 37: maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
+	(*ClaimDataplaneNonceResponse)(nil),        // 38: maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
+	(*SettleRequest)(nil),                      // 39: maxshot.gateway_internal.v1.SettleRequest
+	(*SettleResponse)(nil),                     // 40: maxshot.gateway_internal.v1.SettleResponse
+	(*MarkUncertainRequest)(nil),               // 41: maxshot.gateway_internal.v1.MarkUncertainRequest
+	(*MarkUncertainResponse)(nil),              // 42: maxshot.gateway_internal.v1.MarkUncertainResponse
+	(*ResolveUncertainRequest)(nil),            // 43: maxshot.gateway_internal.v1.ResolveUncertainRequest
+	(*ResolveUncertainResponse)(nil),           // 44: maxshot.gateway_internal.v1.ResolveUncertainResponse
+	(*IdempotentHttpResponse)(nil),             // 45: maxshot.gateway_internal.v1.IdempotentHttpResponse
+	(*RecordAttemptObservationRequest)(nil),    // 46: maxshot.gateway_internal.v1.RecordAttemptObservationRequest
+	(*RecordAttemptObservationResponse)(nil),   // 47: maxshot.gateway_internal.v1.RecordAttemptObservationResponse
+	(*ClaimExecutionRecoveryRequest)(nil),      // 48: maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
+	(*ExecutionRecoveryClaim)(nil),             // 49: maxshot.gateway_internal.v1.ExecutionRecoveryClaim
+	(*ClaimExecutionRecoveryResponse)(nil),     // 50: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
+	(*GetBillingCatalogStateRequest)(nil),      // 51: maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
+	(*GetBillingCatalogStateResponse)(nil),     // 52: maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
+	(*RegisterAccountRequest)(nil),             // 53: maxshot.gateway_internal.v1.RegisterAccountRequest
+	(*RegisterAccountResponse)(nil),            // 54: maxshot.gateway_internal.v1.RegisterAccountResponse
+	(*ApiKeyPolicy)(nil),                       // 55: maxshot.gateway_internal.v1.ApiKeyPolicy
+	(*ManagedApiKey)(nil),                      // 56: maxshot.gateway_internal.v1.ManagedApiKey
+	(*CreateApiKeyRequest)(nil),                // 57: maxshot.gateway_internal.v1.CreateApiKeyRequest
+	(*CreateApiKeyResponse)(nil),               // 58: maxshot.gateway_internal.v1.CreateApiKeyResponse
+	(*UpdateApiKeyRequest)(nil),                // 59: maxshot.gateway_internal.v1.UpdateApiKeyRequest
+	(*UpdateApiKeyResponse)(nil),               // 60: maxshot.gateway_internal.v1.UpdateApiKeyResponse
+	(*RevokeApiKeyRequest)(nil),                // 61: maxshot.gateway_internal.v1.RevokeApiKeyRequest
+	(*RevokeApiKeyResponse)(nil),               // 62: maxshot.gateway_internal.v1.RevokeApiKeyResponse
+	(*ListApiKeysRequest)(nil),                 // 63: maxshot.gateway_internal.v1.ListApiKeysRequest
+	(*ListApiKeysResponse)(nil),                // 64: maxshot.gateway_internal.v1.ListApiKeysResponse
+	(*AccountFundingSettings)(nil),             // 65: maxshot.gateway_internal.v1.AccountFundingSettings
+	(*GetAccountFundingRequest)(nil),           // 66: maxshot.gateway_internal.v1.GetAccountFundingRequest
+	(*GetAccountFundingResponse)(nil),          // 67: maxshot.gateway_internal.v1.GetAccountFundingResponse
+	(*UpdateAccountSettingsRequest)(nil),       // 68: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
+	(*UpdateAccountSettingsResponse)(nil),      // 69: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
+	(*SubscriptionPlanVersion)(nil),            // 70: maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	(*AccountSubscription)(nil),                // 71: maxshot.gateway_internal.v1.AccountSubscription
+	(*SubscriptionInvoice)(nil),                // 72: maxshot.gateway_internal.v1.SubscriptionInvoice
+	(*ListSubscriptionPlansRequest)(nil),       // 73: maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
+	(*ListSubscriptionPlansResponse)(nil),      // 74: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
+	(*GetSubscriptionRequest)(nil),             // 75: maxshot.gateway_internal.v1.GetSubscriptionRequest
+	(*GetSubscriptionResponse)(nil),            // 76: maxshot.gateway_internal.v1.GetSubscriptionResponse
+	(*PurchaseSubscriptionRequest)(nil),        // 77: maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
+	(*PurchaseSubscriptionResponse)(nil),       // 78: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
+	(*RenewSubscriptionRequest)(nil),           // 79: maxshot.gateway_internal.v1.RenewSubscriptionRequest
+	(*RenewSubscriptionResponse)(nil),          // 80: maxshot.gateway_internal.v1.RenewSubscriptionResponse
+	(*CancelSubscriptionRequest)(nil),          // 81: maxshot.gateway_internal.v1.CancelSubscriptionRequest
+	(*CancelSubscriptionResponse)(nil),         // 82: maxshot.gateway_internal.v1.CancelSubscriptionResponse
+	(*SchedulePlanChangeRequest)(nil),          // 83: maxshot.gateway_internal.v1.SchedulePlanChangeRequest
+	(*SchedulePlanChangeResponse)(nil),         // 84: maxshot.gateway_internal.v1.SchedulePlanChangeResponse
+	(*ListInvoicesRequest)(nil),                // 85: maxshot.gateway_internal.v1.ListInvoicesRequest
+	(*ListInvoicesResponse)(nil),               // 86: maxshot.gateway_internal.v1.ListInvoicesResponse
+	(*GetInvoiceRequest)(nil),                  // 87: maxshot.gateway_internal.v1.GetInvoiceRequest
+	(*GetInvoiceResponse)(nil),                 // 88: maxshot.gateway_internal.v1.GetInvoiceResponse
+	(*GetDepositAddressRequest)(nil),           // 89: maxshot.gateway_internal.v1.GetDepositAddressRequest
+	(*GetDepositAddressResponse)(nil),          // 90: maxshot.gateway_internal.v1.GetDepositAddressResponse
+	(*TopupOrder)(nil),                         // 91: maxshot.gateway_internal.v1.TopupOrder
+	(*CreateTopupOrderRequest)(nil),            // 92: maxshot.gateway_internal.v1.CreateTopupOrderRequest
+	(*CreateTopupOrderResponse)(nil),           // 93: maxshot.gateway_internal.v1.CreateTopupOrderResponse
+	(*RecordStripePaymentRequest)(nil),         // 94: maxshot.gateway_internal.v1.RecordStripePaymentRequest
+	(*RecordStripePaymentResponse)(nil),        // 95: maxshot.gateway_internal.v1.RecordStripePaymentResponse
+	(*ListTopupsRequest)(nil),                  // 96: maxshot.gateway_internal.v1.ListTopupsRequest
+	(*ListTopupsResponse)(nil),                 // 97: maxshot.gateway_internal.v1.ListTopupsResponse
+	(*LinkedWallet)(nil),                       // 98: maxshot.gateway_internal.v1.LinkedWallet
+	(*LinkWalletRequest)(nil),                  // 99: maxshot.gateway_internal.v1.LinkWalletRequest
+	(*LinkWalletResponse)(nil),                 // 100: maxshot.gateway_internal.v1.LinkWalletResponse
+	(*GetWalletLinkRequest)(nil),               // 101: maxshot.gateway_internal.v1.GetWalletLinkRequest
+	(*GetWalletLinkResponse)(nil),              // 102: maxshot.gateway_internal.v1.GetWalletLinkResponse
+	(*AcceptFundedTermRequest)(nil),            // 103: maxshot.gateway_internal.v1.AcceptFundedTermRequest
+	(*AcceptFundedTermResponse)(nil),           // 104: maxshot.gateway_internal.v1.AcceptFundedTermResponse
+	(*GetCurrentFundedTermRequest)(nil),        // 105: maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
+	(*GetCurrentFundedTermResponse)(nil),       // 106: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
+	(*PrepareAccountMergeRequest)(nil),         // 107: maxshot.gateway_internal.v1.PrepareAccountMergeRequest
+	(*PrepareAccountMergeResponse)(nil),        // 108: maxshot.gateway_internal.v1.PrepareAccountMergeResponse
+	(*CommitAccountMergeRequest)(nil),          // 109: maxshot.gateway_internal.v1.CommitAccountMergeRequest
+	(*CommitAccountMergeResponse)(nil),         // 110: maxshot.gateway_internal.v1.CommitAccountMergeResponse
+	(*AccountUsage)(nil),                       // 111: maxshot.gateway_internal.v1.AccountUsage
+	(*ListUsageRequest)(nil),                   // 112: maxshot.gateway_internal.v1.ListUsageRequest
+	(*ListUsageResponse)(nil),                  // 113: maxshot.gateway_internal.v1.ListUsageResponse
+	(*GetUsageDetailRequest)(nil),              // 114: maxshot.gateway_internal.v1.GetUsageDetailRequest
+	(*GetUsageDetailResponse)(nil),             // 115: maxshot.gateway_internal.v1.GetUsageDetailResponse
+	(*AccountNotice)(nil),                      // 116: maxshot.gateway_internal.v1.AccountNotice
+	(*ListAccountNoticesRequest)(nil),          // 117: maxshot.gateway_internal.v1.ListAccountNoticesRequest
+	(*ListAccountNoticesResponse)(nil),         // 118: maxshot.gateway_internal.v1.ListAccountNoticesResponse
+	(*AckAccountNoticeRequest)(nil),            // 119: maxshot.gateway_internal.v1.AckAccountNoticeRequest
+	(*AckAccountNoticeResponse)(nil),           // 120: maxshot.gateway_internal.v1.AckAccountNoticeResponse
+	(*GetReferralSummaryRequest)(nil),          // 121: maxshot.gateway_internal.v1.GetReferralSummaryRequest
+	(*GetReferralSummaryResponse)(nil),         // 122: maxshot.gateway_internal.v1.GetReferralSummaryResponse
+	(*SetReferralAttributionRequest)(nil),      // 123: maxshot.gateway_internal.v1.SetReferralAttributionRequest
+	(*SetReferralAttributionResponse)(nil),     // 124: maxshot.gateway_internal.v1.SetReferralAttributionResponse
+	(*OperatorContext)(nil),                    // 125: maxshot.gateway_internal.v1.OperatorContext
+	(*AdminMutationResult)(nil),                // 126: maxshot.gateway_internal.v1.AdminMutationResult
+	(*PlanCostValidation)(nil),                 // 127: maxshot.gateway_internal.v1.PlanCostValidation
+	(*CreatePlanDraftRequest)(nil),             // 128: maxshot.gateway_internal.v1.CreatePlanDraftRequest
+	(*CreatePlanDraftResponse)(nil),            // 129: maxshot.gateway_internal.v1.CreatePlanDraftResponse
+	(*ValidatePlanVersionRequest)(nil),         // 130: maxshot.gateway_internal.v1.ValidatePlanVersionRequest
+	(*ValidatePlanVersionResponse)(nil),        // 131: maxshot.gateway_internal.v1.ValidatePlanVersionResponse
+	(*PreviewPlanImpactRequest)(nil),           // 132: maxshot.gateway_internal.v1.PreviewPlanImpactRequest
+	(*PreviewPlanImpactResponse)(nil),          // 133: maxshot.gateway_internal.v1.PreviewPlanImpactResponse
+	(*PublishPlanVersionRequest)(nil),          // 134: maxshot.gateway_internal.v1.PublishPlanVersionRequest
+	(*PublishPlanVersionResponse)(nil),         // 135: maxshot.gateway_internal.v1.PublishPlanVersionResponse
+	(*SetPlanSalesStatusRequest)(nil),          // 136: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
+	(*SetPlanSalesStatusResponse)(nil),         // 137: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
+	(*SetSpendingLockRequest)(nil),             // 138: maxshot.gateway_internal.v1.SetSpendingLockRequest
+	(*SetSpendingLockResponse)(nil),            // 139: maxshot.gateway_internal.v1.SetSpendingLockResponse
+	(*ManualLedgerAdjustmentRequest)(nil),      // 140: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
+	(*ManualLedgerAdjustmentResponse)(nil),     // 141: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
+	(*ResolveDepositReorgHoldRequest)(nil),     // 142: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
+	(*ResolveDepositReorgHoldResponse)(nil),    // 143: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
+	(*ReviewTopupRequest)(nil),                 // 144: maxshot.gateway_internal.v1.ReviewTopupRequest
+	(*ReviewTopupResponse)(nil),                // 145: maxshot.gateway_internal.v1.ReviewTopupResponse
+	(*RevokeReferralRewardRequest)(nil),        // 146: maxshot.gateway_internal.v1.RevokeReferralRewardRequest
+	(*RevokeReferralRewardResponse)(nil),       // 147: maxshot.gateway_internal.v1.RevokeReferralRewardResponse
+	(*ResolveDiscrepancyRequest)(nil),          // 148: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
+	(*ResolveDiscrepancyResponse)(nil),         // 149: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
+	(*RefundSettledRequestRequest)(nil),        // 150: maxshot.gateway_internal.v1.RefundSettledRequestRequest
+	(*RefundSettledRequestResponse)(nil),       // 151: maxshot.gateway_internal.v1.RefundSettledRequestResponse
+	(*UpsertFundedTermRequest)(nil),            // 152: maxshot.gateway_internal.v1.UpsertFundedTermRequest
+	(*UpsertFundedTermResponse)(nil),           // 153: maxshot.gateway_internal.v1.UpsertFundedTermResponse
+	(*LockFundedTermRequest)(nil),              // 154: maxshot.gateway_internal.v1.LockFundedTermRequest
+	(*LockFundedTermResponse)(nil),             // 155: maxshot.gateway_internal.v1.LockFundedTermResponse
+	(*SetCoverageThrottlePolicyRequest)(nil),   // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
+	(*SetCoverageThrottlePolicyResponse)(nil),  // 157: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
+	(*UpdateSystemSettingRequest)(nil),         // 158: maxshot.gateway_internal.v1.UpdateSystemSettingRequest
+	(*UpdateSystemSettingResponse)(nil),        // 159: maxshot.gateway_internal.v1.UpdateSystemSettingResponse
+	(*UpdateFreeModelQuotaPolicyRequest)(nil),  // 160: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
+	(*UpdateFreeModelQuotaPolicyResponse)(nil), // 161: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
+	(*ResolveUncertainJobRequest)(nil),         // 162: maxshot.gateway_internal.v1.ResolveUncertainJobRequest
+	(*ResolveUncertainJobResponse)(nil),        // 163: maxshot.gateway_internal.v1.ResolveUncertainJobResponse
+	(*ModerateMaterialRequest)(nil),            // 164: maxshot.gateway_internal.v1.ModerateMaterialRequest
+	(*ModerateMaterialResponse)(nil),           // 165: maxshot.gateway_internal.v1.ModerateMaterialResponse
+	(*ResolveAppealRequest)(nil),               // 166: maxshot.gateway_internal.v1.ResolveAppealRequest
+	(*ResolveAppealResponse)(nil),              // 167: maxshot.gateway_internal.v1.ResolveAppealResponse
+	(*v1.KeyValueAttribute)(nil),               // 168: maxshot.common.v1.KeyValueAttribute
+	(v1.FundingBucket)(0),                      // 169: maxshot.common.v1.FundingBucket
+	(v1.BudgetPeriodKind)(0),                   // 170: maxshot.common.v1.BudgetPeriodKind
+	(v1.RejectCode)(0),                         // 171: maxshot.common.v1.RejectCode
+	(v1.KeyFundingStrategy)(0),                 // 172: maxshot.common.v1.KeyFundingStrategy
+	(v1.SearchPolicy)(0),                       // 173: maxshot.common.v1.SearchPolicy
+	(v1.Modality)(0),                           // 174: maxshot.common.v1.Modality
+	(v1.CustomerChargeMode)(0),                 // 175: maxshot.common.v1.CustomerChargeMode
+	(*v1.BudgetPeriodRule)(nil),                // 176: maxshot.common.v1.BudgetPeriodRule
+	(*v1.CursorPageRequest)(nil),               // 177: maxshot.common.v1.CursorPageRequest
+	(*v1.CursorPageResponse)(nil),              // 178: maxshot.common.v1.CursorPageResponse
+	(*v11.TermAcceptance)(nil),                 // 179: maxshot.contract_grant.v1.TermAcceptance
+	(*v11.FundedTermConfig)(nil),               // 180: maxshot.contract_grant.v1.FundedTermConfig
+	(*v11.AitCoverageThrottlePolicy)(nil),      // 181: maxshot.contract_grant.v1.AitCoverageThrottlePolicy
 }
 var file_maxshot_gateway_internal_v1_execution_proto_depIdxs = []int32{
-	167, // 0: maxshot.gateway_internal.v1.UsageBound.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
-	10,  // 1: maxshot.gateway_internal.v1.UsageBound.media_dimensions:type_name -> maxshot.gateway_internal.v1.MediaPricingDimensions
-	168, // 2: maxshot.gateway_internal.v1.BucketAllocationLine.bucket:type_name -> maxshot.common.v1.FundingBucket
-	169, // 3: maxshot.gateway_internal.v1.SpendingLimitDiagnostic.period:type_name -> maxshot.common.v1.BudgetPeriodKind
-	168, // 4: maxshot.gateway_internal.v1.BucketBalanceView.bucket:type_name -> maxshot.common.v1.FundingBucket
-	170, // 5: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
-	171, // 6: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.key_funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
-	172, // 7: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.search_policy:type_name -> maxshot.common.v1.SearchPolicy
+	168, // 0: maxshot.gateway_internal.v1.UsageBound.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
+	11,  // 1: maxshot.gateway_internal.v1.UsageBound.media_dimensions:type_name -> maxshot.gateway_internal.v1.MediaPricingDimensions
+	169, // 2: maxshot.gateway_internal.v1.BucketAllocationLine.bucket:type_name -> maxshot.common.v1.FundingBucket
+	170, // 3: maxshot.gateway_internal.v1.SpendingLimitDiagnostic.period:type_name -> maxshot.common.v1.BudgetPeriodKind
+	169, // 4: maxshot.gateway_internal.v1.BucketBalanceView.bucket:type_name -> maxshot.common.v1.FundingBucket
+	171, // 5: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
+	172, // 6: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.key_funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
+	173, // 7: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.search_policy:type_name -> maxshot.common.v1.SearchPolicy
 	0,   // 8: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	168, // 9: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.spendable_buckets:type_name -> maxshot.common.v1.FundingBucket
-	170, // 10: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.block_reason:type_name -> maxshot.common.v1.RejectCode
-	18,  // 11: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.bucket_balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
-	19,  // 12: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
-	20,  // 13: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.key_gross_window:type_name -> maxshot.gateway_internal.v1.KeyGrossWindowStatus
-	24,  // 14: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.models:type_name -> maxshot.gateway_internal.v1.ModelDiscoveryEvaluation
+	169, // 9: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.spendable_buckets:type_name -> maxshot.common.v1.FundingBucket
+	171, // 10: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.block_reason:type_name -> maxshot.common.v1.RejectCode
+	19,  // 11: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.bucket_balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
+	20,  // 12: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
+	21,  // 13: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.key_gross_window:type_name -> maxshot.gateway_internal.v1.KeyGrossWindowStatus
+	25,  // 14: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.models:type_name -> maxshot.gateway_internal.v1.ModelDiscoveryEvaluation
 	0,   // 15: maxshot.gateway_internal.v1.PreviewQuoteRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	173, // 16: maxshot.gateway_internal.v1.PreviewQuoteRequest.modality:type_name -> maxshot.common.v1.Modality
+	174, // 16: maxshot.gateway_internal.v1.PreviewQuoteRequest.modality:type_name -> maxshot.common.v1.Modality
 	1,   // 17: maxshot.gateway_internal.v1.PreviewQuoteRequest.selection_mode:type_name -> maxshot.gateway_internal.v1.RouteSelectionMode
-	11,  // 18: maxshot.gateway_internal.v1.PreviewQuoteRequest.estimate_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	11,  // 19: maxshot.gateway_internal.v1.PreviewQuoteRequest.hard_max_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	170, // 20: maxshot.gateway_internal.v1.PreviewQuoteResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
-	12,  // 21: maxshot.gateway_internal.v1.PreviewQuoteResponse.breakdown:type_name -> maxshot.gateway_internal.v1.QuoteComponentLine
-	13,  // 22: maxshot.gateway_internal.v1.PreviewQuoteResponse.projected_hold_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	14,  // 23: maxshot.gateway_internal.v1.PreviewQuoteResponse.budget_diagnostic:type_name -> maxshot.gateway_internal.v1.SpendingLimitDiagnostic
-	15,  // 24: maxshot.gateway_internal.v1.PreviewQuoteResponse.credit_diagnostic:type_name -> maxshot.gateway_internal.v1.CreditShortfallDiagnostic
-	18,  // 25: maxshot.gateway_internal.v1.PreviewQuoteResponse.bucket_balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
-	19,  // 26: maxshot.gateway_internal.v1.PreviewQuoteResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
-	20,  // 27: maxshot.gateway_internal.v1.PreviewQuoteResponse.key_gross_window:type_name -> maxshot.gateway_internal.v1.KeyGrossWindowStatus
-	0,   // 28: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	173, // 29: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.modality:type_name -> maxshot.common.v1.Modality
-	1,   // 30: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.selection_mode:type_name -> maxshot.gateway_internal.v1.RouteSelectionMode
-	11,  // 31: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.estimate_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	11,  // 32: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.hard_max_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	174, // 33: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.customer_charge_mode_override:type_name -> maxshot.common.v1.CustomerChargeMode
-	2,   // 34: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.status:type_name -> maxshot.gateway_internal.v1.HoldDecisionStatus
-	170, // 35: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
-	17,  // 36: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.locked_versions:type_name -> maxshot.gateway_internal.v1.LockedVersionSet
-	13,  // 37: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.held_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	16,  // 38: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.threshold_warnings:type_name -> maxshot.gateway_internal.v1.ThresholdWarning
-	14,  // 39: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.budget_diagnostic:type_name -> maxshot.gateway_internal.v1.SpendingLimitDiagnostic
-	15,  // 40: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.credit_diagnostic:type_name -> maxshot.gateway_internal.v1.CreditShortfallDiagnostic
-	39,  // 41: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
-	44,  // 42: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
-	11,  // 43: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.effective_primary_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	11,  // 44: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.effective_backup_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	27,  // 45: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.replacement_quote:type_name -> maxshot.gateway_internal.v1.PreviewQuoteResponse
-	8,   // 46: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.funding_notices:type_name -> maxshot.gateway_internal.v1.FundingNotice
-	4,   // 47: maxshot.gateway_internal.v1.AttemptCostRecord.error_class:type_name -> maxshot.gateway_internal.v1.AttemptErrorClass
-	11,  // 48: maxshot.gateway_internal.v1.AttemptCostRecord.usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	6,   // 49: maxshot.gateway_internal.v1.AttemptCostRecord.dispatch_state:type_name -> maxshot.gateway_internal.v1.AttemptDispatchState
-	3,   // 50: maxshot.gateway_internal.v1.SettleRequest.outcome:type_name -> maxshot.gateway_internal.v1.SettlementOutcome
-	11,  // 51: maxshot.gateway_internal.v1.SettleRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	34,  // 52: maxshot.gateway_internal.v1.SettleRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	35,  // 53: maxshot.gateway_internal.v1.SettleRequest.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
-	174, // 54: maxshot.gateway_internal.v1.SettleRequest.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
-	44,  // 55: maxshot.gateway_internal.v1.SettleRequest.http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
-	13,  // 56: maxshot.gateway_internal.v1.SettleResponse.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	13,  // 57: maxshot.gateway_internal.v1.SettleResponse.released_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	7,   // 58: maxshot.gateway_internal.v1.SettleResponse.disposition:type_name -> maxshot.gateway_internal.v1.SettlementDisposition
-	5,   // 59: maxshot.gateway_internal.v1.ResolveUncertainRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
-	11,  // 60: maxshot.gateway_internal.v1.ResolveUncertainRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	34,  // 61: maxshot.gateway_internal.v1.ResolveUncertainRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	124, // 62: maxshot.gateway_internal.v1.ResolveUncertainRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	39,  // 63: maxshot.gateway_internal.v1.ResolveUncertainResponse.settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
-	167, // 64: maxshot.gateway_internal.v1.IdempotentHttpResponse.headers:type_name -> maxshot.common.v1.KeyValueAttribute
-	35,  // 65: maxshot.gateway_internal.v1.RecordAttemptObservationRequest.attempt:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
-	6,   // 66: maxshot.gateway_internal.v1.RecordAttemptObservationResponse.dispatch_state:type_name -> maxshot.gateway_internal.v1.AttemptDispatchState
-	0,   // 67: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	35,  // 68: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
-	174, // 69: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
-	48,  // 70: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse.claims:type_name -> maxshot.gateway_internal.v1.ExecutionRecoveryClaim
-	171, // 71: maxshot.gateway_internal.v1.ApiKeyPolicy.funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
-	175, // 72: maxshot.gateway_internal.v1.ApiKeyPolicy.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
-	172, // 73: maxshot.gateway_internal.v1.ApiKeyPolicy.search_policy:type_name -> maxshot.common.v1.SearchPolicy
-	54,  // 74: maxshot.gateway_internal.v1.ManagedApiKey.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
-	54,  // 75: maxshot.gateway_internal.v1.CreateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
-	55,  // 76: maxshot.gateway_internal.v1.CreateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	54,  // 77: maxshot.gateway_internal.v1.UpdateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
-	55,  // 78: maxshot.gateway_internal.v1.UpdateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	55,  // 79: maxshot.gateway_internal.v1.RevokeApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	176, // 80: maxshot.gateway_internal.v1.ListApiKeysRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	55,  // 81: maxshot.gateway_internal.v1.ListApiKeysResponse.keys:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	177, // 82: maxshot.gateway_internal.v1.ListApiKeysResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	175, // 83: maxshot.gateway_internal.v1.AccountFundingSettings.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
-	64,  // 84: maxshot.gateway_internal.v1.GetAccountFundingResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
-	18,  // 85: maxshot.gateway_internal.v1.GetAccountFundingResponse.balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
-	19,  // 86: maxshot.gateway_internal.v1.GetAccountFundingResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
-	64,  // 87: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
-	64,  // 88: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
-	69,  // 89: maxshot.gateway_internal.v1.AccountSubscription.current_plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	18,  // 90: maxshot.gateway_internal.v1.AccountSubscription.remaining_pools:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
-	19,  // 91: maxshot.gateway_internal.v1.AccountSubscription.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
-	69,  // 92: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse.plans:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	70,  // 93: maxshot.gateway_internal.v1.GetSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	70,  // 94: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	71,  // 95: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	70,  // 96: maxshot.gateway_internal.v1.RenewSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	71,  // 97: maxshot.gateway_internal.v1.RenewSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	70,  // 98: maxshot.gateway_internal.v1.CancelSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	70,  // 99: maxshot.gateway_internal.v1.SchedulePlanChangeResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	176, // 100: maxshot.gateway_internal.v1.ListInvoicesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	71,  // 101: maxshot.gateway_internal.v1.ListInvoicesResponse.invoices:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	177, // 102: maxshot.gateway_internal.v1.ListInvoicesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	71,  // 103: maxshot.gateway_internal.v1.GetInvoiceResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	90,  // 104: maxshot.gateway_internal.v1.CreateTopupOrderResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
-	90,  // 105: maxshot.gateway_internal.v1.RecordStripePaymentResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
-	176, // 106: maxshot.gateway_internal.v1.ListTopupsRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	90,  // 107: maxshot.gateway_internal.v1.ListTopupsResponse.topups:type_name -> maxshot.gateway_internal.v1.TopupOrder
-	177, // 108: maxshot.gateway_internal.v1.ListTopupsResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	97,  // 109: maxshot.gateway_internal.v1.LinkWalletResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
-	97,  // 110: maxshot.gateway_internal.v1.GetWalletLinkResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
-	178, // 111: maxshot.gateway_internal.v1.AcceptFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
-	179, // 112: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.current_term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
-	178, // 113: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
-	13,  // 114: maxshot.gateway_internal.v1.AccountUsage.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	11,  // 115: maxshot.gateway_internal.v1.AccountUsage.usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	176, // 116: maxshot.gateway_internal.v1.ListUsageRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	110, // 117: maxshot.gateway_internal.v1.ListUsageResponse.records:type_name -> maxshot.gateway_internal.v1.AccountUsage
-	177, // 118: maxshot.gateway_internal.v1.ListUsageResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	110, // 119: maxshot.gateway_internal.v1.GetUsageDetailResponse.usage:type_name -> maxshot.gateway_internal.v1.AccountUsage
-	176, // 120: maxshot.gateway_internal.v1.ListAccountNoticesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	115, // 121: maxshot.gateway_internal.v1.ListAccountNoticesResponse.notices:type_name -> maxshot.gateway_internal.v1.AccountNotice
-	177, // 122: maxshot.gateway_internal.v1.ListAccountNoticesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	115, // 123: maxshot.gateway_internal.v1.AckAccountNoticeResponse.notice:type_name -> maxshot.gateway_internal.v1.AccountNotice
-	9,   // 124: maxshot.gateway_internal.v1.OperatorContext.authentication_method:type_name -> maxshot.gateway_internal.v1.OperatorAuthenticationMethod
-	124, // 125: maxshot.gateway_internal.v1.CreatePlanDraftRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	69,  // 126: maxshot.gateway_internal.v1.CreatePlanDraftRequest.plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	125, // 127: maxshot.gateway_internal.v1.CreatePlanDraftResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	126, // 128: maxshot.gateway_internal.v1.ValidatePlanVersionResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
-	126, // 129: maxshot.gateway_internal.v1.PreviewPlanImpactResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
-	124, // 130: maxshot.gateway_internal.v1.PublishPlanVersionRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 131: maxshot.gateway_internal.v1.PublishPlanVersionResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 132: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 133: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 134: maxshot.gateway_internal.v1.SetSpendingLockRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 135: maxshot.gateway_internal.v1.SetSpendingLockResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 136: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	168, // 137: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.funding_bucket:type_name -> maxshot.common.v1.FundingBucket
-	125, // 138: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 139: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 140: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 141: maxshot.gateway_internal.v1.ReviewTopupRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 142: maxshot.gateway_internal.v1.ReviewTopupResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 143: maxshot.gateway_internal.v1.RevokeReferralRewardRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 144: maxshot.gateway_internal.v1.RevokeReferralRewardResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 145: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 146: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 147: maxshot.gateway_internal.v1.RefundSettledRequestRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 148: maxshot.gateway_internal.v1.RefundSettledRequestResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 149: maxshot.gateway_internal.v1.UpsertFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	179, // 150: maxshot.gateway_internal.v1.UpsertFundedTermRequest.term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
-	125, // 151: maxshot.gateway_internal.v1.UpsertFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 152: maxshot.gateway_internal.v1.LockFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 153: maxshot.gateway_internal.v1.LockFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 154: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	180, // 155: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.policy:type_name -> maxshot.contract_grant.v1.AitCoverageThrottlePolicy
-	125, // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 157: maxshot.gateway_internal.v1.UpdateSystemSettingRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 158: maxshot.gateway_internal.v1.UpdateSystemSettingResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 159: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 160: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 161: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	5,   // 162: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
-	34,  // 163: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	11,  // 164: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	125, // 165: maxshot.gateway_internal.v1.ResolveUncertainJobResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 166: maxshot.gateway_internal.v1.ModerateMaterialRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 167: maxshot.gateway_internal.v1.ModerateMaterialResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	124, // 168: maxshot.gateway_internal.v1.ResolveAppealRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	125, // 169: maxshot.gateway_internal.v1.ResolveAppealResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	21,  // 170: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:input_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeRequest
-	23,  // 171: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:input_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest
-	26,  // 172: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:input_type -> maxshot.gateway_internal.v1.PreviewQuoteRequest
-	28,  // 173: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:input_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldRequest
-	30,  // 174: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:input_type -> maxshot.gateway_internal.v1.MarkSendingRequest
-	32,  // 175: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:input_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
-	38,  // 176: maxshot.gateway_internal.v1.BillingExecutionService.Settle:input_type -> maxshot.gateway_internal.v1.SettleRequest
-	40,  // 177: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:input_type -> maxshot.gateway_internal.v1.MarkUncertainRequest
-	42,  // 178: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:input_type -> maxshot.gateway_internal.v1.ResolveUncertainRequest
-	45,  // 179: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:input_type -> maxshot.gateway_internal.v1.RecordAttemptObservationRequest
-	47,  // 180: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:input_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
-	50,  // 181: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:input_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
-	36,  // 182: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:input_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
-	52,  // 183: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:input_type -> maxshot.gateway_internal.v1.RegisterAccountRequest
-	56,  // 184: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:input_type -> maxshot.gateway_internal.v1.CreateApiKeyRequest
-	58,  // 185: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:input_type -> maxshot.gateway_internal.v1.UpdateApiKeyRequest
-	60,  // 186: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:input_type -> maxshot.gateway_internal.v1.RevokeApiKeyRequest
-	62,  // 187: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:input_type -> maxshot.gateway_internal.v1.ListApiKeysRequest
-	65,  // 188: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:input_type -> maxshot.gateway_internal.v1.GetAccountFundingRequest
-	67,  // 189: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:input_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
-	72,  // 190: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:input_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
-	74,  // 191: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:input_type -> maxshot.gateway_internal.v1.GetSubscriptionRequest
-	76,  // 192: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:input_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
-	78,  // 193: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:input_type -> maxshot.gateway_internal.v1.RenewSubscriptionRequest
-	80,  // 194: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:input_type -> maxshot.gateway_internal.v1.CancelSubscriptionRequest
-	82,  // 195: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:input_type -> maxshot.gateway_internal.v1.SchedulePlanChangeRequest
-	84,  // 196: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:input_type -> maxshot.gateway_internal.v1.ListInvoicesRequest
-	86,  // 197: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:input_type -> maxshot.gateway_internal.v1.GetInvoiceRequest
-	88,  // 198: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:input_type -> maxshot.gateway_internal.v1.GetDepositAddressRequest
-	91,  // 199: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:input_type -> maxshot.gateway_internal.v1.CreateTopupOrderRequest
-	93,  // 200: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:input_type -> maxshot.gateway_internal.v1.RecordStripePaymentRequest
-	95,  // 201: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:input_type -> maxshot.gateway_internal.v1.ListTopupsRequest
-	98,  // 202: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:input_type -> maxshot.gateway_internal.v1.LinkWalletRequest
-	100, // 203: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:input_type -> maxshot.gateway_internal.v1.GetWalletLinkRequest
-	102, // 204: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:input_type -> maxshot.gateway_internal.v1.AcceptFundedTermRequest
-	104, // 205: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:input_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
-	106, // 206: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:input_type -> maxshot.gateway_internal.v1.PrepareAccountMergeRequest
-	108, // 207: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:input_type -> maxshot.gateway_internal.v1.CommitAccountMergeRequest
-	111, // 208: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:input_type -> maxshot.gateway_internal.v1.ListUsageRequest
-	113, // 209: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:input_type -> maxshot.gateway_internal.v1.GetUsageDetailRequest
-	116, // 210: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:input_type -> maxshot.gateway_internal.v1.ListAccountNoticesRequest
-	118, // 211: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:input_type -> maxshot.gateway_internal.v1.AckAccountNoticeRequest
-	120, // 212: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:input_type -> maxshot.gateway_internal.v1.GetReferralSummaryRequest
-	122, // 213: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:input_type -> maxshot.gateway_internal.v1.SetReferralAttributionRequest
-	127, // 214: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:input_type -> maxshot.gateway_internal.v1.CreatePlanDraftRequest
-	129, // 215: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:input_type -> maxshot.gateway_internal.v1.ValidatePlanVersionRequest
-	131, // 216: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:input_type -> maxshot.gateway_internal.v1.PreviewPlanImpactRequest
-	133, // 217: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:input_type -> maxshot.gateway_internal.v1.PublishPlanVersionRequest
-	135, // 218: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:input_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
-	137, // 219: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:input_type -> maxshot.gateway_internal.v1.SetSpendingLockRequest
-	139, // 220: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:input_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
-	141, // 221: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:input_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
-	143, // 222: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:input_type -> maxshot.gateway_internal.v1.ReviewTopupRequest
-	145, // 223: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:input_type -> maxshot.gateway_internal.v1.RevokeReferralRewardRequest
-	147, // 224: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:input_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
-	149, // 225: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:input_type -> maxshot.gateway_internal.v1.RefundSettledRequestRequest
-	151, // 226: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:input_type -> maxshot.gateway_internal.v1.UpsertFundedTermRequest
-	153, // 227: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:input_type -> maxshot.gateway_internal.v1.LockFundedTermRequest
-	155, // 228: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:input_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
-	157, // 229: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:input_type -> maxshot.gateway_internal.v1.UpdateSystemSettingRequest
-	159, // 230: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:input_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
-	161, // 231: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:input_type -> maxshot.gateway_internal.v1.ResolveUncertainJobRequest
-	163, // 232: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:input_type -> maxshot.gateway_internal.v1.ModerateMaterialRequest
-	165, // 233: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:input_type -> maxshot.gateway_internal.v1.ResolveAppealRequest
-	22,  // 234: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:output_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse
-	25,  // 235: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:output_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse
-	27,  // 236: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:output_type -> maxshot.gateway_internal.v1.PreviewQuoteResponse
-	29,  // 237: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:output_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldResponse
-	31,  // 238: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:output_type -> maxshot.gateway_internal.v1.MarkSendingResponse
-	33,  // 239: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:output_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
-	39,  // 240: maxshot.gateway_internal.v1.BillingExecutionService.Settle:output_type -> maxshot.gateway_internal.v1.SettleResponse
-	41,  // 241: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:output_type -> maxshot.gateway_internal.v1.MarkUncertainResponse
-	43,  // 242: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:output_type -> maxshot.gateway_internal.v1.ResolveUncertainResponse
-	46,  // 243: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:output_type -> maxshot.gateway_internal.v1.RecordAttemptObservationResponse
-	49,  // 244: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:output_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
-	51,  // 245: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:output_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
-	37,  // 246: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:output_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
-	53,  // 247: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:output_type -> maxshot.gateway_internal.v1.RegisterAccountResponse
-	57,  // 248: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:output_type -> maxshot.gateway_internal.v1.CreateApiKeyResponse
-	59,  // 249: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:output_type -> maxshot.gateway_internal.v1.UpdateApiKeyResponse
-	61,  // 250: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:output_type -> maxshot.gateway_internal.v1.RevokeApiKeyResponse
-	63,  // 251: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:output_type -> maxshot.gateway_internal.v1.ListApiKeysResponse
-	66,  // 252: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:output_type -> maxshot.gateway_internal.v1.GetAccountFundingResponse
-	68,  // 253: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:output_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
-	73,  // 254: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:output_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
-	75,  // 255: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:output_type -> maxshot.gateway_internal.v1.GetSubscriptionResponse
-	77,  // 256: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:output_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
-	79,  // 257: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:output_type -> maxshot.gateway_internal.v1.RenewSubscriptionResponse
-	81,  // 258: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:output_type -> maxshot.gateway_internal.v1.CancelSubscriptionResponse
-	83,  // 259: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:output_type -> maxshot.gateway_internal.v1.SchedulePlanChangeResponse
-	85,  // 260: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:output_type -> maxshot.gateway_internal.v1.ListInvoicesResponse
-	87,  // 261: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:output_type -> maxshot.gateway_internal.v1.GetInvoiceResponse
-	89,  // 262: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:output_type -> maxshot.gateway_internal.v1.GetDepositAddressResponse
-	92,  // 263: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:output_type -> maxshot.gateway_internal.v1.CreateTopupOrderResponse
-	94,  // 264: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:output_type -> maxshot.gateway_internal.v1.RecordStripePaymentResponse
-	96,  // 265: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:output_type -> maxshot.gateway_internal.v1.ListTopupsResponse
-	99,  // 266: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:output_type -> maxshot.gateway_internal.v1.LinkWalletResponse
-	101, // 267: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:output_type -> maxshot.gateway_internal.v1.GetWalletLinkResponse
-	103, // 268: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:output_type -> maxshot.gateway_internal.v1.AcceptFundedTermResponse
-	105, // 269: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:output_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
-	107, // 270: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:output_type -> maxshot.gateway_internal.v1.PrepareAccountMergeResponse
-	109, // 271: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:output_type -> maxshot.gateway_internal.v1.CommitAccountMergeResponse
-	112, // 272: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:output_type -> maxshot.gateway_internal.v1.ListUsageResponse
-	114, // 273: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:output_type -> maxshot.gateway_internal.v1.GetUsageDetailResponse
-	117, // 274: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:output_type -> maxshot.gateway_internal.v1.ListAccountNoticesResponse
-	119, // 275: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:output_type -> maxshot.gateway_internal.v1.AckAccountNoticeResponse
-	121, // 276: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:output_type -> maxshot.gateway_internal.v1.GetReferralSummaryResponse
-	123, // 277: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:output_type -> maxshot.gateway_internal.v1.SetReferralAttributionResponse
-	128, // 278: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:output_type -> maxshot.gateway_internal.v1.CreatePlanDraftResponse
-	130, // 279: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:output_type -> maxshot.gateway_internal.v1.ValidatePlanVersionResponse
-	132, // 280: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:output_type -> maxshot.gateway_internal.v1.PreviewPlanImpactResponse
-	134, // 281: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:output_type -> maxshot.gateway_internal.v1.PublishPlanVersionResponse
-	136, // 282: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:output_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
-	138, // 283: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:output_type -> maxshot.gateway_internal.v1.SetSpendingLockResponse
-	140, // 284: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:output_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
-	142, // 285: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:output_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
-	144, // 286: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:output_type -> maxshot.gateway_internal.v1.ReviewTopupResponse
-	146, // 287: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:output_type -> maxshot.gateway_internal.v1.RevokeReferralRewardResponse
-	148, // 288: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:output_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
-	150, // 289: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:output_type -> maxshot.gateway_internal.v1.RefundSettledRequestResponse
-	152, // 290: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:output_type -> maxshot.gateway_internal.v1.UpsertFundedTermResponse
-	154, // 291: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:output_type -> maxshot.gateway_internal.v1.LockFundedTermResponse
-	156, // 292: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:output_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
-	158, // 293: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:output_type -> maxshot.gateway_internal.v1.UpdateSystemSettingResponse
-	160, // 294: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:output_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
-	162, // 295: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:output_type -> maxshot.gateway_internal.v1.ResolveUncertainJobResponse
-	164, // 296: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:output_type -> maxshot.gateway_internal.v1.ModerateMaterialResponse
-	166, // 297: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:output_type -> maxshot.gateway_internal.v1.ResolveAppealResponse
-	234, // [234:298] is the sub-list for method output_type
-	170, // [170:234] is the sub-list for method input_type
-	170, // [170:170] is the sub-list for extension type_name
-	170, // [170:170] is the sub-list for extension extendee
-	0,   // [0:170] is the sub-list for field type_name
+	12,  // 18: maxshot.gateway_internal.v1.PreviewQuoteRequest.estimate_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
+	12,  // 19: maxshot.gateway_internal.v1.PreviewQuoteRequest.hard_max_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
+	171, // 20: maxshot.gateway_internal.v1.PreviewQuoteResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
+	13,  // 21: maxshot.gateway_internal.v1.PreviewQuoteResponse.breakdown:type_name -> maxshot.gateway_internal.v1.QuoteComponentLine
+	14,  // 22: maxshot.gateway_internal.v1.PreviewQuoteResponse.projected_hold_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	15,  // 23: maxshot.gateway_internal.v1.PreviewQuoteResponse.budget_diagnostic:type_name -> maxshot.gateway_internal.v1.SpendingLimitDiagnostic
+	16,  // 24: maxshot.gateway_internal.v1.PreviewQuoteResponse.credit_diagnostic:type_name -> maxshot.gateway_internal.v1.CreditShortfallDiagnostic
+	19,  // 25: maxshot.gateway_internal.v1.PreviewQuoteResponse.bucket_balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
+	20,  // 26: maxshot.gateway_internal.v1.PreviewQuoteResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
+	21,  // 27: maxshot.gateway_internal.v1.PreviewQuoteResponse.key_gross_window:type_name -> maxshot.gateway_internal.v1.KeyGrossWindowStatus
+	6,   // 28: maxshot.gateway_internal.v1.PreviewQuoteResponse.free_quota_bypass_reason:type_name -> maxshot.gateway_internal.v1.FreeQuotaBypassReason
+	0,   // 29: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
+	174, // 30: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.modality:type_name -> maxshot.common.v1.Modality
+	1,   // 31: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.selection_mode:type_name -> maxshot.gateway_internal.v1.RouteSelectionMode
+	12,  // 32: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.estimate_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
+	12,  // 33: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.hard_max_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
+	175, // 34: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.customer_charge_mode_override:type_name -> maxshot.common.v1.CustomerChargeMode
+	2,   // 35: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.status:type_name -> maxshot.gateway_internal.v1.HoldDecisionStatus
+	171, // 36: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
+	18,  // 37: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.locked_versions:type_name -> maxshot.gateway_internal.v1.LockedVersionSet
+	14,  // 38: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.held_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	17,  // 39: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.threshold_warnings:type_name -> maxshot.gateway_internal.v1.ThresholdWarning
+	15,  // 40: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.budget_diagnostic:type_name -> maxshot.gateway_internal.v1.SpendingLimitDiagnostic
+	16,  // 41: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.credit_diagnostic:type_name -> maxshot.gateway_internal.v1.CreditShortfallDiagnostic
+	40,  // 42: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
+	45,  // 43: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
+	12,  // 44: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.effective_primary_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
+	12,  // 45: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.effective_backup_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
+	28,  // 46: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.replacement_quote:type_name -> maxshot.gateway_internal.v1.PreviewQuoteResponse
+	9,   // 47: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.funding_notices:type_name -> maxshot.gateway_internal.v1.FundingNotice
+	4,   // 48: maxshot.gateway_internal.v1.AttemptCostRecord.error_class:type_name -> maxshot.gateway_internal.v1.AttemptErrorClass
+	12,  // 49: maxshot.gateway_internal.v1.AttemptCostRecord.usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	7,   // 50: maxshot.gateway_internal.v1.AttemptCostRecord.dispatch_state:type_name -> maxshot.gateway_internal.v1.AttemptDispatchState
+	3,   // 51: maxshot.gateway_internal.v1.SettleRequest.outcome:type_name -> maxshot.gateway_internal.v1.SettlementOutcome
+	12,  // 52: maxshot.gateway_internal.v1.SettleRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	35,  // 53: maxshot.gateway_internal.v1.SettleRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
+	36,  // 54: maxshot.gateway_internal.v1.SettleRequest.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
+	175, // 55: maxshot.gateway_internal.v1.SettleRequest.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
+	45,  // 56: maxshot.gateway_internal.v1.SettleRequest.http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
+	14,  // 57: maxshot.gateway_internal.v1.SettleResponse.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	14,  // 58: maxshot.gateway_internal.v1.SettleResponse.released_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	8,   // 59: maxshot.gateway_internal.v1.SettleResponse.disposition:type_name -> maxshot.gateway_internal.v1.SettlementDisposition
+	5,   // 60: maxshot.gateway_internal.v1.ResolveUncertainRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
+	12,  // 61: maxshot.gateway_internal.v1.ResolveUncertainRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	35,  // 62: maxshot.gateway_internal.v1.ResolveUncertainRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
+	125, // 63: maxshot.gateway_internal.v1.ResolveUncertainRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	40,  // 64: maxshot.gateway_internal.v1.ResolveUncertainResponse.settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
+	168, // 65: maxshot.gateway_internal.v1.IdempotentHttpResponse.headers:type_name -> maxshot.common.v1.KeyValueAttribute
+	36,  // 66: maxshot.gateway_internal.v1.RecordAttemptObservationRequest.attempt:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
+	7,   // 67: maxshot.gateway_internal.v1.RecordAttemptObservationResponse.dispatch_state:type_name -> maxshot.gateway_internal.v1.AttemptDispatchState
+	0,   // 68: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
+	36,  // 69: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
+	175, // 70: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
+	49,  // 71: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse.claims:type_name -> maxshot.gateway_internal.v1.ExecutionRecoveryClaim
+	172, // 72: maxshot.gateway_internal.v1.ApiKeyPolicy.funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
+	176, // 73: maxshot.gateway_internal.v1.ApiKeyPolicy.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
+	173, // 74: maxshot.gateway_internal.v1.ApiKeyPolicy.search_policy:type_name -> maxshot.common.v1.SearchPolicy
+	55,  // 75: maxshot.gateway_internal.v1.ManagedApiKey.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
+	55,  // 76: maxshot.gateway_internal.v1.CreateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
+	56,  // 77: maxshot.gateway_internal.v1.CreateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	55,  // 78: maxshot.gateway_internal.v1.UpdateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
+	56,  // 79: maxshot.gateway_internal.v1.UpdateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	56,  // 80: maxshot.gateway_internal.v1.RevokeApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	177, // 81: maxshot.gateway_internal.v1.ListApiKeysRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	56,  // 82: maxshot.gateway_internal.v1.ListApiKeysResponse.keys:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	178, // 83: maxshot.gateway_internal.v1.ListApiKeysResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	176, // 84: maxshot.gateway_internal.v1.AccountFundingSettings.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
+	65,  // 85: maxshot.gateway_internal.v1.GetAccountFundingResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
+	19,  // 86: maxshot.gateway_internal.v1.GetAccountFundingResponse.balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
+	20,  // 87: maxshot.gateway_internal.v1.GetAccountFundingResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
+	65,  // 88: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
+	65,  // 89: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
+	70,  // 90: maxshot.gateway_internal.v1.AccountSubscription.current_plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	19,  // 91: maxshot.gateway_internal.v1.AccountSubscription.remaining_pools:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
+	20,  // 92: maxshot.gateway_internal.v1.AccountSubscription.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
+	70,  // 93: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse.plans:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	71,  // 94: maxshot.gateway_internal.v1.GetSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	71,  // 95: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	72,  // 96: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	71,  // 97: maxshot.gateway_internal.v1.RenewSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	72,  // 98: maxshot.gateway_internal.v1.RenewSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	71,  // 99: maxshot.gateway_internal.v1.CancelSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	71,  // 100: maxshot.gateway_internal.v1.SchedulePlanChangeResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	177, // 101: maxshot.gateway_internal.v1.ListInvoicesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	72,  // 102: maxshot.gateway_internal.v1.ListInvoicesResponse.invoices:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	178, // 103: maxshot.gateway_internal.v1.ListInvoicesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	72,  // 104: maxshot.gateway_internal.v1.GetInvoiceResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	91,  // 105: maxshot.gateway_internal.v1.CreateTopupOrderResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
+	91,  // 106: maxshot.gateway_internal.v1.RecordStripePaymentResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
+	177, // 107: maxshot.gateway_internal.v1.ListTopupsRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	91,  // 108: maxshot.gateway_internal.v1.ListTopupsResponse.topups:type_name -> maxshot.gateway_internal.v1.TopupOrder
+	178, // 109: maxshot.gateway_internal.v1.ListTopupsResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	98,  // 110: maxshot.gateway_internal.v1.LinkWalletResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
+	98,  // 111: maxshot.gateway_internal.v1.GetWalletLinkResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
+	179, // 112: maxshot.gateway_internal.v1.AcceptFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
+	180, // 113: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.current_term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
+	179, // 114: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
+	14,  // 115: maxshot.gateway_internal.v1.AccountUsage.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	12,  // 116: maxshot.gateway_internal.v1.AccountUsage.usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	177, // 117: maxshot.gateway_internal.v1.ListUsageRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	111, // 118: maxshot.gateway_internal.v1.ListUsageResponse.records:type_name -> maxshot.gateway_internal.v1.AccountUsage
+	178, // 119: maxshot.gateway_internal.v1.ListUsageResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	111, // 120: maxshot.gateway_internal.v1.GetUsageDetailResponse.usage:type_name -> maxshot.gateway_internal.v1.AccountUsage
+	177, // 121: maxshot.gateway_internal.v1.ListAccountNoticesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	116, // 122: maxshot.gateway_internal.v1.ListAccountNoticesResponse.notices:type_name -> maxshot.gateway_internal.v1.AccountNotice
+	178, // 123: maxshot.gateway_internal.v1.ListAccountNoticesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	116, // 124: maxshot.gateway_internal.v1.AckAccountNoticeResponse.notice:type_name -> maxshot.gateway_internal.v1.AccountNotice
+	10,  // 125: maxshot.gateway_internal.v1.OperatorContext.authentication_method:type_name -> maxshot.gateway_internal.v1.OperatorAuthenticationMethod
+	125, // 126: maxshot.gateway_internal.v1.CreatePlanDraftRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	70,  // 127: maxshot.gateway_internal.v1.CreatePlanDraftRequest.plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	126, // 128: maxshot.gateway_internal.v1.CreatePlanDraftResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	127, // 129: maxshot.gateway_internal.v1.ValidatePlanVersionResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
+	127, // 130: maxshot.gateway_internal.v1.PreviewPlanImpactResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
+	125, // 131: maxshot.gateway_internal.v1.PublishPlanVersionRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 132: maxshot.gateway_internal.v1.PublishPlanVersionResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 133: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 134: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 135: maxshot.gateway_internal.v1.SetSpendingLockRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 136: maxshot.gateway_internal.v1.SetSpendingLockResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 137: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	169, // 138: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.funding_bucket:type_name -> maxshot.common.v1.FundingBucket
+	126, // 139: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 140: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 141: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 142: maxshot.gateway_internal.v1.ReviewTopupRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 143: maxshot.gateway_internal.v1.ReviewTopupResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 144: maxshot.gateway_internal.v1.RevokeReferralRewardRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 145: maxshot.gateway_internal.v1.RevokeReferralRewardResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 146: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 147: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 148: maxshot.gateway_internal.v1.RefundSettledRequestRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 149: maxshot.gateway_internal.v1.RefundSettledRequestResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 150: maxshot.gateway_internal.v1.UpsertFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	180, // 151: maxshot.gateway_internal.v1.UpsertFundedTermRequest.term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
+	126, // 152: maxshot.gateway_internal.v1.UpsertFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 153: maxshot.gateway_internal.v1.LockFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 154: maxshot.gateway_internal.v1.LockFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 155: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	181, // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.policy:type_name -> maxshot.contract_grant.v1.AitCoverageThrottlePolicy
+	126, // 157: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 158: maxshot.gateway_internal.v1.UpdateSystemSettingRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 159: maxshot.gateway_internal.v1.UpdateSystemSettingResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 160: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 161: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 162: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	5,   // 163: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
+	35,  // 164: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
+	12,  // 165: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	126, // 166: maxshot.gateway_internal.v1.ResolveUncertainJobResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 167: maxshot.gateway_internal.v1.ModerateMaterialRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 168: maxshot.gateway_internal.v1.ModerateMaterialResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	125, // 169: maxshot.gateway_internal.v1.ResolveAppealRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	126, // 170: maxshot.gateway_internal.v1.ResolveAppealResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	22,  // 171: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:input_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeRequest
+	24,  // 172: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:input_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest
+	27,  // 173: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:input_type -> maxshot.gateway_internal.v1.PreviewQuoteRequest
+	29,  // 174: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:input_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldRequest
+	31,  // 175: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:input_type -> maxshot.gateway_internal.v1.MarkSendingRequest
+	33,  // 176: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:input_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
+	39,  // 177: maxshot.gateway_internal.v1.BillingExecutionService.Settle:input_type -> maxshot.gateway_internal.v1.SettleRequest
+	41,  // 178: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:input_type -> maxshot.gateway_internal.v1.MarkUncertainRequest
+	43,  // 179: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:input_type -> maxshot.gateway_internal.v1.ResolveUncertainRequest
+	46,  // 180: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:input_type -> maxshot.gateway_internal.v1.RecordAttemptObservationRequest
+	48,  // 181: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:input_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
+	51,  // 182: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:input_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
+	37,  // 183: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:input_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
+	53,  // 184: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:input_type -> maxshot.gateway_internal.v1.RegisterAccountRequest
+	57,  // 185: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:input_type -> maxshot.gateway_internal.v1.CreateApiKeyRequest
+	59,  // 186: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:input_type -> maxshot.gateway_internal.v1.UpdateApiKeyRequest
+	61,  // 187: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:input_type -> maxshot.gateway_internal.v1.RevokeApiKeyRequest
+	63,  // 188: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:input_type -> maxshot.gateway_internal.v1.ListApiKeysRequest
+	66,  // 189: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:input_type -> maxshot.gateway_internal.v1.GetAccountFundingRequest
+	68,  // 190: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:input_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
+	73,  // 191: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:input_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
+	75,  // 192: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:input_type -> maxshot.gateway_internal.v1.GetSubscriptionRequest
+	77,  // 193: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:input_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
+	79,  // 194: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:input_type -> maxshot.gateway_internal.v1.RenewSubscriptionRequest
+	81,  // 195: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:input_type -> maxshot.gateway_internal.v1.CancelSubscriptionRequest
+	83,  // 196: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:input_type -> maxshot.gateway_internal.v1.SchedulePlanChangeRequest
+	85,  // 197: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:input_type -> maxshot.gateway_internal.v1.ListInvoicesRequest
+	87,  // 198: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:input_type -> maxshot.gateway_internal.v1.GetInvoiceRequest
+	89,  // 199: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:input_type -> maxshot.gateway_internal.v1.GetDepositAddressRequest
+	92,  // 200: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:input_type -> maxshot.gateway_internal.v1.CreateTopupOrderRequest
+	94,  // 201: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:input_type -> maxshot.gateway_internal.v1.RecordStripePaymentRequest
+	96,  // 202: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:input_type -> maxshot.gateway_internal.v1.ListTopupsRequest
+	99,  // 203: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:input_type -> maxshot.gateway_internal.v1.LinkWalletRequest
+	101, // 204: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:input_type -> maxshot.gateway_internal.v1.GetWalletLinkRequest
+	103, // 205: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:input_type -> maxshot.gateway_internal.v1.AcceptFundedTermRequest
+	105, // 206: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:input_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
+	107, // 207: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:input_type -> maxshot.gateway_internal.v1.PrepareAccountMergeRequest
+	109, // 208: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:input_type -> maxshot.gateway_internal.v1.CommitAccountMergeRequest
+	112, // 209: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:input_type -> maxshot.gateway_internal.v1.ListUsageRequest
+	114, // 210: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:input_type -> maxshot.gateway_internal.v1.GetUsageDetailRequest
+	117, // 211: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:input_type -> maxshot.gateway_internal.v1.ListAccountNoticesRequest
+	119, // 212: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:input_type -> maxshot.gateway_internal.v1.AckAccountNoticeRequest
+	121, // 213: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:input_type -> maxshot.gateway_internal.v1.GetReferralSummaryRequest
+	123, // 214: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:input_type -> maxshot.gateway_internal.v1.SetReferralAttributionRequest
+	128, // 215: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:input_type -> maxshot.gateway_internal.v1.CreatePlanDraftRequest
+	130, // 216: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:input_type -> maxshot.gateway_internal.v1.ValidatePlanVersionRequest
+	132, // 217: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:input_type -> maxshot.gateway_internal.v1.PreviewPlanImpactRequest
+	134, // 218: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:input_type -> maxshot.gateway_internal.v1.PublishPlanVersionRequest
+	136, // 219: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:input_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
+	138, // 220: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:input_type -> maxshot.gateway_internal.v1.SetSpendingLockRequest
+	140, // 221: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:input_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
+	142, // 222: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:input_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
+	144, // 223: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:input_type -> maxshot.gateway_internal.v1.ReviewTopupRequest
+	146, // 224: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:input_type -> maxshot.gateway_internal.v1.RevokeReferralRewardRequest
+	148, // 225: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:input_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
+	150, // 226: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:input_type -> maxshot.gateway_internal.v1.RefundSettledRequestRequest
+	152, // 227: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:input_type -> maxshot.gateway_internal.v1.UpsertFundedTermRequest
+	154, // 228: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:input_type -> maxshot.gateway_internal.v1.LockFundedTermRequest
+	156, // 229: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:input_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
+	158, // 230: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:input_type -> maxshot.gateway_internal.v1.UpdateSystemSettingRequest
+	160, // 231: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:input_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
+	162, // 232: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:input_type -> maxshot.gateway_internal.v1.ResolveUncertainJobRequest
+	164, // 233: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:input_type -> maxshot.gateway_internal.v1.ModerateMaterialRequest
+	166, // 234: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:input_type -> maxshot.gateway_internal.v1.ResolveAppealRequest
+	23,  // 235: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:output_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse
+	26,  // 236: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:output_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse
+	28,  // 237: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:output_type -> maxshot.gateway_internal.v1.PreviewQuoteResponse
+	30,  // 238: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:output_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldResponse
+	32,  // 239: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:output_type -> maxshot.gateway_internal.v1.MarkSendingResponse
+	34,  // 240: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:output_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
+	40,  // 241: maxshot.gateway_internal.v1.BillingExecutionService.Settle:output_type -> maxshot.gateway_internal.v1.SettleResponse
+	42,  // 242: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:output_type -> maxshot.gateway_internal.v1.MarkUncertainResponse
+	44,  // 243: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:output_type -> maxshot.gateway_internal.v1.ResolveUncertainResponse
+	47,  // 244: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:output_type -> maxshot.gateway_internal.v1.RecordAttemptObservationResponse
+	50,  // 245: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:output_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
+	52,  // 246: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:output_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
+	38,  // 247: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:output_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
+	54,  // 248: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:output_type -> maxshot.gateway_internal.v1.RegisterAccountResponse
+	58,  // 249: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:output_type -> maxshot.gateway_internal.v1.CreateApiKeyResponse
+	60,  // 250: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:output_type -> maxshot.gateway_internal.v1.UpdateApiKeyResponse
+	62,  // 251: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:output_type -> maxshot.gateway_internal.v1.RevokeApiKeyResponse
+	64,  // 252: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:output_type -> maxshot.gateway_internal.v1.ListApiKeysResponse
+	67,  // 253: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:output_type -> maxshot.gateway_internal.v1.GetAccountFundingResponse
+	69,  // 254: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:output_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
+	74,  // 255: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:output_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
+	76,  // 256: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:output_type -> maxshot.gateway_internal.v1.GetSubscriptionResponse
+	78,  // 257: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:output_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
+	80,  // 258: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:output_type -> maxshot.gateway_internal.v1.RenewSubscriptionResponse
+	82,  // 259: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:output_type -> maxshot.gateway_internal.v1.CancelSubscriptionResponse
+	84,  // 260: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:output_type -> maxshot.gateway_internal.v1.SchedulePlanChangeResponse
+	86,  // 261: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:output_type -> maxshot.gateway_internal.v1.ListInvoicesResponse
+	88,  // 262: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:output_type -> maxshot.gateway_internal.v1.GetInvoiceResponse
+	90,  // 263: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:output_type -> maxshot.gateway_internal.v1.GetDepositAddressResponse
+	93,  // 264: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:output_type -> maxshot.gateway_internal.v1.CreateTopupOrderResponse
+	95,  // 265: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:output_type -> maxshot.gateway_internal.v1.RecordStripePaymentResponse
+	97,  // 266: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:output_type -> maxshot.gateway_internal.v1.ListTopupsResponse
+	100, // 267: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:output_type -> maxshot.gateway_internal.v1.LinkWalletResponse
+	102, // 268: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:output_type -> maxshot.gateway_internal.v1.GetWalletLinkResponse
+	104, // 269: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:output_type -> maxshot.gateway_internal.v1.AcceptFundedTermResponse
+	106, // 270: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:output_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
+	108, // 271: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:output_type -> maxshot.gateway_internal.v1.PrepareAccountMergeResponse
+	110, // 272: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:output_type -> maxshot.gateway_internal.v1.CommitAccountMergeResponse
+	113, // 273: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:output_type -> maxshot.gateway_internal.v1.ListUsageResponse
+	115, // 274: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:output_type -> maxshot.gateway_internal.v1.GetUsageDetailResponse
+	118, // 275: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:output_type -> maxshot.gateway_internal.v1.ListAccountNoticesResponse
+	120, // 276: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:output_type -> maxshot.gateway_internal.v1.AckAccountNoticeResponse
+	122, // 277: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:output_type -> maxshot.gateway_internal.v1.GetReferralSummaryResponse
+	124, // 278: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:output_type -> maxshot.gateway_internal.v1.SetReferralAttributionResponse
+	129, // 279: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:output_type -> maxshot.gateway_internal.v1.CreatePlanDraftResponse
+	131, // 280: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:output_type -> maxshot.gateway_internal.v1.ValidatePlanVersionResponse
+	133, // 281: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:output_type -> maxshot.gateway_internal.v1.PreviewPlanImpactResponse
+	135, // 282: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:output_type -> maxshot.gateway_internal.v1.PublishPlanVersionResponse
+	137, // 283: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:output_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
+	139, // 284: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:output_type -> maxshot.gateway_internal.v1.SetSpendingLockResponse
+	141, // 285: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:output_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
+	143, // 286: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:output_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
+	145, // 287: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:output_type -> maxshot.gateway_internal.v1.ReviewTopupResponse
+	147, // 288: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:output_type -> maxshot.gateway_internal.v1.RevokeReferralRewardResponse
+	149, // 289: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:output_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
+	151, // 290: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:output_type -> maxshot.gateway_internal.v1.RefundSettledRequestResponse
+	153, // 291: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:output_type -> maxshot.gateway_internal.v1.UpsertFundedTermResponse
+	155, // 292: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:output_type -> maxshot.gateway_internal.v1.LockFundedTermResponse
+	157, // 293: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:output_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
+	159, // 294: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:output_type -> maxshot.gateway_internal.v1.UpdateSystemSettingResponse
+	161, // 295: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:output_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
+	163, // 296: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:output_type -> maxshot.gateway_internal.v1.ResolveUncertainJobResponse
+	165, // 297: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:output_type -> maxshot.gateway_internal.v1.ModerateMaterialResponse
+	167, // 298: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:output_type -> maxshot.gateway_internal.v1.ResolveAppealResponse
+	235, // [235:299] is the sub-list for method output_type
+	171, // [171:235] is the sub-list for method input_type
+	171, // [171:171] is the sub-list for extension type_name
+	171, // [171:171] is the sub-list for extension extendee
+	0,   // [0:171] is the sub-list for field type_name
 }
 
 func init() { file_maxshot_gateway_internal_v1_execution_proto_init() }
@@ -13185,10 +13268,12 @@ func file_maxshot_gateway_internal_v1_execution_proto_init() {
 	if File_maxshot_gateway_internal_v1_execution_proto != nil {
 		return
 	}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[17].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[19].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[21].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[25].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[29].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[41].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[44].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[48].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[54].OneofWrappers = []any{}
@@ -13198,7 +13283,7 @@ func file_maxshot_gateway_internal_v1_execution_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_maxshot_gateway_internal_v1_execution_proto_rawDesc), len(file_maxshot_gateway_internal_v1_execution_proto_rawDesc)),
-			NumEnums:      10,
+			NumEnums:      11,
 			NumMessages:   157,
 			NumExtensions: 0,
 			NumServices:   4,

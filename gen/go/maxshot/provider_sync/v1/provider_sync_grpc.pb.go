@@ -25,6 +25,7 @@ const (
 	ProviderSyncService_StreamCatalogSnapshotChunks_FullMethodName = "/maxshot.provider_sync.v1.ProviderSyncService/StreamCatalogSnapshotChunks"
 	ProviderSyncService_SyncGatewayPublicKeys_FullMethodName       = "/maxshot.provider_sync.v1.ProviderSyncService/SyncGatewayPublicKeys"
 	ProviderSyncService_SyncEncryptedCredentials_FullMethodName    = "/maxshot.provider_sync.v1.ProviderSyncService/SyncEncryptedCredentials"
+	ProviderSyncService_GetPriceFreshnessSnapshot_FullMethodName   = "/maxshot.provider_sync.v1.ProviderSyncService/GetPriceFreshnessSnapshot"
 	ProviderSyncService_ReportOfferingMetrics_FullMethodName       = "/maxshot.provider_sync.v1.ProviderSyncService/ReportOfferingMetrics"
 	ProviderSyncService_SyncProviderStatements_FullMethodName      = "/maxshot.provider_sync.v1.ProviderSyncService/SyncProviderStatements"
 )
@@ -50,6 +51,9 @@ type ProviderSyncServiceClient interface {
 	SyncGatewayPublicKeys(ctx context.Context, in *SyncGatewayPublicKeysRequest, opts ...grpc.CallOption) (*SyncGatewayPublicKeysResponse, error)
 	// SyncEncryptedCredentials pulls active and revoked upstream credentials encrypted with Gateway's public key.
 	SyncEncryptedCredentials(ctx context.Context, in *SyncEncryptedCredentialsRequest, opts ...grpc.CallOption) (*SyncEncryptedCredentialsResponse, error)
+	// GetPriceFreshnessSnapshot fetches a lightweight price-verification and expiry snapshot so
+	// automatic-feed offerings can renew their 30-minute freshness window without republishing CatalogSnapshot.
+	GetPriceFreshnessSnapshot(ctx context.Context, in *GetPriceFreshnessSnapshotRequest, opts ...grpc.CallOption) (*GetPriceFreshnessSnapshotResponse, error)
 	// ReportOfferingMetrics pushes 1-5m aggregated Uptime, latency histograms, error classes, metering completeness, and payable totals.
 	ReportOfferingMetrics(ctx context.Context, in *ReportOfferingMetricsRequest, opts ...grpc.CallOption) (*ReportOfferingMetricsResponse, error)
 	// SyncProviderStatements pushes billing-period payable statements, invoice corrections, and dispute records from Gateway Finance to Provider Backend.
@@ -142,6 +146,16 @@ func (c *providerSyncServiceClient) SyncEncryptedCredentials(ctx context.Context
 	return out, nil
 }
 
+func (c *providerSyncServiceClient) GetPriceFreshnessSnapshot(ctx context.Context, in *GetPriceFreshnessSnapshotRequest, opts ...grpc.CallOption) (*GetPriceFreshnessSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPriceFreshnessSnapshotResponse)
+	err := c.cc.Invoke(ctx, ProviderSyncService_GetPriceFreshnessSnapshot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *providerSyncServiceClient) ReportOfferingMetrics(ctx context.Context, in *ReportOfferingMetricsRequest, opts ...grpc.CallOption) (*ReportOfferingMetricsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ReportOfferingMetricsResponse)
@@ -183,6 +197,9 @@ type ProviderSyncServiceServer interface {
 	SyncGatewayPublicKeys(context.Context, *SyncGatewayPublicKeysRequest) (*SyncGatewayPublicKeysResponse, error)
 	// SyncEncryptedCredentials pulls active and revoked upstream credentials encrypted with Gateway's public key.
 	SyncEncryptedCredentials(context.Context, *SyncEncryptedCredentialsRequest) (*SyncEncryptedCredentialsResponse, error)
+	// GetPriceFreshnessSnapshot fetches a lightweight price-verification and expiry snapshot so
+	// automatic-feed offerings can renew their 30-minute freshness window without republishing CatalogSnapshot.
+	GetPriceFreshnessSnapshot(context.Context, *GetPriceFreshnessSnapshotRequest) (*GetPriceFreshnessSnapshotResponse, error)
 	// ReportOfferingMetrics pushes 1-5m aggregated Uptime, latency histograms, error classes, metering completeness, and payable totals.
 	ReportOfferingMetrics(context.Context, *ReportOfferingMetricsRequest) (*ReportOfferingMetricsResponse, error)
 	// SyncProviderStatements pushes billing-period payable statements, invoice corrections, and dispute records from Gateway Finance to Provider Backend.
@@ -214,6 +231,9 @@ func (UnimplementedProviderSyncServiceServer) SyncGatewayPublicKeys(context.Cont
 }
 func (UnimplementedProviderSyncServiceServer) SyncEncryptedCredentials(context.Context, *SyncEncryptedCredentialsRequest) (*SyncEncryptedCredentialsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncEncryptedCredentials not implemented")
+}
+func (UnimplementedProviderSyncServiceServer) GetPriceFreshnessSnapshot(context.Context, *GetPriceFreshnessSnapshotRequest) (*GetPriceFreshnessSnapshotResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPriceFreshnessSnapshot not implemented")
 }
 func (UnimplementedProviderSyncServiceServer) ReportOfferingMetrics(context.Context, *ReportOfferingMetricsRequest) (*ReportOfferingMetricsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportOfferingMetrics not implemented")
@@ -336,6 +356,24 @@ func _ProviderSyncService_SyncEncryptedCredentials_Handler(srv interface{}, ctx 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProviderSyncService_GetPriceFreshnessSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPriceFreshnessSnapshotRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProviderSyncServiceServer).GetPriceFreshnessSnapshot(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProviderSyncService_GetPriceFreshnessSnapshot_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProviderSyncServiceServer).GetPriceFreshnessSnapshot(ctx, req.(*GetPriceFreshnessSnapshotRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ProviderSyncService_ReportOfferingMetrics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ReportOfferingMetricsRequest)
 	if err := dec(in); err != nil {
@@ -394,6 +432,10 @@ var ProviderSyncService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SyncEncryptedCredentials",
 			Handler:    _ProviderSyncService_SyncEncryptedCredentials_Handler,
+		},
+		{
+			MethodName: "GetPriceFreshnessSnapshot",
+			Handler:    _ProviderSyncService_GetPriceFreshnessSnapshot_Handler,
 		},
 		{
 			MethodName: "ReportOfferingMetrics",

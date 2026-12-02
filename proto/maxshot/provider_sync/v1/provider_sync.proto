@@ -29,6 +29,10 @@ service ProviderSyncService {
   // SyncEncryptedCredentials pulls active and revoked upstream credentials encrypted with Gateway's public key.
   rpc SyncEncryptedCredentials(SyncEncryptedCredentialsRequest) returns (SyncEncryptedCredentialsResponse);
 
+  // GetPriceFreshnessSnapshot fetches a lightweight price-verification and expiry snapshot so
+  // automatic-feed offerings can renew their 30-minute freshness window without republishing CatalogSnapshot.
+  rpc GetPriceFreshnessSnapshot(GetPriceFreshnessSnapshotRequest) returns (GetPriceFreshnessSnapshotResponse);
+
   // ReportOfferingMetrics pushes 1-5m aggregated Uptime, latency histograms, error classes, metering completeness, and payable totals.
   rpc ReportOfferingMetrics(ReportOfferingMetricsRequest) returns (ReportOfferingMetricsResponse);
 
@@ -80,6 +84,22 @@ enum SyncEventKind {
   SYNC_EVENT_KIND_HEARTBEAT = 1;
   SYNC_EVENT_KIND_CATALOG_PUBLISHED = 2;
   SYNC_EVENT_KIND_CREDENTIALS_UPDATED = 3;
+  SYNC_EVENT_KIND_PRICE_FRESHNESS_UPDATED = 4;
+}
+
+enum PricingSourceKind {
+  PRICING_SOURCE_KIND_UNSPECIFIED = 0;
+  PRICING_SOURCE_KIND_AUTOMATIC_FEED = 1;
+  PRICING_SOURCE_KIND_MANUAL_VERIFIED = 2;
+}
+
+enum TierAssignmentBasis {
+  TIER_ASSIGNMENT_BASIS_UNSPECIFIED = 0;
+  TIER_ASSIGNMENT_BASIS_MANUAL_OVERRIDE = 1;
+  TIER_ASSIGNMENT_BASIS_GROUP_RULE = 2;
+  TIER_ASSIGNMENT_BASIS_PRICE_PERCENTILE = 3;
+  TIER_ASSIGNMENT_BASIS_FREE_ZERO_DEFAULT = 4;
+  TIER_ASSIGNMENT_BASIS_UNCOMPARABLE_CONSERVATIVE_PREMIUM = 5;
 }
 
 enum CredentialStatus {
@@ -307,6 +327,7 @@ message CustomerModelRecord {
   repeated string output_modalities = 12;
   MediaModelCapabilitySpec media_capability = 13;
   MediaSafetyPolicy media_safety_policy = 14;
+  optional bool free_model_labeled = 15;
 }
 
 // ObservedPerformanceSummary embeds 7-day rolling Maxshot-observed performance into CatalogSnapshot (PRV-R18, PRV-R34).
@@ -322,12 +343,26 @@ message ObservedPerformanceSummary {
   int64 p95_ms = 9;
 }
 
+message DynamicUpstreamRoutingPolicy {
+  bool enforce_require_parameters = 1;
+  bool enforce_data_collection_deny = 2;
+  repeated string allowed_upstream_providers = 3;
+  repeated string ignored_upstream_providers = 4;
+  repeated string required_quantizations = 5;
+  RateCard max_price_card = 6;
+  bool zero_retention_subset_restricted = 7;
+  repeated string zero_retention_capabilities = 8;
+  repeated string zero_retention_supported_parameters = 9;
+  optional int64 zero_retention_context_tokens = 10;
+  optional int64 zero_retention_max_output_tokens = 11;
+}
+
 message OfferingRecord {
   string offering_id = 1;
   string provider_id = 2;
   string model_id = 3;
   string variant_label = 4;
-  string protocol_adapter = 5; // openai-compat | anthropic-native | google-native | openrouter-pinned | media-async
+  string protocol_adapter = 5; // openai-compat | anthropic-native | google-native | openrouter-pinned | openrouter-dynamic | media-async
   string endpoint_url = 6;
   string native_model_id = 7;
   string verified_model_version = 8;
@@ -366,6 +401,28 @@ message OfferingRecord {
   MediaOfferingSpec media_offering_spec = 41;
   // A positive value at most 86400 tightens the Gateway control-plane outage limit. Absent uses 86400.
   optional uint32 max_control_plane_outage_seconds = 42;
+  DynamicUpstreamRoutingPolicy dynamic_routing_policy = 43;
+  optional PricingSourceKind pricing_source_kind = 44;
+  optional int64 price_verified_at_unix_ms = 45;
+  optional int64 price_expires_at_unix_ms = 46;
+  optional bool free_quota_eligible = 47;
+}
+
+message MediaTierReferenceTask {
+  int32 requested_outputs = 1;
+  string size = 2;
+  string resolution = 3;
+  string quality = 4;
+  int32 duration_seconds = 5;
+  repeated maxshot.common.v1.KeyValueAttribute media_attributes = 6;
+}
+
+message TierMemberEvidence {
+  string model_id = 1;
+  TierAssignmentBasis basis = 2;
+  optional string percentile_dec = 3;
+  string matched_rule_id = 4;
+  string comparable_base_cost_usd_dec = 5;
 }
 
 // TierGroupRecord carries Provider-computed Basic/Premium model tier groups
@@ -380,6 +437,9 @@ message TierGroupRecord {
   repeated string source_group_ids = 7;
   repeated string fixed_model_ids = 8;
   repeated string excluded_model_ids = 9;
+  repeated TierMemberEvidence member_evidences = 10;
+  optional int32 premium_above_pct = 11;
+  MediaTierReferenceTask media_reference_task = 12;
 }
 
 message SourceGroupRecord {
@@ -407,6 +467,7 @@ message CuratedModelItem {
   bool recommended = 3;
   string badge_label = 4;
   repeated string tags = 5;
+  optional string category = 6;
 }
 
 message CurationConfig {
@@ -416,6 +477,7 @@ message CurationConfig {
   repeated CuratedModelItem studio_image_models = 4;
   string studio_video_default_model_id = 5;
   repeated CuratedModelItem studio_video_models = 6;
+  optional string curation_version = 7;
 }
 
 message AutoPoolEntry {
@@ -480,6 +542,25 @@ message CatalogSnapshot {
   // Optional public display projection bound to this catalog_version. Gateway
   // still enforces model visibility, eligible Offerings, freshness and redaction.
   repeated OpenRouterPublicMediaCatalog openrouter_public_media_catalogs = 13;
+  optional string tier_membership_fingerprint = 14;
+}
+
+message OfferingPriceFreshness {
+  string offering_id = 1;
+  string provider_rate_card_version = 2;
+  string customer_rate_card_version = 3;
+  int64 price_verified_at_unix_ms = 4;
+  int64 price_expires_at_unix_ms = 5;
+}
+
+message GetPriceFreshnessSnapshotRequest {
+  string price_freshness_revision = 1;
+}
+
+message GetPriceFreshnessSnapshotResponse {
+  string price_freshness_revision = 1;
+  int64 generated_at_unix_ms = 2;
+  repeated OfferingPriceFreshness items = 3;
 }
 
 message WatchSyncEventsRequest {
@@ -487,6 +568,7 @@ message WatchSyncEventsRequest {
   string node_role = 2; // "dataplane" | "billing" | "studio" | "finance" | "bff"
   string last_seen_catalog_version = 3;
   string last_seen_credential_revision = 4;
+  optional string last_seen_price_freshness_revision = 5;
 }
 
 message WatchSyncEventsResponse {
@@ -494,6 +576,8 @@ message WatchSyncEventsResponse {
   string latest_catalog_version = 2;
   string latest_credential_revision = 3;
   int64 published_at_unix_ms = 4;
+  optional string latest_price_freshness_revision = 5;
+  optional bool tier_membership_changed = 6;
 }
 
 message ReportNodeSyncStateRequest {
@@ -502,6 +586,9 @@ message ReportNodeSyncStateRequest {
   string applied_catalog_version = 3;
   string applied_credential_revision = 4;
   int64 reported_at_unix_ms = 5;
+  optional string billing_active_catalog_version = 6;
+  optional string applied_price_freshness_revision = 7;
+  optional bool dispatch_gate_aligned = 8;
 }
 
 message ReportNodeSyncStateResponse {
@@ -510,6 +597,7 @@ message ReportNodeSyncStateResponse {
   optional string latest_catalog_version = 2;
   // Returned only to identities authorized to receive credential revisions.
   optional string latest_credential_revision = 3;
+  optional string latest_price_freshness_revision = 4;
 }
 
 message GetCatalogSnapshotRequest {
@@ -715,10 +803,14 @@ message ApplyProviderDisputeAdjustmentRequest {
   string reason = 10;
   string operator_id = 11;
   int64 resolved_at_unix_ms = 12;
+  repeated string linked_request_ids = 13;
+  optional int64 window_start_unix_ms = 14;
+  optional int64 window_end_unix_ms = 15;
 }
 
 message ApplyProviderDisputeAdjustmentResponse {
   bool applied = 1;
   string discrepancy_ledger_entry_id = 2;
   string updated_statement_status = 3;
+  optional int64 updated_payable_micro_usd = 4;
 }
