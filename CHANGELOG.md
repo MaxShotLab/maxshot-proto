@@ -2,6 +2,16 @@
 
 New GitHub Releases are recorded here. Earlier versions are available as Git tags.
 
+## v0.5.2
+
+### What's Changed
+* feat(gateway-internal): add S5 BFF topup/subscription/deposit and Studio admin media preview contracts by @bushixiucai in https://github.com/MaxShotLab/maxshot-proto/pull/14
+
+
+**Full Changelog**: https://github.com/MaxShotLab/maxshot-proto/compare/v0.5.1...v0.5.2
+
+**Source commit:** https://github.com/MaxShotLab/maxshot-proto/commit/2cf5c07315c262a333260cf6edf7bfda1b601b45
+
 ## v0.5.1
 
 ### What's Changed
