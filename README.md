@@ -51,7 +51,7 @@ maxshot-proto/
 先在终端设置推荐安装版本，再在同一个终端运行下方对应的安装命令。版本 PR 会更新此处的默认值。如需指定其他版本，可使用 [Tags 页面](https://github.com/MaxShotLab/maxshot-proto/tags) 上已有的 tag。
 
 ```bash
-PROTO_TAG=v0.5.0
+PROTO_TAG=v0.5.1
 ```
 
 ### 方式一（推荐）：Git Submodule 挂载至 `./proto`（单仓自包含文档 + 免私库凭据构建）

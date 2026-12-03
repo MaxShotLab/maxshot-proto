@@ -2,6 +2,16 @@
 
 New GitHub Releases are recorded here. Earlier versions are available as Git tags.
 
+## v0.5.1
+
+### What's Changed
+* feat(gateway-internal): add S4 media API key handoff and settlement receipt fields by @bushixiucai in https://github.com/MaxShotLab/maxshot-proto/pull/12
+
+
+**Full Changelog**: https://github.com/MaxShotLab/maxshot-proto/compare/v0.5.0...v0.5.1
+
+**Source commit:** https://github.com/MaxShotLab/maxshot-proto/commit/3da339f07e1f82a5ab033ed814c583aaa7efee90
+
 ## v0.5.0
 
 ### What's Changed
