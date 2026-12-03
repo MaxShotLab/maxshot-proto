@@ -648,3 +648,191 @@ func TestS4MediaContractFieldsRoundTrip(t *testing.T) {
 		}
 	})
 }
+
+func TestS5BFFAndAdminContractFieldsRoundTrip(t *testing.T) {
+	if got := gatewayinternalv1.AccountManagementService_ListDeposits_FullMethodName; got != "/maxshot.gateway_internal.v1.AccountManagementService/ListDeposits" {
+		t.Fatalf("unexpected ListDeposits method name: %s", got)
+	}
+	if got := gatewayinternalv1.StudioAdminService_GetModerationAssetMedia_FullMethodName; got != "/maxshot.gateway_internal.v1.StudioAdminService/GetModerationAssetMedia" {
+		t.Fatalf("unexpected GetModerationAssetMedia method name: %s", got)
+	}
+
+	t.Run("PurchaseSubscriptionRequest", func(t *testing.T) {
+		autoRenewFalse := false
+		withFlag := &gatewayinternalv1.PurchaseSubscriptionRequest{
+			AccountId:      "acct-1",
+			PlanVersionId:  "plan-v1",
+			IdempotencyKey: "idem-1",
+			AutoRenew:      &autoRenewFalse,
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(withFlag)
+		if err != nil {
+			t.Fatalf("marshal PurchaseSubscriptionRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.PurchaseSubscriptionRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal PurchaseSubscriptionRequest: %v", err)
+		}
+		if decoded.AutoRenew == nil || decoded.GetAutoRenew() {
+			t.Fatalf("expected AutoRenew=false, got %v", decoded.AutoRenew)
+		}
+
+		withoutFlag := &gatewayinternalv1.PurchaseSubscriptionRequest{
+			AccountId:      "acct-1",
+			PlanVersionId:  "plan-v1",
+			IdempotencyKey: "idem-2",
+		}
+		rawDefault, err := proto.MarshalOptions{Deterministic: true}.Marshal(withoutFlag)
+		if err != nil {
+			t.Fatalf("marshal default PurchaseSubscriptionRequest: %v", err)
+		}
+		var decodedDefault gatewayinternalv1.PurchaseSubscriptionRequest
+		if err := proto.Unmarshal(rawDefault, &decodedDefault); err != nil {
+			t.Fatalf("unmarshal default PurchaseSubscriptionRequest: %v", err)
+		}
+		if decodedDefault.AutoRenew != nil {
+			t.Fatalf("expected nil AutoRenew when omitted, got %v", *decodedDefault.AutoRenew)
+		}
+	})
+
+	t.Run("CreateTopupOrderRequest", func(t *testing.T) {
+		srcTx := "0xabc123"
+		dstChain := "8453"
+		dstToken := "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+		req := &gatewayinternalv1.CreateTopupOrderRequest{
+			AccountId:               "acct-1",
+			IdempotencyKey:          "topup-1",
+			Channel:                 "lifi",
+			SourceChainId:           "1",
+			RequestedUsdCents:       2500,
+			SourceTxHash:            &srcTx,
+			DestinationChainId:      &dstChain,
+			DestinationTokenAddress: &dstToken,
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal CreateTopupOrderRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.CreateTopupOrderRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal CreateTopupOrderRequest: %v", err)
+		}
+		if decoded.GetSourceTxHash() != srcTx || decoded.GetDestinationChainId() != dstChain || decoded.GetDestinationTokenAddress() != dstToken {
+			t.Fatalf("CreateTopupOrderRequest mismatch: %+v", &decoded)
+		}
+	})
+
+	t.Run("RecordStripePaymentRequest", func(t *testing.T) {
+		acct := "acct-stripe-1"
+		req := &gatewayinternalv1.RecordStripePaymentRequest{
+			EventId:           "evt_1",
+			PaymentId:         "pi_1",
+			CheckoutSessionId: "cs_1",
+			Currency:          "usd",
+			PaidMinorUnits:    2000,
+			OccurredAtUnixMs:  1795670000000,
+			AccountId:         &acct,
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal RecordStripePaymentRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.RecordStripePaymentRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal RecordStripePaymentRequest: %v", err)
+		}
+		if decoded.AccountId == nil || decoded.GetAccountId() != acct {
+			t.Fatalf("RecordStripePaymentRequest.AccountId mismatch: got %v", decoded.AccountId)
+		}
+	})
+
+	t.Run("ListDeposits", func(t *testing.T) {
+		req := &gatewayinternalv1.ListDepositsRequest{
+			AccountId: "acct-1",
+			Page:      &commonv1.CursorPageRequest{Limit: 20},
+		}
+		rawReq, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal ListDepositsRequest: %v", err)
+		}
+		var decodedReq gatewayinternalv1.ListDepositsRequest
+		if err := proto.Unmarshal(rawReq, &decodedReq); err != nil {
+			t.Fatalf("unmarshal ListDepositsRequest: %v", err)
+		}
+		if decodedReq.GetAccountId() != "acct-1" || decodedReq.GetPage().GetLimit() != 20 {
+			t.Fatalf("ListDepositsRequest mismatch: %+v", &decodedReq)
+		}
+
+		resp := &gatewayinternalv1.ListDepositsResponse{
+			Deposits: []*gatewayinternalv1.DepositEvent{
+				{
+					ChainId:          8453,
+					TxHash:           "0xdeadbeef",
+					LogIndex:         3,
+					TokenAddress:     "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+					AmountRawDec:     "10000000",
+					CreditedMicroUsd: 10000000,
+					BlockNumber:      123456,
+					Confirmations:    12,
+					Status:           "credited",
+					CreatedAtUnixMs:  1795670000000,
+					UpdatedAtUnixMs:  1795670001000,
+				},
+			},
+		}
+		rawResp, err := proto.MarshalOptions{Deterministic: true}.Marshal(resp)
+		if err != nil {
+			t.Fatalf("marshal ListDepositsResponse: %v", err)
+		}
+		var decodedResp gatewayinternalv1.ListDepositsResponse
+		if err := proto.Unmarshal(rawResp, &decodedResp); err != nil {
+			t.Fatalf("unmarshal ListDepositsResponse: %v", err)
+		}
+		if len(decodedResp.GetDeposits()) != 1 || decodedResp.GetDeposits()[0].GetStatus() != "credited" || decodedResp.GetDeposits()[0].GetCreditedMicroUsd() != 10000000 {
+			t.Fatalf("ListDepositsResponse mismatch: %+v", &decodedResp)
+		}
+	})
+
+	t.Run("GetModerationAssetMedia", func(t *testing.T) {
+		req := &gatewayinternalv1.GetModerationAssetMediaRequest{
+			Operator: &gatewayinternalv1.OperatorContext{
+				OperatorId:           "op-1",
+				AuthenticationMethod: gatewayinternalv1.OperatorAuthenticationMethod_OPERATOR_AUTHENTICATION_METHOD_TOTP,
+				Reason:               "review flagged image",
+				IdempotencyKey:       "mod-preview-1",
+				StepUpProofRef:       "totp:op-1:1",
+			},
+			AssetId: "asset-123",
+		}
+		rawReq, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal GetModerationAssetMediaRequest: %v", err)
+		}
+		var decodedReq gatewayinternalv1.GetModerationAssetMediaRequest
+		if err := proto.Unmarshal(rawReq, &decodedReq); err != nil {
+			t.Fatalf("unmarshal GetModerationAssetMediaRequest: %v", err)
+		}
+		if decodedReq.GetAssetId() != "asset-123" || decodedReq.GetOperator().GetOperatorId() != "op-1" {
+			t.Fatalf("GetModerationAssetMediaRequest mismatch: %+v", &decodedReq)
+		}
+
+		resp := &gatewayinternalv1.GetModerationAssetMediaResponse{
+			AssetId:         "asset-123",
+			MimeType:        "image/png",
+			SizeBytes:       4096,
+			PresignedUrl:    "https://rustfs.internal/bucket/asset-123?X-Amz-Signature=abc",
+			ExpiresAtUnixMs: 1795670300000,
+		}
+		rawResp, err := proto.MarshalOptions{Deterministic: true}.Marshal(resp)
+		if err != nil {
+			t.Fatalf("marshal GetModerationAssetMediaResponse: %v", err)
+		}
+		var decodedResp gatewayinternalv1.GetModerationAssetMediaResponse
+		if err := proto.Unmarshal(rawResp, &decodedResp); err != nil {
+			t.Fatalf("unmarshal GetModerationAssetMediaResponse: %v", err)
+		}
+		if decodedResp.GetAssetId() != "asset-123" || decodedResp.GetPresignedUrl() != resp.PresignedUrl || decodedResp.GetSizeBytes() != 4096 {
+			t.Fatalf("GetModerationAssetMediaResponse mismatch: %+v", &decodedResp)
+		}
+	})
+}

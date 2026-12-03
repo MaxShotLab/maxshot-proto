@@ -641,6 +641,7 @@ const (
 	AccountManagementService_CreateTopupOrder_FullMethodName       = "/maxshot.gateway_internal.v1.AccountManagementService/CreateTopupOrder"
 	AccountManagementService_RecordStripePayment_FullMethodName    = "/maxshot.gateway_internal.v1.AccountManagementService/RecordStripePayment"
 	AccountManagementService_ListTopups_FullMethodName             = "/maxshot.gateway_internal.v1.AccountManagementService/ListTopups"
+	AccountManagementService_ListDeposits_FullMethodName           = "/maxshot.gateway_internal.v1.AccountManagementService/ListDeposits"
 	AccountManagementService_LinkWallet_FullMethodName             = "/maxshot.gateway_internal.v1.AccountManagementService/LinkWallet"
 	AccountManagementService_GetWalletLink_FullMethodName          = "/maxshot.gateway_internal.v1.AccountManagementService/GetWalletLink"
 	AccountManagementService_AcceptFundedTerm_FullMethodName       = "/maxshot.gateway_internal.v1.AccountManagementService/AcceptFundedTerm"
@@ -681,6 +682,7 @@ type AccountManagementServiceClient interface {
 	CreateTopupOrder(ctx context.Context, in *CreateTopupOrderRequest, opts ...grpc.CallOption) (*CreateTopupOrderResponse, error)
 	RecordStripePayment(ctx context.Context, in *RecordStripePaymentRequest, opts ...grpc.CallOption) (*RecordStripePaymentResponse, error)
 	ListTopups(ctx context.Context, in *ListTopupsRequest, opts ...grpc.CallOption) (*ListTopupsResponse, error)
+	ListDeposits(ctx context.Context, in *ListDepositsRequest, opts ...grpc.CallOption) (*ListDepositsResponse, error)
 	LinkWallet(ctx context.Context, in *LinkWalletRequest, opts ...grpc.CallOption) (*LinkWalletResponse, error)
 	GetWalletLink(ctx context.Context, in *GetWalletLinkRequest, opts ...grpc.CallOption) (*GetWalletLinkResponse, error)
 	AcceptFundedTerm(ctx context.Context, in *AcceptFundedTermRequest, opts ...grpc.CallOption) (*AcceptFundedTermResponse, error)
@@ -893,6 +895,16 @@ func (c *accountManagementServiceClient) ListTopups(ctx context.Context, in *Lis
 	return out, nil
 }
 
+func (c *accountManagementServiceClient) ListDeposits(ctx context.Context, in *ListDepositsRequest, opts ...grpc.CallOption) (*ListDepositsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDepositsResponse)
+	err := c.cc.Invoke(ctx, AccountManagementService_ListDeposits_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *accountManagementServiceClient) LinkWallet(ctx context.Context, in *LinkWalletRequest, opts ...grpc.CallOption) (*LinkWalletResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LinkWalletResponse)
@@ -1039,6 +1051,7 @@ type AccountManagementServiceServer interface {
 	CreateTopupOrder(context.Context, *CreateTopupOrderRequest) (*CreateTopupOrderResponse, error)
 	RecordStripePayment(context.Context, *RecordStripePaymentRequest) (*RecordStripePaymentResponse, error)
 	ListTopups(context.Context, *ListTopupsRequest) (*ListTopupsResponse, error)
+	ListDeposits(context.Context, *ListDepositsRequest) (*ListDepositsResponse, error)
 	LinkWallet(context.Context, *LinkWalletRequest) (*LinkWalletResponse, error)
 	GetWalletLink(context.Context, *GetWalletLinkRequest) (*GetWalletLinkResponse, error)
 	AcceptFundedTerm(context.Context, *AcceptFundedTermRequest) (*AcceptFundedTermResponse, error)
@@ -1117,6 +1130,9 @@ func (UnimplementedAccountManagementServiceServer) RecordStripePayment(context.C
 }
 func (UnimplementedAccountManagementServiceServer) ListTopups(context.Context, *ListTopupsRequest) (*ListTopupsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTopups not implemented")
+}
+func (UnimplementedAccountManagementServiceServer) ListDeposits(context.Context, *ListDepositsRequest) (*ListDepositsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDeposits not implemented")
 }
 func (UnimplementedAccountManagementServiceServer) LinkWallet(context.Context, *LinkWalletRequest) (*LinkWalletResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LinkWallet not implemented")
@@ -1518,6 +1534,24 @@ func _AccountManagementService_ListTopups_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AccountManagementService_ListDeposits_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDepositsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountManagementServiceServer).ListDeposits(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountManagementService_ListDeposits_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountManagementServiceServer).ListDeposits(ctx, req.(*ListDepositsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AccountManagementService_LinkWallet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(LinkWalletRequest)
 	if err := dec(in); err != nil {
@@ -1816,6 +1850,10 @@ var AccountManagementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListTopups",
 			Handler:    _AccountManagementService_ListTopups_Handler,
+		},
+		{
+			MethodName: "ListDeposits",
+			Handler:    _AccountManagementService_ListDeposits_Handler,
 		},
 		{
 			MethodName: "LinkWallet",
@@ -2581,9 +2619,10 @@ var BillingAdminService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	StudioAdminService_ResolveUncertainJob_FullMethodName = "/maxshot.gateway_internal.v1.StudioAdminService/ResolveUncertainJob"
-	StudioAdminService_ModerateMaterial_FullMethodName    = "/maxshot.gateway_internal.v1.StudioAdminService/ModerateMaterial"
-	StudioAdminService_ResolveAppeal_FullMethodName       = "/maxshot.gateway_internal.v1.StudioAdminService/ResolveAppeal"
+	StudioAdminService_ResolveUncertainJob_FullMethodName     = "/maxshot.gateway_internal.v1.StudioAdminService/ResolveUncertainJob"
+	StudioAdminService_ModerateMaterial_FullMethodName        = "/maxshot.gateway_internal.v1.StudioAdminService/ModerateMaterial"
+	StudioAdminService_ResolveAppeal_FullMethodName           = "/maxshot.gateway_internal.v1.StudioAdminService/ResolveAppeal"
+	StudioAdminService_GetModerationAssetMedia_FullMethodName = "/maxshot.gateway_internal.v1.StudioAdminService/GetModerationAssetMedia"
 )
 
 // StudioAdminServiceClient is the client API for StudioAdminService service.
@@ -2593,6 +2632,7 @@ type StudioAdminServiceClient interface {
 	ResolveUncertainJob(ctx context.Context, in *ResolveUncertainJobRequest, opts ...grpc.CallOption) (*ResolveUncertainJobResponse, error)
 	ModerateMaterial(ctx context.Context, in *ModerateMaterialRequest, opts ...grpc.CallOption) (*ModerateMaterialResponse, error)
 	ResolveAppeal(ctx context.Context, in *ResolveAppealRequest, opts ...grpc.CallOption) (*ResolveAppealResponse, error)
+	GetModerationAssetMedia(ctx context.Context, in *GetModerationAssetMediaRequest, opts ...grpc.CallOption) (*GetModerationAssetMediaResponse, error)
 }
 
 type studioAdminServiceClient struct {
@@ -2633,6 +2673,16 @@ func (c *studioAdminServiceClient) ResolveAppeal(ctx context.Context, in *Resolv
 	return out, nil
 }
 
+func (c *studioAdminServiceClient) GetModerationAssetMedia(ctx context.Context, in *GetModerationAssetMediaRequest, opts ...grpc.CallOption) (*GetModerationAssetMediaResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetModerationAssetMediaResponse)
+	err := c.cc.Invoke(ctx, StudioAdminService_GetModerationAssetMedia_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // StudioAdminServiceServer is the server API for StudioAdminService service.
 // All implementations must embed UnimplementedStudioAdminServiceServer
 // for forward compatibility.
@@ -2640,6 +2690,7 @@ type StudioAdminServiceServer interface {
 	ResolveUncertainJob(context.Context, *ResolveUncertainJobRequest) (*ResolveUncertainJobResponse, error)
 	ModerateMaterial(context.Context, *ModerateMaterialRequest) (*ModerateMaterialResponse, error)
 	ResolveAppeal(context.Context, *ResolveAppealRequest) (*ResolveAppealResponse, error)
+	GetModerationAssetMedia(context.Context, *GetModerationAssetMediaRequest) (*GetModerationAssetMediaResponse, error)
 	mustEmbedUnimplementedStudioAdminServiceServer()
 }
 
@@ -2658,6 +2709,9 @@ func (UnimplementedStudioAdminServiceServer) ModerateMaterial(context.Context, *
 }
 func (UnimplementedStudioAdminServiceServer) ResolveAppeal(context.Context, *ResolveAppealRequest) (*ResolveAppealResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResolveAppeal not implemented")
+}
+func (UnimplementedStudioAdminServiceServer) GetModerationAssetMedia(context.Context, *GetModerationAssetMediaRequest) (*GetModerationAssetMediaResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetModerationAssetMedia not implemented")
 }
 func (UnimplementedStudioAdminServiceServer) mustEmbedUnimplementedStudioAdminServiceServer() {}
 func (UnimplementedStudioAdminServiceServer) testEmbeddedByValue()                            {}
@@ -2734,6 +2788,24 @@ func _StudioAdminService_ResolveAppeal_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _StudioAdminService_GetModerationAssetMedia_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetModerationAssetMediaRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StudioAdminServiceServer).GetModerationAssetMedia(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StudioAdminService_GetModerationAssetMedia_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StudioAdminServiceServer).GetModerationAssetMedia(ctx, req.(*GetModerationAssetMediaRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // StudioAdminService_ServiceDesc is the grpc.ServiceDesc for StudioAdminService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2752,6 +2824,10 @@ var StudioAdminService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResolveAppeal",
 			Handler:    _StudioAdminService_ResolveAppeal_Handler,
+		},
+		{
+			MethodName: "GetModerationAssetMedia",
+			Handler:    _StudioAdminService_GetModerationAssetMedia_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
