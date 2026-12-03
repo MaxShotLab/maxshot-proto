@@ -783,6 +783,11 @@ export interface ResolvePrincipalScopeRequest {
   apiKeySha256: string;
   internalAccountId: string;
   clientRegion: string;
+  /**
+   * Trusted gateway-studio passes (internal_account_id, internal_api_key_id) to validate
+   * public media API key ownership, revocation, expiry, and KeyScope without forwarding raw key hash.
+   */
+  internalApiKeyId?: string | undefined;
 }
 
 export interface ResolvePrincipalScopeResponse {
@@ -865,7 +870,11 @@ export interface PreviewQuoteRequest {
   effectiveChannel: string;
   /** Trusted HTTP principal flows bind the quote to this canonical request fingerprint. */
   requestBodySha256: string;
-  quoteIdempotencyKey?: string | undefined;
+  quoteIdempotencyKey?:
+    | string
+    | undefined;
+  /** Trusted gateway-studio passes (internal_account_id, internal_api_key_id) for API-channel media quotes. */
+  internalApiKeyId?: string | undefined;
 }
 
 export interface PreviewQuoteResponse {
@@ -938,6 +947,8 @@ export interface AuthorizeAndHoldRequest {
   requestHash: string;
   customerChargeModeOverride: CustomerChargeMode;
   effectiveChannel: string;
+  /** Trusted gateway-studio passes (internal_account_id, internal_api_key_id) for API-channel media holds. */
+  internalApiKeyId?: string | undefined;
 }
 
 export interface AuthorizeAndHoldResponse {
@@ -1023,6 +1034,25 @@ export interface MediaOutputSettlementItem {
   width: number;
   height: number;
   failureCode: string;
+  /** Per-output attributable provider base cost receipt for CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST partial delivery. */
+  providerReportedCostUsdDec?:
+    | string
+    | undefined;
+  /** Upstream generation/task/item receipt identifier proving per-output attribution. */
+  providerReceiptId?: string | undefined;
+}
+
+export interface PreprocessingComponentSettlement {
+  /** Rate-card component code/item identifier (e.g. reference image preprocessing or video frame extraction). */
+  componentCode: string;
+  /** Billable completed unit count for this preprocessing component. */
+  quantity: bigint;
+  /** Provider base cost receipt when actual-cost billing applies; omitted when priced from locked formula rate card. */
+  providerReportedCostUsdDec?:
+    | string
+    | undefined;
+  /** Upstream or local component completion receipt identifier. */
+  receiptId?: string | undefined;
 }
 
 export interface AttemptCostRecord {
@@ -1078,7 +1108,11 @@ export interface SettleRequest {
   /** base cost when CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST applies */
   providerReportedCustomerBaseCostUsdDec: string;
   /** Only bounded, non-streaming responses eligible for retention. Persist with final result or leave absent. */
-  httpResponse?: IdempotentHttpResponse | undefined;
+  httpResponse?:
+    | IdempotentHttpResponse
+    | undefined;
+  /** Completed independent preprocessing components settled alongside or without final media outputs. */
+  preprocessingComponents: PreprocessingComponentSettlement[];
 }
 
 export interface SettleResponse {
@@ -4332,7 +4366,7 @@ export const KeyGrossWindowStatus: MessageFns<KeyGrossWindowStatus> = {
 };
 
 function createBaseResolvePrincipalScopeRequest(): ResolvePrincipalScopeRequest {
-  return { apiKeySha256: "", internalAccountId: "", clientRegion: "" };
+  return { apiKeySha256: "", internalAccountId: "", clientRegion: "", internalApiKeyId: undefined };
 }
 
 export const ResolvePrincipalScopeRequest: MessageFns<ResolvePrincipalScopeRequest> = {
@@ -4345,6 +4379,9 @@ export const ResolvePrincipalScopeRequest: MessageFns<ResolvePrincipalScopeReque
     }
     if (message.clientRegion !== "") {
       writer.uint32(26).string(message.clientRegion);
+    }
+    if (message.internalApiKeyId !== undefined) {
+      writer.uint32(34).string(message.internalApiKeyId);
     }
     return writer;
   },
@@ -4386,6 +4423,14 @@ export const ResolvePrincipalScopeRequest: MessageFns<ResolvePrincipalScopeReque
             message.clientRegion = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.internalApiKeyId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -4415,6 +4460,11 @@ export const ResolvePrincipalScopeRequest: MessageFns<ResolvePrincipalScopeReque
         : isSet(object.client_region)
         ? globalThis.String(object.client_region)
         : "",
+      internalApiKeyId: isSet(object.internalApiKeyId)
+        ? globalThis.String(object.internalApiKeyId)
+        : isSet(object.internal_api_key_id)
+        ? globalThis.String(object.internal_api_key_id)
+        : undefined,
     };
   },
 
@@ -4429,6 +4479,9 @@ export const ResolvePrincipalScopeRequest: MessageFns<ResolvePrincipalScopeReque
     if (message.clientRegion !== "") {
       obj.clientRegion = message.clientRegion;
     }
+    if (message.internalApiKeyId !== undefined) {
+      obj.internalApiKeyId = message.internalApiKeyId;
+    }
     return obj;
   },
 
@@ -4440,6 +4493,7 @@ export const ResolvePrincipalScopeRequest: MessageFns<ResolvePrincipalScopeReque
     message.apiKeySha256 = object.apiKeySha256 ?? "";
     message.internalAccountId = object.internalAccountId ?? "";
     message.clientRegion = object.clientRegion ?? "";
+    message.internalApiKeyId = object.internalApiKeyId ?? undefined;
     return message;
   },
 };
@@ -5557,6 +5611,7 @@ function createBasePreviewQuoteRequest(): PreviewQuoteRequest {
     effectiveChannel: "",
     requestBodySha256: "",
     quoteIdempotencyKey: undefined,
+    internalApiKeyId: undefined,
   };
 }
 
@@ -5621,6 +5676,9 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
     }
     if (message.quoteIdempotencyKey !== undefined) {
       writer.uint32(154).string(message.quoteIdempotencyKey);
+    }
+    if (message.internalApiKeyId !== undefined) {
+      writer.uint32(162).string(message.internalApiKeyId);
     }
     return writer;
   },
@@ -5790,6 +5848,14 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
             message.quoteIdempotencyKey = reader.string();
             continue;
           }
+          case 20: {
+            if (tag !== 162) {
+              break;
+            }
+
+            message.internalApiKeyId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -5891,6 +5957,11 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
         : isSet(object.quote_idempotency_key)
         ? globalThis.String(object.quote_idempotency_key)
         : undefined,
+      internalApiKeyId: isSet(object.internalApiKeyId)
+        ? globalThis.String(object.internalApiKeyId)
+        : isSet(object.internal_api_key_id)
+        ? globalThis.String(object.internal_api_key_id)
+        : undefined,
     };
   },
 
@@ -5953,6 +6024,9 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
     if (message.quoteIdempotencyKey !== undefined) {
       obj.quoteIdempotencyKey = message.quoteIdempotencyKey;
     }
+    if (message.internalApiKeyId !== undefined) {
+      obj.internalApiKeyId = message.internalApiKeyId;
+    }
     return obj;
   },
 
@@ -5987,6 +6061,7 @@ export const PreviewQuoteRequest: MessageFns<PreviewQuoteRequest> = {
     message.effectiveChannel = object.effectiveChannel ?? "";
     message.requestBodySha256 = object.requestBodySha256 ?? "";
     message.quoteIdempotencyKey = object.quoteIdempotencyKey ?? undefined;
+    message.internalApiKeyId = object.internalApiKeyId ?? undefined;
     return message;
   },
 };
@@ -6739,6 +6814,7 @@ function createBaseAuthorizeAndHoldRequest(): AuthorizeAndHoldRequest {
     requestHash: "",
     customerChargeModeOverride: 0,
     effectiveChannel: "",
+    internalApiKeyId: undefined,
   };
 }
 
@@ -6830,6 +6906,9 @@ export const AuthorizeAndHoldRequest: MessageFns<AuthorizeAndHoldRequest> = {
     }
     if (message.effectiveChannel !== "") {
       writer.uint32(218).string(message.effectiveChannel);
+    }
+    if (message.internalApiKeyId !== undefined) {
+      writer.uint32(226).string(message.internalApiKeyId);
     }
     return writer;
   },
@@ -7063,6 +7142,14 @@ export const AuthorizeAndHoldRequest: MessageFns<AuthorizeAndHoldRequest> = {
             message.effectiveChannel = reader.string();
             continue;
           }
+          case 28: {
+            if (tag !== 226) {
+              break;
+            }
+
+            message.internalApiKeyId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -7204,6 +7291,11 @@ export const AuthorizeAndHoldRequest: MessageFns<AuthorizeAndHoldRequest> = {
         : isSet(object.effective_channel)
         ? globalThis.String(object.effective_channel)
         : "",
+      internalApiKeyId: isSet(object.internalApiKeyId)
+        ? globalThis.String(object.internalApiKeyId)
+        : isSet(object.internal_api_key_id)
+        ? globalThis.String(object.internal_api_key_id)
+        : undefined,
     };
   },
 
@@ -7290,6 +7382,9 @@ export const AuthorizeAndHoldRequest: MessageFns<AuthorizeAndHoldRequest> = {
     if (message.effectiveChannel !== "") {
       obj.effectiveChannel = message.effectiveChannel;
     }
+    if (message.internalApiKeyId !== undefined) {
+      obj.internalApiKeyId = message.internalApiKeyId;
+    }
     return obj;
   },
 
@@ -7334,6 +7429,7 @@ export const AuthorizeAndHoldRequest: MessageFns<AuthorizeAndHoldRequest> = {
     message.requestHash = object.requestHash ?? "";
     message.customerChargeModeOverride = object.customerChargeModeOverride ?? 0;
     message.effectiveChannel = object.effectiveChannel ?? "";
+    message.internalApiKeyId = object.internalApiKeyId ?? undefined;
     return message;
   },
 };
@@ -8644,6 +8740,8 @@ function createBaseMediaOutputSettlementItem(): MediaOutputSettlementItem {
     width: 0,
     height: 0,
     failureCode: "",
+    providerReportedCostUsdDec: undefined,
+    providerReceiptId: undefined,
   };
 }
 
@@ -8675,6 +8773,12 @@ export const MediaOutputSettlementItem: MessageFns<MediaOutputSettlementItem> = 
     }
     if (message.failureCode !== "") {
       writer.uint32(66).string(message.failureCode);
+    }
+    if (message.providerReportedCostUsdDec !== undefined) {
+      writer.uint32(74).string(message.providerReportedCostUsdDec);
+    }
+    if (message.providerReceiptId !== undefined) {
+      writer.uint32(82).string(message.providerReceiptId);
     }
     return writer;
   },
@@ -8756,6 +8860,22 @@ export const MediaOutputSettlementItem: MessageFns<MediaOutputSettlementItem> = 
             message.failureCode = reader.string();
             continue;
           }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.providerReportedCostUsdDec = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.providerReceiptId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -8798,6 +8918,16 @@ export const MediaOutputSettlementItem: MessageFns<MediaOutputSettlementItem> = 
         : isSet(object.failure_code)
         ? globalThis.String(object.failure_code)
         : "",
+      providerReportedCostUsdDec: isSet(object.providerReportedCostUsdDec)
+        ? globalThis.String(object.providerReportedCostUsdDec)
+        : isSet(object.provider_reported_cost_usd_dec)
+        ? globalThis.String(object.provider_reported_cost_usd_dec)
+        : undefined,
+      providerReceiptId: isSet(object.providerReceiptId)
+        ? globalThis.String(object.providerReceiptId)
+        : isSet(object.provider_receipt_id)
+        ? globalThis.String(object.provider_receipt_id)
+        : undefined,
     };
   },
 
@@ -8827,6 +8957,12 @@ export const MediaOutputSettlementItem: MessageFns<MediaOutputSettlementItem> = 
     if (message.failureCode !== "") {
       obj.failureCode = message.failureCode;
     }
+    if (message.providerReportedCostUsdDec !== undefined) {
+      obj.providerReportedCostUsdDec = message.providerReportedCostUsdDec;
+    }
+    if (message.providerReceiptId !== undefined) {
+      obj.providerReceiptId = message.providerReceiptId;
+    }
     return obj;
   },
 
@@ -8845,6 +8981,144 @@ export const MediaOutputSettlementItem: MessageFns<MediaOutputSettlementItem> = 
     message.width = object.width ?? 0;
     message.height = object.height ?? 0;
     message.failureCode = object.failureCode ?? "";
+    message.providerReportedCostUsdDec = object.providerReportedCostUsdDec ?? undefined;
+    message.providerReceiptId = object.providerReceiptId ?? undefined;
+    return message;
+  },
+};
+
+function createBasePreprocessingComponentSettlement(): PreprocessingComponentSettlement {
+  return { componentCode: "", quantity: 0n, providerReportedCostUsdDec: undefined, receiptId: undefined };
+}
+
+export const PreprocessingComponentSettlement: MessageFns<PreprocessingComponentSettlement> = {
+  encode(message: PreprocessingComponentSettlement, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.componentCode !== "") {
+      writer.uint32(10).string(message.componentCode);
+    }
+    if (message.quantity !== 0n) {
+      if (BigInt.asIntN(64, message.quantity) !== message.quantity) {
+        throw new globalThis.Error("value provided for field message.quantity of type int64 too large");
+      }
+      writer.uint32(16).int64(message.quantity);
+    }
+    if (message.providerReportedCostUsdDec !== undefined) {
+      writer.uint32(26).string(message.providerReportedCostUsdDec);
+    }
+    if (message.receiptId !== undefined) {
+      writer.uint32(34).string(message.receiptId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PreprocessingComponentSettlement {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePreprocessingComponentSettlement();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.componentCode = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.quantity = reader.int64() as bigint;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.providerReportedCostUsdDec = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.receiptId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): PreprocessingComponentSettlement {
+    return {
+      componentCode: isSet(object.componentCode)
+        ? globalThis.String(object.componentCode)
+        : isSet(object.component_code)
+        ? globalThis.String(object.component_code)
+        : "",
+      quantity: isSet(object.quantity) ? BigInt(object.quantity) : 0n,
+      providerReportedCostUsdDec: isSet(object.providerReportedCostUsdDec)
+        ? globalThis.String(object.providerReportedCostUsdDec)
+        : isSet(object.provider_reported_cost_usd_dec)
+        ? globalThis.String(object.provider_reported_cost_usd_dec)
+        : undefined,
+      receiptId: isSet(object.receiptId)
+        ? globalThis.String(object.receiptId)
+        : isSet(object.receipt_id)
+        ? globalThis.String(object.receipt_id)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PreprocessingComponentSettlement): unknown {
+    const obj: any = {};
+    if (message.componentCode !== "") {
+      obj.componentCode = message.componentCode;
+    }
+    if (message.quantity !== 0n) {
+      obj.quantity = message.quantity.toString();
+    }
+    if (message.providerReportedCostUsdDec !== undefined) {
+      obj.providerReportedCostUsdDec = message.providerReportedCostUsdDec;
+    }
+    if (message.receiptId !== undefined) {
+      obj.receiptId = message.receiptId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PreprocessingComponentSettlement>, I>>(
+    base?: I,
+  ): PreprocessingComponentSettlement {
+    return PreprocessingComponentSettlement.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PreprocessingComponentSettlement>, I>>(
+    object: I,
+  ): PreprocessingComponentSettlement {
+    const message = createBasePreprocessingComponentSettlement();
+    message.componentCode = object.componentCode ?? "";
+    message.quantity = (object.quantity !== undefined && object.quantity !== null) ? BigInt(object.quantity) : 0n;
+    message.providerReportedCostUsdDec = object.providerReportedCostUsdDec ?? undefined;
+    message.receiptId = object.receiptId ?? undefined;
     return message;
   },
 };
@@ -9427,6 +9701,7 @@ function createBaseSettleRequest(): SettleRequest {
     customerChargeMode: 0,
     providerReportedCustomerBaseCostUsdDec: "",
     httpResponse: undefined,
+    preprocessingComponents: [],
   };
 }
 
@@ -9484,6 +9759,9 @@ export const SettleRequest: MessageFns<SettleRequest> = {
     }
     if (message.httpResponse !== undefined) {
       IdempotentHttpResponse.encode(message.httpResponse, writer.uint32(130).fork()).join();
+    }
+    for (const v of message.preprocessingComponents) {
+      PreprocessingComponentSettlement.encode(v!, writer.uint32(138).fork()).join();
     }
     return writer;
   },
@@ -9629,6 +9907,14 @@ export const SettleRequest: MessageFns<SettleRequest> = {
             message.httpResponse = IdempotentHttpResponse.decode(reader, reader.uint32());
             continue;
           }
+          case 17: {
+            if (tag !== 138) {
+              break;
+            }
+
+            message.preprocessingComponents.push(PreprocessingComponentSettlement.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9717,6 +10003,11 @@ export const SettleRequest: MessageFns<SettleRequest> = {
         : isSet(object.http_response)
         ? IdempotentHttpResponse.fromJSON(object.http_response)
         : undefined,
+      preprocessingComponents: globalThis.Array.isArray(object?.preprocessingComponents)
+        ? object.preprocessingComponents.map((e: any) => PreprocessingComponentSettlement.fromJSON(e))
+        : globalThis.Array.isArray(object?.preprocessing_components)
+        ? object.preprocessing_components.map((e: any) => PreprocessingComponentSettlement.fromJSON(e))
+        : [],
     };
   },
 
@@ -9770,6 +10061,11 @@ export const SettleRequest: MessageFns<SettleRequest> = {
     if (message.httpResponse !== undefined) {
       obj.httpResponse = IdempotentHttpResponse.toJSON(message.httpResponse);
     }
+    if (message.preprocessingComponents?.length) {
+      obj.preprocessingComponents = message.preprocessingComponents.map((e) =>
+        PreprocessingComponentSettlement.toJSON(e)
+      );
+    }
     return obj;
   },
 
@@ -9801,6 +10097,8 @@ export const SettleRequest: MessageFns<SettleRequest> = {
     message.httpResponse = (object.httpResponse !== undefined && object.httpResponse !== null)
       ? IdempotentHttpResponse.fromPartial(object.httpResponse)
       : undefined;
+    message.preprocessingComponents =
+      object.preprocessingComponents?.map((e) => PreprocessingComponentSettlement.fromPartial(e)) || [];
     return message;
   },
 };

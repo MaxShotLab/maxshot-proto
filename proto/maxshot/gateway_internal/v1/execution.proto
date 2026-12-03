@@ -235,6 +235,9 @@ message ResolvePrincipalScopeRequest {
   string api_key_sha256 = 1;
   string internal_account_id = 2;
   string client_region = 3;
+  // Trusted gateway-studio passes (internal_account_id, internal_api_key_id) to validate
+  // public media API key ownership, revocation, expiry, and KeyScope without forwarding raw key hash.
+  optional string internal_api_key_id = 4;
 }
 
 message ResolvePrincipalScopeResponse {
@@ -311,6 +314,8 @@ message PreviewQuoteRequest {
   // Trusted HTTP principal flows bind the quote to this canonical request fingerprint.
   string request_body_sha256 = 18;
   optional string quote_idempotency_key = 19;
+  // Trusted gateway-studio passes (internal_account_id, internal_api_key_id) for API-channel media quotes.
+  optional string internal_api_key_id = 20;
 }
 
 enum FreeQuotaBypassReason {
@@ -382,6 +387,8 @@ message AuthorizeAndHoldRequest {
   string request_hash = 25; // verified against locked quote when quote_id is supplied
   maxshot.common.v1.CustomerChargeMode customer_charge_mode_override = 26;
   string effective_channel = 27;
+  // Trusted gateway-studio passes (internal_account_id, internal_api_key_id) for API-channel media holds.
+  optional string internal_api_key_id = 28;
 }
 
 message AuthorizeAndHoldResponse {
@@ -457,6 +464,21 @@ message MediaOutputSettlementItem {
   int32 width = 6;
   int32 height = 7;
   string failure_code = 8;
+  // Per-output attributable provider base cost receipt for CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST partial delivery.
+  optional string provider_reported_cost_usd_dec = 9;
+  // Upstream generation/task/item receipt identifier proving per-output attribution.
+  optional string provider_receipt_id = 10;
+}
+
+message PreprocessingComponentSettlement {
+  // Rate-card component code/item identifier (e.g. reference image preprocessing or video frame extraction).
+  string component_code = 1;
+  // Billable completed unit count for this preprocessing component.
+  int64 quantity = 2;
+  // Provider base cost receipt when actual-cost billing applies; omitted when priced from locked formula rate card.
+  optional string provider_reported_cost_usd_dec = 3;
+  // Upstream or local component completion receipt identifier.
+  optional string receipt_id = 4;
 }
 
 message AttemptCostRecord {
@@ -507,6 +529,8 @@ message SettleRequest {
   string provider_reported_customer_base_cost_usd_dec = 15; // base cost when CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST applies
   // Only bounded, non-streaming responses eligible for retention. Persist with final result or leave absent.
   IdempotentHttpResponse http_response = 16;
+  // Completed independent preprocessing components settled alongside or without final media outputs.
+  repeated PreprocessingComponentSettlement preprocessing_components = 17;
 }
 
 message SettleResponse {

@@ -503,3 +503,148 @@ func TestSharedReplayGuardAcrossReceivers(t *testing.T) {
 		t.Fatalf("got %d guard calls, want 3", guard.calls)
 	}
 }
+
+func TestS4MediaContractFieldsRoundTrip(t *testing.T) {
+	keyID := "key-studio-media-1"
+	costDec := "0.042500"
+	receiptID := "gen-output-1"
+	prepCostDec := "0.005000"
+	prepReceiptID := "prep-frame-extract-1"
+
+	t.Run("ResolvePrincipalScopeRequest", func(t *testing.T) {
+		withKey := &gatewayinternalv1.ResolvePrincipalScopeRequest{
+			InternalAccountId: "acct-1",
+			ClientRegion:      "US",
+			InternalApiKeyId:  &keyID,
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(withKey)
+		if err != nil {
+			t.Fatalf("marshal ResolvePrincipalScopeRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.ResolvePrincipalScopeRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal ResolvePrincipalScopeRequest: %v", err)
+		}
+		if decoded.InternalApiKeyId == nil || decoded.GetInternalApiKeyId() != keyID {
+			t.Fatalf("InternalApiKeyId mismatch: got %v want %s", decoded.InternalApiKeyId, keyID)
+		}
+
+		withoutKey := &gatewayinternalv1.ResolvePrincipalScopeRequest{
+			InternalAccountId: "acct-1",
+			ClientRegion:      "US",
+		}
+		rawNoKey, err := proto.MarshalOptions{Deterministic: true}.Marshal(withoutKey)
+		if err != nil {
+			t.Fatalf("marshal ResolvePrincipalScopeRequest without key: %v", err)
+		}
+		var decodedNoKey gatewayinternalv1.ResolvePrincipalScopeRequest
+		if err := proto.Unmarshal(rawNoKey, &decodedNoKey); err != nil {
+			t.Fatalf("unmarshal ResolvePrincipalScopeRequest without key: %v", err)
+		}
+		if decodedNoKey.InternalApiKeyId != nil {
+			t.Fatalf("expected nil InternalApiKeyId, got %q", decodedNoKey.GetInternalApiKeyId())
+		}
+	})
+
+	t.Run("PreviewQuoteRequest", func(t *testing.T) {
+		req := &gatewayinternalv1.PreviewQuoteRequest{
+			InternalAccountId: "acct-1",
+			Channel:           gatewayinternalv1.ExecutionChannel_EXECUTION_CHANNEL_API,
+			ModelId:           "model-image-1",
+			InternalApiKeyId:  &keyID,
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal PreviewQuoteRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.PreviewQuoteRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal PreviewQuoteRequest: %v", err)
+		}
+		if decoded.InternalApiKeyId == nil || decoded.GetInternalApiKeyId() != keyID {
+			t.Fatalf("InternalApiKeyId mismatch: got %v want %s", decoded.InternalApiKeyId, keyID)
+		}
+	})
+
+	t.Run("AuthorizeAndHoldRequest", func(t *testing.T) {
+		req := &gatewayinternalv1.AuthorizeAndHoldRequest{
+			TraceId:           "trace-1",
+			IdempotencyScope:  "studio:submit",
+			IdempotencyKey:    "idem-1",
+			InternalAccountId: "acct-1",
+			Channel:           gatewayinternalv1.ExecutionChannel_EXECUTION_CHANNEL_API,
+			ModelId:           "model-video-1",
+			InternalApiKeyId:  &keyID,
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal AuthorizeAndHoldRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.AuthorizeAndHoldRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal AuthorizeAndHoldRequest: %v", err)
+		}
+		if decoded.InternalApiKeyId == nil || decoded.GetInternalApiKeyId() != keyID {
+			t.Fatalf("InternalApiKeyId mismatch: got %v want %s", decoded.InternalApiKeyId, keyID)
+		}
+	})
+
+	t.Run("SettleRequest", func(t *testing.T) {
+		req := &gatewayinternalv1.SettleRequest{
+			RequestId:                 "req-1",
+			SettlementIdempotencyKey:  "settle-1",
+			LeaseToken:                "lease-1",
+			Outcome:                   gatewayinternalv1.SettlementOutcome_SETTLEMENT_OUTCOME_PARTIALLY_DELIVERED,
+			CustomerChargeMode:        commonv1.CustomerChargeMode_CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST,
+			MediaOutputs: []*gatewayinternalv1.MediaOutputSettlementItem{
+				{
+					OutputId:                   "out-1",
+					OutputIndex:                0,
+					Delivered:                  true,
+					ProviderReportedCostUsdDec: &costDec,
+					ProviderReceiptId:          &receiptID,
+				},
+			},
+			PreprocessingComponents: []*gatewayinternalv1.PreprocessingComponentSettlement{
+				{
+					ComponentCode: "ref_image_normalize",
+					Quantity:      2,
+				},
+				{
+					ComponentCode:              "video_frame_extract",
+					Quantity:                   4,
+					ProviderReportedCostUsdDec: &prepCostDec,
+					ReceiptId:                  &prepReceiptID,
+				},
+			},
+		}
+		raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal SettleRequest: %v", err)
+		}
+		var decoded gatewayinternalv1.SettleRequest
+		if err := proto.Unmarshal(raw, &decoded); err != nil {
+			t.Fatalf("unmarshal SettleRequest: %v", err)
+		}
+		if len(decoded.GetMediaOutputs()) != 1 {
+			t.Fatalf("got %d media outputs, want 1", len(decoded.GetMediaOutputs()))
+		}
+		out := decoded.GetMediaOutputs()[0]
+		if out.ProviderReportedCostUsdDec == nil || out.GetProviderReportedCostUsdDec() != costDec {
+			t.Fatalf("ProviderReportedCostUsdDec mismatch: got %v want %s", out.ProviderReportedCostUsdDec, costDec)
+		}
+		if out.ProviderReceiptId == nil || out.GetProviderReceiptId() != receiptID {
+			t.Fatalf("ProviderReceiptId mismatch: got %v want %s", out.ProviderReceiptId, receiptID)
+		}
+		comps := decoded.GetPreprocessingComponents()
+		if len(comps) != 2 {
+			t.Fatalf("got %d preprocessing components, want 2", len(comps))
+		}
+		if comps[0].GetComponentCode() != "ref_image_normalize" || comps[0].GetQuantity() != 2 || comps[0].ProviderReportedCostUsdDec != nil || comps[0].ReceiptId != nil {
+			t.Fatalf("unexpected formula preprocessing component: %+v", comps[0])
+		}
+		if comps[1].GetComponentCode() != "video_frame_extract" || comps[1].GetQuantity() != 4 || comps[1].GetProviderReportedCostUsdDec() != prepCostDec || comps[1].GetReceiptId() != prepReceiptID {
+			t.Fatalf("unexpected actual-cost preprocessing component: %+v", comps[1])
+		}
+	})
+}
