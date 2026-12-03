@@ -19,10 +19,18 @@ import {
 import {
   AuthorizeAndHoldRequest,
   ClaimDataplaneNonceRequest,
+  CreateTopupOrderRequest,
   ExecutionChannel,
   FreeQuotaBypassReason,
+  GetModerationAssetMediaRequest,
+  GetModerationAssetMediaResponse,
+  ListDepositsRequest,
+  ListDepositsResponse,
+  OperatorAuthenticationMethod,
   PreviewQuoteRequest,
   PreviewQuoteResponse,
+  PurchaseSubscriptionRequest,
+  RecordStripePaymentRequest,
   ResolvePrincipalScopeRequest,
   ResolvePrincipalScopeResponse,
   SettleRequest,
@@ -579,4 +587,101 @@ test("S4 media API key handoff and settlement receipt fields round-trip", () => 
   assert.equal(decodedSettle.preprocessingComponents[0]?.providerReportedCostUsdDec, undefined);
   assert.equal(decodedSettle.preprocessingComponents[1]?.providerReportedCostUsdDec, "0.005000");
   assert.equal(decodedSettle.preprocessingComponents[1]?.receiptId, "prep-frame-extract-1");
+});
+
+test("S5 BFF topup/subscription/deposit and Studio admin media preview fields round-trip", () => {
+  const purchaseBytes = PurchaseSubscriptionRequest.encode(
+    PurchaseSubscriptionRequest.fromPartial({
+      accountId: "acct-1",
+      planVersionId: "plan-v1",
+      idempotencyKey: "idem-1",
+      autoRenew: false,
+    }),
+  ).finish();
+  const decodedPurchase = PurchaseSubscriptionRequest.decode(purchaseBytes);
+  assert.equal(decodedPurchase.autoRenew, false);
+
+  const topupBytes = CreateTopupOrderRequest.encode(
+    CreateTopupOrderRequest.fromPartial({
+      accountId: "acct-1",
+      idempotencyKey: "topup-1",
+      channel: "lifi",
+      sourceChainId: "1",
+      requestedUsdCents: 2500n,
+      sourceTxHash: "0xabc123",
+      destinationChainId: "8453",
+      destinationTokenAddress: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    }),
+  ).finish();
+  const decodedTopup = CreateTopupOrderRequest.decode(topupBytes);
+  assert.equal(decodedTopup.sourceTxHash, "0xabc123");
+  assert.equal(decodedTopup.destinationChainId, "8453");
+  assert.equal(decodedTopup.destinationTokenAddress, "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913");
+
+  const stripeBytes = RecordStripePaymentRequest.encode(
+    RecordStripePaymentRequest.fromPartial({
+      eventId: "evt_1",
+      paymentId: "pi_1",
+      checkoutSessionId: "cs_1",
+      currency: "usd",
+      paidMinorUnits: 2000n,
+      occurredAtUnixMs: 1795670000000n,
+      accountId: "acct-stripe-1",
+    }),
+  ).finish();
+  const decodedStripe = RecordStripePaymentRequest.decode(stripeBytes);
+  assert.equal(decodedStripe.accountId, "acct-stripe-1");
+
+  const depositsReqBytes = ListDepositsRequest.encode(
+    ListDepositsRequest.fromPartial({ accountId: "acct-1", page: { limit: 20 } }),
+  ).finish();
+  assert.equal(ListDepositsRequest.decode(depositsReqBytes).accountId, "acct-1");
+
+  const depositsRespBytes = ListDepositsResponse.encode(
+    ListDepositsResponse.fromPartial({
+      deposits: [
+        {
+          chainId: 8453n,
+          txHash: "0xdeadbeef",
+          logIndex: 3,
+          tokenAddress: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          amountRawDec: "10000000",
+          creditedMicroUsd: 10000000n,
+          blockNumber: 123456n,
+          confirmations: 12,
+          status: "credited",
+        },
+      ],
+    }),
+  ).finish();
+  const decodedDepositsResp = ListDepositsResponse.decode(depositsRespBytes);
+  assert.equal(decodedDepositsResp.deposits[0]?.status, "credited");
+  assert.equal(decodedDepositsResp.deposits[0]?.creditedMicroUsd, 10000000n);
+
+  const previewReqBytes = GetModerationAssetMediaRequest.encode(
+    GetModerationAssetMediaRequest.fromPartial({
+      operator: {
+        operatorId: "op-1",
+        authenticationMethod: OperatorAuthenticationMethod.OPERATOR_AUTHENTICATION_METHOD_TOTP,
+        reason: "review flagged image",
+        idempotencyKey: "mod-preview-1",
+        stepUpProofRef: "totp:op-1:1",
+      },
+      assetId: "asset-123",
+    }),
+  ).finish();
+  assert.equal(GetModerationAssetMediaRequest.decode(previewReqBytes).assetId, "asset-123");
+
+  const previewRespBytes = GetModerationAssetMediaResponse.encode(
+    GetModerationAssetMediaResponse.fromPartial({
+      assetId: "asset-123",
+      mimeType: "image/png",
+      sizeBytes: 4096n,
+      presignedUrl: "https://rustfs.internal/bucket/asset-123?X-Amz-Signature=abc",
+      expiresAtUnixMs: 1795670300000n,
+    }),
+  ).finish();
+  const decodedPreviewResp = GetModerationAssetMediaResponse.decode(previewRespBytes);
+  assert.equal(decodedPreviewResp.presignedUrl, "https://rustfs.internal/bucket/asset-123?X-Amz-Signature=abc");
+  assert.equal(decodedPreviewResp.sizeBytes, 4096n);
 });

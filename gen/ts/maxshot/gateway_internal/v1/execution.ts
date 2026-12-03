@@ -1408,6 +1408,8 @@ export interface PurchaseSubscriptionRequest {
   accountId: string;
   planVersionId: string;
   idempotencyKey: string;
+  /** Defaults to true when omitted; set false to purchase with auto-renew disabled atomically. */
+  autoRenew?: boolean | undefined;
 }
 
 export interface PurchaseSubscriptionResponse {
@@ -1497,6 +1499,16 @@ export interface CreateTopupOrderRequest {
   sourceAmountAtomicDec: string;
   quoteReference: string;
   requestedUsdCents: bigint;
+  /** Optional submitted source-chain transaction hash for LI.FI or direct top-up tracking. */
+  sourceTxHash?:
+    | string
+    | undefined;
+  /** Optional target settlement chain ID when different from source_chain_id. */
+  destinationChainId?:
+    | string
+    | undefined;
+  /** Optional target settlement token contract address. */
+  destinationTokenAddress?: string | undefined;
 }
 
 export interface CreateTopupOrderResponse {
@@ -1510,6 +1522,8 @@ export interface RecordStripePaymentRequest {
   currency: string;
   paidMinorUnits: bigint;
   occurredAtUnixMs: bigint;
+  /** Authenticated or webhook-metadata resolved account ID associated with the Stripe payment. */
+  accountId?: string | undefined;
 }
 
 export interface RecordStripePaymentResponse {
@@ -1524,6 +1538,30 @@ export interface ListTopupsRequest {
 
 export interface ListTopupsResponse {
   topups: TopupOrder[];
+  page?: CursorPageResponse | undefined;
+}
+
+export interface DepositEvent {
+  chainId: bigint;
+  txHash: string;
+  logIndex: number;
+  tokenAddress: string;
+  amountRawDec: string;
+  creditedMicroUsd: bigint;
+  blockNumber: bigint;
+  confirmations: number;
+  status: string;
+  createdAtUnixMs: bigint;
+  updatedAtUnixMs: bigint;
+}
+
+export interface ListDepositsRequest {
+  accountId: string;
+  page?: CursorPageRequest | undefined;
+}
+
+export interface ListDepositsResponse {
+  deposits: DepositEvent[];
   page?: CursorPageResponse | undefined;
 }
 
@@ -1915,6 +1953,20 @@ export interface ResolveAppealRequest {
 
 export interface ResolveAppealResponse {
   result?: AdminMutationResult | undefined;
+}
+
+export interface GetModerationAssetMediaRequest {
+  operator?: OperatorContext | undefined;
+  assetId: string;
+}
+
+export interface GetModerationAssetMediaResponse {
+  assetId: string;
+  mimeType: string;
+  sizeBytes: bigint;
+  /** Short-lived presigned storage URL for authorized operator moderation preview. */
+  presignedUrl: string;
+  expiresAtUnixMs: bigint;
 }
 
 function createBaseMediaPricingDimensions(): MediaPricingDimensions {
@@ -15284,7 +15336,7 @@ export const GetSubscriptionResponse: MessageFns<GetSubscriptionResponse> = {
 };
 
 function createBasePurchaseSubscriptionRequest(): PurchaseSubscriptionRequest {
-  return { accountId: "", planVersionId: "", idempotencyKey: "" };
+  return { accountId: "", planVersionId: "", idempotencyKey: "", autoRenew: undefined };
 }
 
 export const PurchaseSubscriptionRequest: MessageFns<PurchaseSubscriptionRequest> = {
@@ -15297,6 +15349,9 @@ export const PurchaseSubscriptionRequest: MessageFns<PurchaseSubscriptionRequest
     }
     if (message.idempotencyKey !== "") {
       writer.uint32(26).string(message.idempotencyKey);
+    }
+    if (message.autoRenew !== undefined) {
+      writer.uint32(32).bool(message.autoRenew);
     }
     return writer;
   },
@@ -15338,6 +15393,14 @@ export const PurchaseSubscriptionRequest: MessageFns<PurchaseSubscriptionRequest
             message.idempotencyKey = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.autoRenew = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -15367,6 +15430,11 @@ export const PurchaseSubscriptionRequest: MessageFns<PurchaseSubscriptionRequest
         : isSet(object.idempotency_key)
         ? globalThis.String(object.idempotency_key)
         : "",
+      autoRenew: isSet(object.autoRenew)
+        ? globalThis.Boolean(object.autoRenew)
+        : isSet(object.auto_renew)
+        ? globalThis.Boolean(object.auto_renew)
+        : undefined,
     };
   },
 
@@ -15381,6 +15449,9 @@ export const PurchaseSubscriptionRequest: MessageFns<PurchaseSubscriptionRequest
     if (message.idempotencyKey !== "") {
       obj.idempotencyKey = message.idempotencyKey;
     }
+    if (message.autoRenew !== undefined) {
+      obj.autoRenew = message.autoRenew;
+    }
     return obj;
   },
 
@@ -15392,6 +15463,7 @@ export const PurchaseSubscriptionRequest: MessageFns<PurchaseSubscriptionRequest
     message.accountId = object.accountId ?? "";
     message.planVersionId = object.planVersionId ?? "";
     message.idempotencyKey = object.idempotencyKey ?? "";
+    message.autoRenew = object.autoRenew ?? undefined;
     return message;
   },
 };
@@ -16809,6 +16881,9 @@ function createBaseCreateTopupOrderRequest(): CreateTopupOrderRequest {
     sourceAmountAtomicDec: "",
     quoteReference: "",
     requestedUsdCents: 0n,
+    sourceTxHash: undefined,
+    destinationChainId: undefined,
+    destinationTokenAddress: undefined,
   };
 }
 
@@ -16840,6 +16915,15 @@ export const CreateTopupOrderRequest: MessageFns<CreateTopupOrderRequest> = {
         throw new globalThis.Error("value provided for field message.requestedUsdCents of type int64 too large");
       }
       writer.uint32(64).int64(message.requestedUsdCents);
+    }
+    if (message.sourceTxHash !== undefined) {
+      writer.uint32(74).string(message.sourceTxHash);
+    }
+    if (message.destinationChainId !== undefined) {
+      writer.uint32(82).string(message.destinationChainId);
+    }
+    if (message.destinationTokenAddress !== undefined) {
+      writer.uint32(90).string(message.destinationTokenAddress);
     }
     return writer;
   },
@@ -16921,6 +17005,30 @@ export const CreateTopupOrderRequest: MessageFns<CreateTopupOrderRequest> = {
             message.requestedUsdCents = reader.int64() as bigint;
             continue;
           }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.sourceTxHash = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.destinationChainId = reader.string();
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.destinationTokenAddress = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -16971,6 +17079,21 @@ export const CreateTopupOrderRequest: MessageFns<CreateTopupOrderRequest> = {
         : isSet(object.requested_usd_cents)
         ? BigInt(object.requested_usd_cents)
         : 0n,
+      sourceTxHash: isSet(object.sourceTxHash)
+        ? globalThis.String(object.sourceTxHash)
+        : isSet(object.source_tx_hash)
+        ? globalThis.String(object.source_tx_hash)
+        : undefined,
+      destinationChainId: isSet(object.destinationChainId)
+        ? globalThis.String(object.destinationChainId)
+        : isSet(object.destination_chain_id)
+        ? globalThis.String(object.destination_chain_id)
+        : undefined,
+      destinationTokenAddress: isSet(object.destinationTokenAddress)
+        ? globalThis.String(object.destinationTokenAddress)
+        : isSet(object.destination_token_address)
+        ? globalThis.String(object.destination_token_address)
+        : undefined,
     };
   },
 
@@ -17000,6 +17123,15 @@ export const CreateTopupOrderRequest: MessageFns<CreateTopupOrderRequest> = {
     if (message.requestedUsdCents !== 0n) {
       obj.requestedUsdCents = message.requestedUsdCents.toString();
     }
+    if (message.sourceTxHash !== undefined) {
+      obj.sourceTxHash = message.sourceTxHash;
+    }
+    if (message.destinationChainId !== undefined) {
+      obj.destinationChainId = message.destinationChainId;
+    }
+    if (message.destinationTokenAddress !== undefined) {
+      obj.destinationTokenAddress = message.destinationTokenAddress;
+    }
     return obj;
   },
 
@@ -17018,6 +17150,9 @@ export const CreateTopupOrderRequest: MessageFns<CreateTopupOrderRequest> = {
     message.requestedUsdCents = (object.requestedUsdCents !== undefined && object.requestedUsdCents !== null)
       ? BigInt(object.requestedUsdCents)
       : 0n;
+    message.sourceTxHash = object.sourceTxHash ?? undefined;
+    message.destinationChainId = object.destinationChainId ?? undefined;
+    message.destinationTokenAddress = object.destinationTokenAddress ?? undefined;
     return message;
   },
 };
@@ -17092,7 +17227,15 @@ export const CreateTopupOrderResponse: MessageFns<CreateTopupOrderResponse> = {
 };
 
 function createBaseRecordStripePaymentRequest(): RecordStripePaymentRequest {
-  return { eventId: "", paymentId: "", checkoutSessionId: "", currency: "", paidMinorUnits: 0n, occurredAtUnixMs: 0n };
+  return {
+    eventId: "",
+    paymentId: "",
+    checkoutSessionId: "",
+    currency: "",
+    paidMinorUnits: 0n,
+    occurredAtUnixMs: 0n,
+    accountId: undefined,
+  };
 }
 
 export const RecordStripePaymentRequest: MessageFns<RecordStripePaymentRequest> = {
@@ -17120,6 +17263,9 @@ export const RecordStripePaymentRequest: MessageFns<RecordStripePaymentRequest> 
         throw new globalThis.Error("value provided for field message.occurredAtUnixMs of type int64 too large");
       }
       writer.uint32(48).int64(message.occurredAtUnixMs);
+    }
+    if (message.accountId !== undefined) {
+      writer.uint32(58).string(message.accountId);
     }
     return writer;
   },
@@ -17185,6 +17331,14 @@ export const RecordStripePaymentRequest: MessageFns<RecordStripePaymentRequest> 
             message.occurredAtUnixMs = reader.int64() as bigint;
             continue;
           }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.accountId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -17225,6 +17379,11 @@ export const RecordStripePaymentRequest: MessageFns<RecordStripePaymentRequest> 
         : isSet(object.occurred_at_unix_ms)
         ? BigInt(object.occurred_at_unix_ms)
         : 0n,
+      accountId: isSet(object.accountId)
+        ? globalThis.String(object.accountId)
+        : isSet(object.account_id)
+        ? globalThis.String(object.account_id)
+        : undefined,
     };
   },
 
@@ -17248,6 +17407,9 @@ export const RecordStripePaymentRequest: MessageFns<RecordStripePaymentRequest> 
     if (message.occurredAtUnixMs !== 0n) {
       obj.occurredAtUnixMs = message.occurredAtUnixMs.toString();
     }
+    if (message.accountId !== undefined) {
+      obj.accountId = message.accountId;
+    }
     return obj;
   },
 
@@ -17266,6 +17428,7 @@ export const RecordStripePaymentRequest: MessageFns<RecordStripePaymentRequest> 
     message.occurredAtUnixMs = (object.occurredAtUnixMs !== undefined && object.occurredAtUnixMs !== null)
       ? BigInt(object.occurredAtUnixMs)
       : 0n;
+    message.accountId = object.accountId ?? undefined;
     return message;
   },
 };
@@ -17530,6 +17693,482 @@ export const ListTopupsResponse: MessageFns<ListTopupsResponse> = {
   fromPartial<I extends Exact<DeepPartial<ListTopupsResponse>, I>>(object: I): ListTopupsResponse {
     const message = createBaseListTopupsResponse();
     message.topups = object.topups?.map((e) => TopupOrder.fromPartial(e)) || [];
+    message.page = (object.page !== undefined && object.page !== null)
+      ? CursorPageResponse.fromPartial(object.page)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseDepositEvent(): DepositEvent {
+  return {
+    chainId: 0n,
+    txHash: "",
+    logIndex: 0,
+    tokenAddress: "",
+    amountRawDec: "",
+    creditedMicroUsd: 0n,
+    blockNumber: 0n,
+    confirmations: 0,
+    status: "",
+    createdAtUnixMs: 0n,
+    updatedAtUnixMs: 0n,
+  };
+}
+
+export const DepositEvent: MessageFns<DepositEvent> = {
+  encode(message: DepositEvent, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.chainId !== 0n) {
+      if (BigInt.asIntN(64, message.chainId) !== message.chainId) {
+        throw new globalThis.Error("value provided for field message.chainId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.chainId);
+    }
+    if (message.txHash !== "") {
+      writer.uint32(18).string(message.txHash);
+    }
+    if (message.logIndex !== 0) {
+      writer.uint32(24).int32(message.logIndex);
+    }
+    if (message.tokenAddress !== "") {
+      writer.uint32(34).string(message.tokenAddress);
+    }
+    if (message.amountRawDec !== "") {
+      writer.uint32(42).string(message.amountRawDec);
+    }
+    if (message.creditedMicroUsd !== 0n) {
+      if (BigInt.asIntN(64, message.creditedMicroUsd) !== message.creditedMicroUsd) {
+        throw new globalThis.Error("value provided for field message.creditedMicroUsd of type int64 too large");
+      }
+      writer.uint32(48).int64(message.creditedMicroUsd);
+    }
+    if (message.blockNumber !== 0n) {
+      if (BigInt.asIntN(64, message.blockNumber) !== message.blockNumber) {
+        throw new globalThis.Error("value provided for field message.blockNumber of type int64 too large");
+      }
+      writer.uint32(56).int64(message.blockNumber);
+    }
+    if (message.confirmations !== 0) {
+      writer.uint32(64).int32(message.confirmations);
+    }
+    if (message.status !== "") {
+      writer.uint32(74).string(message.status);
+    }
+    if (message.createdAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.createdAtUnixMs) !== message.createdAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.createdAtUnixMs of type int64 too large");
+      }
+      writer.uint32(80).int64(message.createdAtUnixMs);
+    }
+    if (message.updatedAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.updatedAtUnixMs) !== message.updatedAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.updatedAtUnixMs of type int64 too large");
+      }
+      writer.uint32(88).int64(message.updatedAtUnixMs);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DepositEvent {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDepositEvent();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.chainId = reader.int64() as bigint;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.txHash = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.logIndex = reader.int32();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.tokenAddress = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.amountRawDec = reader.string();
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.creditedMicroUsd = reader.int64() as bigint;
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.blockNumber = reader.int64() as bigint;
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.confirmations = reader.int32();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.status = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.createdAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.updatedAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): DepositEvent {
+    return {
+      chainId: isSet(object.chainId) ? BigInt(object.chainId) : isSet(object.chain_id) ? BigInt(object.chain_id) : 0n,
+      txHash: isSet(object.txHash)
+        ? globalThis.String(object.txHash)
+        : isSet(object.tx_hash)
+        ? globalThis.String(object.tx_hash)
+        : "",
+      logIndex: isSet(object.logIndex)
+        ? globalThis.Number(object.logIndex)
+        : isSet(object.log_index)
+        ? globalThis.Number(object.log_index)
+        : 0,
+      tokenAddress: isSet(object.tokenAddress)
+        ? globalThis.String(object.tokenAddress)
+        : isSet(object.token_address)
+        ? globalThis.String(object.token_address)
+        : "",
+      amountRawDec: isSet(object.amountRawDec)
+        ? globalThis.String(object.amountRawDec)
+        : isSet(object.amount_raw_dec)
+        ? globalThis.String(object.amount_raw_dec)
+        : "",
+      creditedMicroUsd: isSet(object.creditedMicroUsd)
+        ? BigInt(object.creditedMicroUsd)
+        : isSet(object.credited_micro_usd)
+        ? BigInt(object.credited_micro_usd)
+        : 0n,
+      blockNumber: isSet(object.blockNumber)
+        ? BigInt(object.blockNumber)
+        : isSet(object.block_number)
+        ? BigInt(object.block_number)
+        : 0n,
+      confirmations: isSet(object.confirmations) ? globalThis.Number(object.confirmations) : 0,
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      createdAtUnixMs: isSet(object.createdAtUnixMs)
+        ? BigInt(object.createdAtUnixMs)
+        : isSet(object.created_at_unix_ms)
+        ? BigInt(object.created_at_unix_ms)
+        : 0n,
+      updatedAtUnixMs: isSet(object.updatedAtUnixMs)
+        ? BigInt(object.updatedAtUnixMs)
+        : isSet(object.updated_at_unix_ms)
+        ? BigInt(object.updated_at_unix_ms)
+        : 0n,
+    };
+  },
+
+  toJSON(message: DepositEvent): unknown {
+    const obj: any = {};
+    if (message.chainId !== 0n) {
+      obj.chainId = message.chainId.toString();
+    }
+    if (message.txHash !== "") {
+      obj.txHash = message.txHash;
+    }
+    if (message.logIndex !== 0) {
+      obj.logIndex = Math.round(message.logIndex);
+    }
+    if (message.tokenAddress !== "") {
+      obj.tokenAddress = message.tokenAddress;
+    }
+    if (message.amountRawDec !== "") {
+      obj.amountRawDec = message.amountRawDec;
+    }
+    if (message.creditedMicroUsd !== 0n) {
+      obj.creditedMicroUsd = message.creditedMicroUsd.toString();
+    }
+    if (message.blockNumber !== 0n) {
+      obj.blockNumber = message.blockNumber.toString();
+    }
+    if (message.confirmations !== 0) {
+      obj.confirmations = Math.round(message.confirmations);
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.createdAtUnixMs !== 0n) {
+      obj.createdAtUnixMs = message.createdAtUnixMs.toString();
+    }
+    if (message.updatedAtUnixMs !== 0n) {
+      obj.updatedAtUnixMs = message.updatedAtUnixMs.toString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<DepositEvent>, I>>(base?: I): DepositEvent {
+    return DepositEvent.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<DepositEvent>, I>>(object: I): DepositEvent {
+    const message = createBaseDepositEvent();
+    message.chainId = (object.chainId !== undefined && object.chainId !== null) ? BigInt(object.chainId) : 0n;
+    message.txHash = object.txHash ?? "";
+    message.logIndex = object.logIndex ?? 0;
+    message.tokenAddress = object.tokenAddress ?? "";
+    message.amountRawDec = object.amountRawDec ?? "";
+    message.creditedMicroUsd = (object.creditedMicroUsd !== undefined && object.creditedMicroUsd !== null)
+      ? BigInt(object.creditedMicroUsd)
+      : 0n;
+    message.blockNumber = (object.blockNumber !== undefined && object.blockNumber !== null)
+      ? BigInt(object.blockNumber)
+      : 0n;
+    message.confirmations = object.confirmations ?? 0;
+    message.status = object.status ?? "";
+    message.createdAtUnixMs = (object.createdAtUnixMs !== undefined && object.createdAtUnixMs !== null)
+      ? BigInt(object.createdAtUnixMs)
+      : 0n;
+    message.updatedAtUnixMs = (object.updatedAtUnixMs !== undefined && object.updatedAtUnixMs !== null)
+      ? BigInt(object.updatedAtUnixMs)
+      : 0n;
+    return message;
+  },
+};
+
+function createBaseListDepositsRequest(): ListDepositsRequest {
+  return { accountId: "", page: undefined };
+}
+
+export const ListDepositsRequest: MessageFns<ListDepositsRequest> = {
+  encode(message: ListDepositsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.accountId !== "") {
+      writer.uint32(10).string(message.accountId);
+    }
+    if (message.page !== undefined) {
+      CursorPageRequest.encode(message.page, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListDepositsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseListDepositsRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.accountId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.page = CursorPageRequest.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ListDepositsRequest {
+    return {
+      accountId: isSet(object.accountId)
+        ? globalThis.String(object.accountId)
+        : isSet(object.account_id)
+        ? globalThis.String(object.account_id)
+        : "",
+      page: isSet(object.page) ? CursorPageRequest.fromJSON(object.page) : undefined,
+    };
+  },
+
+  toJSON(message: ListDepositsRequest): unknown {
+    const obj: any = {};
+    if (message.accountId !== "") {
+      obj.accountId = message.accountId;
+    }
+    if (message.page !== undefined) {
+      obj.page = CursorPageRequest.toJSON(message.page);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListDepositsRequest>, I>>(base?: I): ListDepositsRequest {
+    return ListDepositsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListDepositsRequest>, I>>(object: I): ListDepositsRequest {
+    const message = createBaseListDepositsRequest();
+    message.accountId = object.accountId ?? "";
+    message.page = (object.page !== undefined && object.page !== null)
+      ? CursorPageRequest.fromPartial(object.page)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseListDepositsResponse(): ListDepositsResponse {
+  return { deposits: [], page: undefined };
+}
+
+export const ListDepositsResponse: MessageFns<ListDepositsResponse> = {
+  encode(message: ListDepositsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.deposits) {
+      DepositEvent.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.page !== undefined) {
+      CursorPageResponse.encode(message.page, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListDepositsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseListDepositsResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.deposits.push(DepositEvent.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.page = CursorPageResponse.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ListDepositsResponse {
+    return {
+      deposits: globalThis.Array.isArray(object?.deposits)
+        ? object.deposits.map((e: any) => DepositEvent.fromJSON(e))
+        : [],
+      page: isSet(object.page) ? CursorPageResponse.fromJSON(object.page) : undefined,
+    };
+  },
+
+  toJSON(message: ListDepositsResponse): unknown {
+    const obj: any = {};
+    if (message.deposits?.length) {
+      obj.deposits = message.deposits.map((e) => DepositEvent.toJSON(e));
+    }
+    if (message.page !== undefined) {
+      obj.page = CursorPageResponse.toJSON(message.page);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListDepositsResponse>, I>>(base?: I): ListDepositsResponse {
+    return ListDepositsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListDepositsResponse>, I>>(object: I): ListDepositsResponse {
+    const message = createBaseListDepositsResponse();
+    message.deposits = object.deposits?.map((e) => DepositEvent.fromPartial(e)) || [];
     message.page = (object.page !== undefined && object.page !== null)
       ? CursorPageResponse.fromPartial(object.page)
       : undefined;
@@ -24709,6 +25348,262 @@ export const ResolveAppealResponse: MessageFns<ResolveAppealResponse> = {
   },
 };
 
+function createBaseGetModerationAssetMediaRequest(): GetModerationAssetMediaRequest {
+  return { operator: undefined, assetId: "" };
+}
+
+export const GetModerationAssetMediaRequest: MessageFns<GetModerationAssetMediaRequest> = {
+  encode(message: GetModerationAssetMediaRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.operator !== undefined) {
+      OperatorContext.encode(message.operator, writer.uint32(10).fork()).join();
+    }
+    if (message.assetId !== "") {
+      writer.uint32(18).string(message.assetId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetModerationAssetMediaRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetModerationAssetMediaRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.operator = OperatorContext.decode(reader, reader.uint32());
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.assetId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): GetModerationAssetMediaRequest {
+    return {
+      operator: isSet(object.operator) ? OperatorContext.fromJSON(object.operator) : undefined,
+      assetId: isSet(object.assetId)
+        ? globalThis.String(object.assetId)
+        : isSet(object.asset_id)
+        ? globalThis.String(object.asset_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetModerationAssetMediaRequest): unknown {
+    const obj: any = {};
+    if (message.operator !== undefined) {
+      obj.operator = OperatorContext.toJSON(message.operator);
+    }
+    if (message.assetId !== "") {
+      obj.assetId = message.assetId;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetModerationAssetMediaRequest>, I>>(base?: I): GetModerationAssetMediaRequest {
+    return GetModerationAssetMediaRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetModerationAssetMediaRequest>, I>>(
+    object: I,
+  ): GetModerationAssetMediaRequest {
+    const message = createBaseGetModerationAssetMediaRequest();
+    message.operator = (object.operator !== undefined && object.operator !== null)
+      ? OperatorContext.fromPartial(object.operator)
+      : undefined;
+    message.assetId = object.assetId ?? "";
+    return message;
+  },
+};
+
+function createBaseGetModerationAssetMediaResponse(): GetModerationAssetMediaResponse {
+  return { assetId: "", mimeType: "", sizeBytes: 0n, presignedUrl: "", expiresAtUnixMs: 0n };
+}
+
+export const GetModerationAssetMediaResponse: MessageFns<GetModerationAssetMediaResponse> = {
+  encode(message: GetModerationAssetMediaResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.assetId !== "") {
+      writer.uint32(10).string(message.assetId);
+    }
+    if (message.mimeType !== "") {
+      writer.uint32(18).string(message.mimeType);
+    }
+    if (message.sizeBytes !== 0n) {
+      if (BigInt.asIntN(64, message.sizeBytes) !== message.sizeBytes) {
+        throw new globalThis.Error("value provided for field message.sizeBytes of type int64 too large");
+      }
+      writer.uint32(24).int64(message.sizeBytes);
+    }
+    if (message.presignedUrl !== "") {
+      writer.uint32(34).string(message.presignedUrl);
+    }
+    if (message.expiresAtUnixMs !== 0n) {
+      if (BigInt.asIntN(64, message.expiresAtUnixMs) !== message.expiresAtUnixMs) {
+        throw new globalThis.Error("value provided for field message.expiresAtUnixMs of type int64 too large");
+      }
+      writer.uint32(40).int64(message.expiresAtUnixMs);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetModerationAssetMediaResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetModerationAssetMediaResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.assetId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.mimeType = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.sizeBytes = reader.int64() as bigint;
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.presignedUrl = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.expiresAtUnixMs = reader.int64() as bigint;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): GetModerationAssetMediaResponse {
+    return {
+      assetId: isSet(object.assetId)
+        ? globalThis.String(object.assetId)
+        : isSet(object.asset_id)
+        ? globalThis.String(object.asset_id)
+        : "",
+      mimeType: isSet(object.mimeType)
+        ? globalThis.String(object.mimeType)
+        : isSet(object.mime_type)
+        ? globalThis.String(object.mime_type)
+        : "",
+      sizeBytes: isSet(object.sizeBytes)
+        ? BigInt(object.sizeBytes)
+        : isSet(object.size_bytes)
+        ? BigInt(object.size_bytes)
+        : 0n,
+      presignedUrl: isSet(object.presignedUrl)
+        ? globalThis.String(object.presignedUrl)
+        : isSet(object.presigned_url)
+        ? globalThis.String(object.presigned_url)
+        : "",
+      expiresAtUnixMs: isSet(object.expiresAtUnixMs)
+        ? BigInt(object.expiresAtUnixMs)
+        : isSet(object.expires_at_unix_ms)
+        ? BigInt(object.expires_at_unix_ms)
+        : 0n,
+    };
+  },
+
+  toJSON(message: GetModerationAssetMediaResponse): unknown {
+    const obj: any = {};
+    if (message.assetId !== "") {
+      obj.assetId = message.assetId;
+    }
+    if (message.mimeType !== "") {
+      obj.mimeType = message.mimeType;
+    }
+    if (message.sizeBytes !== 0n) {
+      obj.sizeBytes = message.sizeBytes.toString();
+    }
+    if (message.presignedUrl !== "") {
+      obj.presignedUrl = message.presignedUrl;
+    }
+    if (message.expiresAtUnixMs !== 0n) {
+      obj.expiresAtUnixMs = message.expiresAtUnixMs.toString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetModerationAssetMediaResponse>, I>>(base?: I): GetModerationAssetMediaResponse {
+    return GetModerationAssetMediaResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetModerationAssetMediaResponse>, I>>(
+    object: I,
+  ): GetModerationAssetMediaResponse {
+    const message = createBaseGetModerationAssetMediaResponse();
+    message.assetId = object.assetId ?? "";
+    message.mimeType = object.mimeType ?? "";
+    message.sizeBytes = (object.sizeBytes !== undefined && object.sizeBytes !== null) ? BigInt(object.sizeBytes) : 0n;
+    message.presignedUrl = object.presignedUrl ?? "";
+    message.expiresAtUnixMs = (object.expiresAtUnixMs !== undefined && object.expiresAtUnixMs !== null)
+      ? BigInt(object.expiresAtUnixMs)
+      : 0n;
+    return message;
+  },
+};
+
 /** BillingExecutionService is the intra-datacenter execution and ledger contract hosted by Go billing-service. */
 export type BillingExecutionServiceService = typeof BillingExecutionServiceService;
 export const BillingExecutionServiceService = {
@@ -25385,6 +26280,16 @@ export const AccountManagementServiceService = {
     responseSerialize: (value: ListTopupsResponse): Buffer => Buffer.from(ListTopupsResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListTopupsResponse => ListTopupsResponse.decode(value),
   },
+  listDeposits: {
+    path: "/maxshot.gateway_internal.v1.AccountManagementService/ListDeposits" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ListDepositsRequest): Buffer => Buffer.from(ListDepositsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListDepositsRequest => ListDepositsRequest.decode(value),
+    responseSerialize: (value: ListDepositsResponse): Buffer =>
+      Buffer.from(ListDepositsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListDepositsResponse => ListDepositsResponse.decode(value),
+  },
   linkWallet: {
     path: "/maxshot.gateway_internal.v1.AccountManagementService/LinkWallet" as const,
     requestStream: false as const,
@@ -25535,6 +26440,7 @@ export interface AccountManagementServiceServer extends UntypedServiceImplementa
   createTopupOrder: handleUnaryCall<CreateTopupOrderRequest, CreateTopupOrderResponse>;
   recordStripePayment: handleUnaryCall<RecordStripePaymentRequest, RecordStripePaymentResponse>;
   listTopups: handleUnaryCall<ListTopupsRequest, ListTopupsResponse>;
+  listDeposits: handleUnaryCall<ListDepositsRequest, ListDepositsResponse>;
   linkWallet: handleUnaryCall<LinkWalletRequest, LinkWalletResponse>;
   getWalletLink: handleUnaryCall<GetWalletLinkRequest, GetWalletLinkResponse>;
   acceptFundedTerm: handleUnaryCall<AcceptFundedTermRequest, AcceptFundedTermResponse>;
@@ -25834,6 +26740,21 @@ export interface AccountManagementServiceClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: ListTopupsResponse) => void,
+  ): ClientUnaryCall;
+  listDeposits(
+    request: ListDepositsRequest,
+    callback: (error: ServiceError | null, response: ListDepositsResponse) => void,
+  ): ClientUnaryCall;
+  listDeposits(
+    request: ListDepositsRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ListDepositsResponse) => void,
+  ): ClientUnaryCall;
+  listDeposits(
+    request: ListDepositsRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ListDepositsResponse) => void,
   ): ClientUnaryCall;
   linkWallet(
     request: LinkWalletRequest,
@@ -26546,12 +27467,25 @@ export const StudioAdminServiceService = {
       Buffer.from(ResolveAppealResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ResolveAppealResponse => ResolveAppealResponse.decode(value),
   },
+  getModerationAssetMedia: {
+    path: "/maxshot.gateway_internal.v1.StudioAdminService/GetModerationAssetMedia" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: GetModerationAssetMediaRequest): Buffer =>
+      Buffer.from(GetModerationAssetMediaRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetModerationAssetMediaRequest => GetModerationAssetMediaRequest.decode(value),
+    responseSerialize: (value: GetModerationAssetMediaResponse): Buffer =>
+      Buffer.from(GetModerationAssetMediaResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetModerationAssetMediaResponse =>
+      GetModerationAssetMediaResponse.decode(value),
+  },
 } as const;
 
 export interface StudioAdminServiceServer extends UntypedServiceImplementation {
   resolveUncertainJob: handleUnaryCall<ResolveUncertainJobRequest, ResolveUncertainJobResponse>;
   moderateMaterial: handleUnaryCall<ModerateMaterialRequest, ModerateMaterialResponse>;
   resolveAppeal: handleUnaryCall<ResolveAppealRequest, ResolveAppealResponse>;
+  getModerationAssetMedia: handleUnaryCall<GetModerationAssetMediaRequest, GetModerationAssetMediaResponse>;
 }
 
 export interface StudioAdminServiceClient extends Client {
@@ -26599,6 +27533,21 @@ export interface StudioAdminServiceClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: ResolveAppealResponse) => void,
+  ): ClientUnaryCall;
+  getModerationAssetMedia(
+    request: GetModerationAssetMediaRequest,
+    callback: (error: ServiceError | null, response: GetModerationAssetMediaResponse) => void,
+  ): ClientUnaryCall;
+  getModerationAssetMedia(
+    request: GetModerationAssetMediaRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: GetModerationAssetMediaResponse) => void,
+  ): ClientUnaryCall;
+  getModerationAssetMedia(
+    request: GetModerationAssetMediaRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: GetModerationAssetMediaResponse) => void,
   ): ClientUnaryCall;
 }
 
