@@ -17,10 +17,16 @@ import {
   type AitCreditGrantServiceServer,
 } from "../../gen/ts/maxshot/contract_grant/v1/contract_grant.js";
 import {
+  AuthorizeAndHoldRequest,
   ClaimDataplaneNonceRequest,
+  ExecutionChannel,
   FreeQuotaBypassReason,
+  PreviewQuoteRequest,
   PreviewQuoteResponse,
+  ResolvePrincipalScopeRequest,
   ResolvePrincipalScopeResponse,
+  SettleRequest,
+  SettlementOutcome,
 } from "../../gen/ts/maxshot/gateway_internal/v1/execution.js";
 import {
   CatalogSnapshot,
@@ -496,4 +502,81 @@ test("Extended 1A-8A contracts encode and decode cleanly in TS", () => {
 test("dataplane nonce RPC uses the shared wire format", () => {
   const wire = ClaimDataplaneNonceRequest.encode({ nonce: "n", signedAtUnixSec: 1n }).finish();
   assert.equal(Buffer.from(wire).toString("hex"), "0a016e1001");
+});
+
+test("S4 media API key handoff and settlement receipt fields round-trip", () => {
+  const scopeBytes = ResolvePrincipalScopeRequest.encode(
+    ResolvePrincipalScopeRequest.fromPartial({
+      internalAccountId: "acct-1",
+      clientRegion: "US",
+      internalApiKeyId: "key-studio-media-1",
+    }),
+  ).finish();
+  const decodedScope = ResolvePrincipalScopeRequest.decode(scopeBytes);
+  assert.equal(decodedScope.internalApiKeyId, "key-studio-media-1");
+
+  const quoteReqBytes = PreviewQuoteRequest.encode(
+    PreviewQuoteRequest.fromPartial({
+      internalAccountId: "acct-1",
+      channel: ExecutionChannel.EXECUTION_CHANNEL_API,
+      modelId: "model-image-1",
+      internalApiKeyId: "key-studio-media-1",
+    }),
+  ).finish();
+  const decodedQuoteReq = PreviewQuoteRequest.decode(quoteReqBytes);
+  assert.equal(decodedQuoteReq.internalApiKeyId, "key-studio-media-1");
+
+  const holdReqBytes = AuthorizeAndHoldRequest.encode(
+    AuthorizeAndHoldRequest.fromPartial({
+      traceId: "trace-1",
+      idempotencyScope: "studio:submit",
+      idempotencyKey: "idem-1",
+      internalAccountId: "acct-1",
+      channel: ExecutionChannel.EXECUTION_CHANNEL_API,
+      modelId: "model-video-1",
+      internalApiKeyId: "key-studio-media-1",
+    }),
+  ).finish();
+  const decodedHoldReq = AuthorizeAndHoldRequest.decode(holdReqBytes);
+  assert.equal(decodedHoldReq.internalApiKeyId, "key-studio-media-1");
+
+  const settleBytes = SettleRequest.encode(
+    SettleRequest.fromPartial({
+      requestId: "req-1",
+      settlementIdempotencyKey: "settle-1",
+      leaseToken: "lease-1",
+      outcome: SettlementOutcome.SETTLEMENT_OUTCOME_PARTIALLY_DELIVERED,
+      customerChargeMode: CustomerChargeMode.CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST,
+      mediaOutputs: [
+        {
+          outputId: "out-1",
+          outputIndex: 0,
+          delivered: true,
+          providerReportedCostUsdDec: "0.042500",
+          providerReceiptId: "gen-output-1",
+        },
+      ],
+      preprocessingComponents: [
+        {
+          componentCode: "ref_image_normalize",
+          quantity: 2n,
+        },
+        {
+          componentCode: "video_frame_extract",
+          quantity: 4n,
+          providerReportedCostUsdDec: "0.005000",
+          receiptId: "prep-frame-extract-1",
+        },
+      ],
+    }),
+  ).finish();
+  const decodedSettle = SettleRequest.decode(settleBytes);
+  assert.equal(decodedSettle.mediaOutputs[0]?.providerReportedCostUsdDec, "0.042500");
+  assert.equal(decodedSettle.mediaOutputs[0]?.providerReceiptId, "gen-output-1");
+  assert.equal(decodedSettle.preprocessingComponents.length, 2);
+  assert.equal(decodedSettle.preprocessingComponents[0]?.componentCode, "ref_image_normalize");
+  assert.equal(decodedSettle.preprocessingComponents[0]?.quantity, 2n);
+  assert.equal(decodedSettle.preprocessingComponents[0]?.providerReportedCostUsdDec, undefined);
+  assert.equal(decodedSettle.preprocessingComponents[1]?.providerReportedCostUsdDec, "0.005000");
+  assert.equal(decodedSettle.preprocessingComponents[1]?.receiptId, "prep-frame-extract-1");
 });

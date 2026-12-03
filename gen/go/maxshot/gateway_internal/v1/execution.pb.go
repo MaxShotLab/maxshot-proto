@@ -1708,8 +1708,11 @@ type ResolvePrincipalScopeRequest struct {
 	ApiKeySha256      string                 `protobuf:"bytes,1,opt,name=api_key_sha256,json=apiKeySha256,proto3" json:"api_key_sha256,omitempty"`
 	InternalAccountId string                 `protobuf:"bytes,2,opt,name=internal_account_id,json=internalAccountId,proto3" json:"internal_account_id,omitempty"`
 	ClientRegion      string                 `protobuf:"bytes,3,opt,name=client_region,json=clientRegion,proto3" json:"client_region,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Trusted gateway-studio passes (internal_account_id, internal_api_key_id) to validate
+	// public media API key ownership, revocation, expiry, and KeyScope without forwarding raw key hash.
+	InternalApiKeyId *string `protobuf:"bytes,4,opt,name=internal_api_key_id,json=internalApiKeyId,proto3,oneof" json:"internal_api_key_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ResolvePrincipalScopeRequest) Reset() {
@@ -1759,6 +1762,13 @@ func (x *ResolvePrincipalScopeRequest) GetInternalAccountId() string {
 func (x *ResolvePrincipalScopeRequest) GetClientRegion() string {
 	if x != nil {
 		return x.ClientRegion
+	}
+	return ""
+}
+
+func (x *ResolvePrincipalScopeRequest) GetInternalApiKeyId() string {
+	if x != nil && x.InternalApiKeyId != nil {
+		return *x.InternalApiKeyId
 	}
 	return ""
 }
@@ -2257,8 +2267,10 @@ type PreviewQuoteRequest struct {
 	// Trusted HTTP principal flows bind the quote to this canonical request fingerprint.
 	RequestBodySha256   string  `protobuf:"bytes,18,opt,name=request_body_sha256,json=requestBodySha256,proto3" json:"request_body_sha256,omitempty"`
 	QuoteIdempotencyKey *string `protobuf:"bytes,19,opt,name=quote_idempotency_key,json=quoteIdempotencyKey,proto3,oneof" json:"quote_idempotency_key,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Trusted gateway-studio passes (internal_account_id, internal_api_key_id) for API-channel media quotes.
+	InternalApiKeyId *string `protobuf:"bytes,20,opt,name=internal_api_key_id,json=internalApiKeyId,proto3,oneof" json:"internal_api_key_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *PreviewQuoteRequest) Reset() {
@@ -2420,6 +2432,13 @@ func (x *PreviewQuoteRequest) GetRequestBodySha256() string {
 func (x *PreviewQuoteRequest) GetQuoteIdempotencyKey() string {
 	if x != nil && x.QuoteIdempotencyKey != nil {
 		return *x.QuoteIdempotencyKey
+	}
+	return ""
+}
+
+func (x *PreviewQuoteRequest) GetInternalApiKeyId() string {
+	if x != nil && x.InternalApiKeyId != nil {
+		return *x.InternalApiKeyId
 	}
 	return ""
 }
@@ -2729,8 +2748,10 @@ type AuthorizeAndHoldRequest struct {
 	RequestHash                string                 `protobuf:"bytes,25,opt,name=request_hash,json=requestHash,proto3" json:"request_hash,omitempty"` // verified against locked quote when quote_id is supplied
 	CustomerChargeModeOverride v1.CustomerChargeMode  `protobuf:"varint,26,opt,name=customer_charge_mode_override,json=customerChargeModeOverride,proto3,enum=maxshot.common.v1.CustomerChargeMode" json:"customer_charge_mode_override,omitempty"`
 	EffectiveChannel           string                 `protobuf:"bytes,27,opt,name=effective_channel,json=effectiveChannel,proto3" json:"effective_channel,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// Trusted gateway-studio passes (internal_account_id, internal_api_key_id) for API-channel media holds.
+	InternalApiKeyId *string `protobuf:"bytes,28,opt,name=internal_api_key_id,json=internalApiKeyId,proto3,oneof" json:"internal_api_key_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AuthorizeAndHoldRequest) Reset() {
@@ -2948,6 +2969,13 @@ func (x *AuthorizeAndHoldRequest) GetCustomerChargeModeOverride() v1.CustomerCha
 func (x *AuthorizeAndHoldRequest) GetEffectiveChannel() string {
 	if x != nil {
 		return x.EffectiveChannel
+	}
+	return ""
+}
+
+func (x *AuthorizeAndHoldRequest) GetInternalApiKeyId() string {
+	if x != nil && x.InternalApiKeyId != nil {
+		return *x.InternalApiKeyId
 	}
 	return ""
 }
@@ -3497,17 +3525,21 @@ func (x *ExtendExecutionLeaseResponse) GetLeaseExpiresAtUnixMs() int64 {
 }
 
 type MediaOutputSettlementItem struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OutputId      string                 `protobuf:"bytes,1,opt,name=output_id,json=outputId,proto3" json:"output_id,omitempty"`
-	OutputIndex   int32                  `protobuf:"varint,2,opt,name=output_index,json=outputIndex,proto3" json:"output_index,omitempty"`
-	Delivered     bool                   `protobuf:"varint,3,opt,name=delivered,proto3" json:"delivered,omitempty"`
-	DurationMs    int64                  `protobuf:"varint,4,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
-	HasAudio      bool                   `protobuf:"varint,5,opt,name=has_audio,json=hasAudio,proto3" json:"has_audio,omitempty"`
-	Width         int32                  `protobuf:"varint,6,opt,name=width,proto3" json:"width,omitempty"`
-	Height        int32                  `protobuf:"varint,7,opt,name=height,proto3" json:"height,omitempty"`
-	FailureCode   string                 `protobuf:"bytes,8,opt,name=failure_code,json=failureCode,proto3" json:"failure_code,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	OutputId    string                 `protobuf:"bytes,1,opt,name=output_id,json=outputId,proto3" json:"output_id,omitempty"`
+	OutputIndex int32                  `protobuf:"varint,2,opt,name=output_index,json=outputIndex,proto3" json:"output_index,omitempty"`
+	Delivered   bool                   `protobuf:"varint,3,opt,name=delivered,proto3" json:"delivered,omitempty"`
+	DurationMs  int64                  `protobuf:"varint,4,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	HasAudio    bool                   `protobuf:"varint,5,opt,name=has_audio,json=hasAudio,proto3" json:"has_audio,omitempty"`
+	Width       int32                  `protobuf:"varint,6,opt,name=width,proto3" json:"width,omitempty"`
+	Height      int32                  `protobuf:"varint,7,opt,name=height,proto3" json:"height,omitempty"`
+	FailureCode string                 `protobuf:"bytes,8,opt,name=failure_code,json=failureCode,proto3" json:"failure_code,omitempty"`
+	// Per-output attributable provider base cost receipt for CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST partial delivery.
+	ProviderReportedCostUsdDec *string `protobuf:"bytes,9,opt,name=provider_reported_cost_usd_dec,json=providerReportedCostUsdDec,proto3,oneof" json:"provider_reported_cost_usd_dec,omitempty"`
+	// Upstream generation/task/item receipt identifier proving per-output attribution.
+	ProviderReceiptId *string `protobuf:"bytes,10,opt,name=provider_receipt_id,json=providerReceiptId,proto3,oneof" json:"provider_receipt_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *MediaOutputSettlementItem) Reset() {
@@ -3596,6 +3628,92 @@ func (x *MediaOutputSettlementItem) GetFailureCode() string {
 	return ""
 }
 
+func (x *MediaOutputSettlementItem) GetProviderReportedCostUsdDec() string {
+	if x != nil && x.ProviderReportedCostUsdDec != nil {
+		return *x.ProviderReportedCostUsdDec
+	}
+	return ""
+}
+
+func (x *MediaOutputSettlementItem) GetProviderReceiptId() string {
+	if x != nil && x.ProviderReceiptId != nil {
+		return *x.ProviderReceiptId
+	}
+	return ""
+}
+
+type PreprocessingComponentSettlement struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Rate-card component code/item identifier (e.g. reference image preprocessing or video frame extraction).
+	ComponentCode string `protobuf:"bytes,1,opt,name=component_code,json=componentCode,proto3" json:"component_code,omitempty"`
+	// Billable completed unit count for this preprocessing component.
+	Quantity int64 `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	// Provider base cost receipt when actual-cost billing applies; omitted when priced from locked formula rate card.
+	ProviderReportedCostUsdDec *string `protobuf:"bytes,3,opt,name=provider_reported_cost_usd_dec,json=providerReportedCostUsdDec,proto3,oneof" json:"provider_reported_cost_usd_dec,omitempty"`
+	// Upstream or local component completion receipt identifier.
+	ReceiptId     *string `protobuf:"bytes,4,opt,name=receipt_id,json=receiptId,proto3,oneof" json:"receipt_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreprocessingComponentSettlement) Reset() {
+	*x = PreprocessingComponentSettlement{}
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreprocessingComponentSettlement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreprocessingComponentSettlement) ProtoMessage() {}
+
+func (x *PreprocessingComponentSettlement) ProtoReflect() protoreflect.Message {
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreprocessingComponentSettlement.ProtoReflect.Descriptor instead.
+func (*PreprocessingComponentSettlement) Descriptor() ([]byte, []int) {
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *PreprocessingComponentSettlement) GetComponentCode() string {
+	if x != nil {
+		return x.ComponentCode
+	}
+	return ""
+}
+
+func (x *PreprocessingComponentSettlement) GetQuantity() int64 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+func (x *PreprocessingComponentSettlement) GetProviderReportedCostUsdDec() string {
+	if x != nil && x.ProviderReportedCostUsdDec != nil {
+		return *x.ProviderReportedCostUsdDec
+	}
+	return ""
+}
+
+func (x *PreprocessingComponentSettlement) GetReceiptId() string {
+	if x != nil && x.ReceiptId != nil {
+		return *x.ReceiptId
+	}
+	return ""
+}
+
 type AttemptCostRecord struct {
 	state                      protoimpl.MessageState `protogen:"open.v1"`
 	AttemptId                  string                 `protobuf:"bytes,1,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
@@ -3620,7 +3738,7 @@ type AttemptCostRecord struct {
 
 func (x *AttemptCostRecord) Reset() {
 	*x = AttemptCostRecord{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[25]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3632,7 +3750,7 @@ func (x *AttemptCostRecord) String() string {
 func (*AttemptCostRecord) ProtoMessage() {}
 
 func (x *AttemptCostRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[25]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3645,7 +3763,7 @@ func (x *AttemptCostRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptCostRecord.ProtoReflect.Descriptor instead.
 func (*AttemptCostRecord) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{25}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AttemptCostRecord) GetAttemptId() string {
@@ -3771,7 +3889,7 @@ type ClaimDataplaneNonceRequest struct {
 
 func (x *ClaimDataplaneNonceRequest) Reset() {
 	*x = ClaimDataplaneNonceRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[26]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3783,7 +3901,7 @@ func (x *ClaimDataplaneNonceRequest) String() string {
 func (*ClaimDataplaneNonceRequest) ProtoMessage() {}
 
 func (x *ClaimDataplaneNonceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[26]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3796,7 +3914,7 @@ func (x *ClaimDataplaneNonceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimDataplaneNonceRequest.ProtoReflect.Descriptor instead.
 func (*ClaimDataplaneNonceRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{26}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ClaimDataplaneNonceRequest) GetNonce() string {
@@ -3823,7 +3941,7 @@ type ClaimDataplaneNonceResponse struct {
 
 func (x *ClaimDataplaneNonceResponse) Reset() {
 	*x = ClaimDataplaneNonceResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[27]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3835,7 +3953,7 @@ func (x *ClaimDataplaneNonceResponse) String() string {
 func (*ClaimDataplaneNonceResponse) ProtoMessage() {}
 
 func (x *ClaimDataplaneNonceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[27]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3848,7 +3966,7 @@ func (x *ClaimDataplaneNonceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimDataplaneNonceResponse.ProtoReflect.Descriptor instead.
 func (*ClaimDataplaneNonceResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{27}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ClaimDataplaneNonceResponse) GetClaimed() bool {
@@ -3876,14 +3994,16 @@ type SettleRequest struct {
 	CustomerChargeMode                     v1.CustomerChargeMode        `protobuf:"varint,14,opt,name=customer_charge_mode,json=customerChargeMode,proto3,enum=maxshot.common.v1.CustomerChargeMode" json:"customer_charge_mode,omitempty"`
 	ProviderReportedCustomerBaseCostUsdDec string                       `protobuf:"bytes,15,opt,name=provider_reported_customer_base_cost_usd_dec,json=providerReportedCustomerBaseCostUsdDec,proto3" json:"provider_reported_customer_base_cost_usd_dec,omitempty"` // base cost when CUSTOMER_CHARGE_MODE_PROVIDER_ACTUAL_COST applies
 	// Only bounded, non-streaming responses eligible for retention. Persist with final result or leave absent.
-	HttpResponse  *IdempotentHttpResponse `protobuf:"bytes,16,opt,name=http_response,json=httpResponse,proto3" json:"http_response,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	HttpResponse *IdempotentHttpResponse `protobuf:"bytes,16,opt,name=http_response,json=httpResponse,proto3" json:"http_response,omitempty"`
+	// Completed independent preprocessing components settled alongside or without final media outputs.
+	PreprocessingComponents []*PreprocessingComponentSettlement `protobuf:"bytes,17,rep,name=preprocessing_components,json=preprocessingComponents,proto3" json:"preprocessing_components,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *SettleRequest) Reset() {
 	*x = SettleRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[28]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3895,7 +4015,7 @@ func (x *SettleRequest) String() string {
 func (*SettleRequest) ProtoMessage() {}
 
 func (x *SettleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[28]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3908,7 +4028,7 @@ func (x *SettleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleRequest.ProtoReflect.Descriptor instead.
 func (*SettleRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{28}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SettleRequest) GetRequestId() string {
@@ -4023,6 +4143,13 @@ func (x *SettleRequest) GetHttpResponse() *IdempotentHttpResponse {
 	return nil
 }
 
+func (x *SettleRequest) GetPreprocessingComponents() []*PreprocessingComponentSettlement {
+	if x != nil {
+		return x.PreprocessingComponents
+	}
+	return nil
+}
+
 type SettleResponse struct {
 	state                            protoimpl.MessageState  `protogen:"open.v1"`
 	Settled                          bool                    `protobuf:"varint,1,opt,name=settled,proto3" json:"settled,omitempty"`
@@ -4050,7 +4177,7 @@ type SettleResponse struct {
 
 func (x *SettleResponse) Reset() {
 	*x = SettleResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[29]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4062,7 +4189,7 @@ func (x *SettleResponse) String() string {
 func (*SettleResponse) ProtoMessage() {}
 
 func (x *SettleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[29]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4075,7 +4202,7 @@ func (x *SettleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleResponse.ProtoReflect.Descriptor instead.
 func (*SettleResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{29}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SettleResponse) GetSettled() bool {
@@ -4203,7 +4330,7 @@ type MarkUncertainRequest struct {
 
 func (x *MarkUncertainRequest) Reset() {
 	*x = MarkUncertainRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[30]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4215,7 +4342,7 @@ func (x *MarkUncertainRequest) String() string {
 func (*MarkUncertainRequest) ProtoMessage() {}
 
 func (x *MarkUncertainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[30]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4228,7 +4355,7 @@ func (x *MarkUncertainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkUncertainRequest.ProtoReflect.Descriptor instead.
 func (*MarkUncertainRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{30}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *MarkUncertainRequest) GetRequestId() string {
@@ -4276,7 +4403,7 @@ type MarkUncertainResponse struct {
 
 func (x *MarkUncertainResponse) Reset() {
 	*x = MarkUncertainResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[31]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4288,7 +4415,7 @@ func (x *MarkUncertainResponse) String() string {
 func (*MarkUncertainResponse) ProtoMessage() {}
 
 func (x *MarkUncertainResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[31]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4301,7 +4428,7 @@ func (x *MarkUncertainResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkUncertainResponse.ProtoReflect.Descriptor instead.
 func (*MarkUncertainResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{31}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *MarkUncertainResponse) GetMarked() bool {
@@ -4342,7 +4469,7 @@ type ResolveUncertainRequest struct {
 
 func (x *ResolveUncertainRequest) Reset() {
 	*x = ResolveUncertainRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[32]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4354,7 +4481,7 @@ func (x *ResolveUncertainRequest) String() string {
 func (*ResolveUncertainRequest) ProtoMessage() {}
 
 func (x *ResolveUncertainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[32]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4367,7 +4494,7 @@ func (x *ResolveUncertainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveUncertainRequest.ProtoReflect.Descriptor instead.
 func (*ResolveUncertainRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{32}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ResolveUncertainRequest) GetRequestId() string {
@@ -4485,7 +4612,7 @@ type ResolveUncertainResponse struct {
 
 func (x *ResolveUncertainResponse) Reset() {
 	*x = ResolveUncertainResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[33]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4497,7 +4624,7 @@ func (x *ResolveUncertainResponse) String() string {
 func (*ResolveUncertainResponse) ProtoMessage() {}
 
 func (x *ResolveUncertainResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[33]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4510,7 +4637,7 @@ func (x *ResolveUncertainResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveUncertainResponse.ProtoReflect.Descriptor instead.
 func (*ResolveUncertainResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{33}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ResolveUncertainResponse) GetResolved() bool {
@@ -4539,7 +4666,7 @@ type IdempotentHttpResponse struct {
 
 func (x *IdempotentHttpResponse) Reset() {
 	*x = IdempotentHttpResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[34]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4551,7 +4678,7 @@ func (x *IdempotentHttpResponse) String() string {
 func (*IdempotentHttpResponse) ProtoMessage() {}
 
 func (x *IdempotentHttpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[34]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4564,7 +4691,7 @@ func (x *IdempotentHttpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IdempotentHttpResponse.ProtoReflect.Descriptor instead.
 func (*IdempotentHttpResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{34}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *IdempotentHttpResponse) GetStatusCode() int32 {
@@ -4600,7 +4727,7 @@ type RecordAttemptObservationRequest struct {
 
 func (x *RecordAttemptObservationRequest) Reset() {
 	*x = RecordAttemptObservationRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[35]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4612,7 +4739,7 @@ func (x *RecordAttemptObservationRequest) String() string {
 func (*RecordAttemptObservationRequest) ProtoMessage() {}
 
 func (x *RecordAttemptObservationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[35]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4625,7 +4752,7 @@ func (x *RecordAttemptObservationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordAttemptObservationRequest.ProtoReflect.Descriptor instead.
 func (*RecordAttemptObservationRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{35}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RecordAttemptObservationRequest) GetRequestId() string {
@@ -4666,7 +4793,7 @@ type RecordAttemptObservationResponse struct {
 
 func (x *RecordAttemptObservationResponse) Reset() {
 	*x = RecordAttemptObservationResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[36]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4678,7 +4805,7 @@ func (x *RecordAttemptObservationResponse) String() string {
 func (*RecordAttemptObservationResponse) ProtoMessage() {}
 
 func (x *RecordAttemptObservationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[36]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4691,7 +4818,7 @@ func (x *RecordAttemptObservationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordAttemptObservationResponse.ProtoReflect.Descriptor instead.
 func (*RecordAttemptObservationResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{36}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RecordAttemptObservationResponse) GetRecorded() bool {
@@ -4717,7 +4844,7 @@ type ClaimExecutionRecoveryRequest struct {
 
 func (x *ClaimExecutionRecoveryRequest) Reset() {
 	*x = ClaimExecutionRecoveryRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[37]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4729,7 +4856,7 @@ func (x *ClaimExecutionRecoveryRequest) String() string {
 func (*ClaimExecutionRecoveryRequest) ProtoMessage() {}
 
 func (x *ClaimExecutionRecoveryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[37]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4742,7 +4869,7 @@ func (x *ClaimExecutionRecoveryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimExecutionRecoveryRequest.ProtoReflect.Descriptor instead.
 func (*ClaimExecutionRecoveryRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{37}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ClaimExecutionRecoveryRequest) GetLimit() uint32 {
@@ -4770,7 +4897,7 @@ type ExecutionRecoveryClaim struct {
 
 func (x *ExecutionRecoveryClaim) Reset() {
 	*x = ExecutionRecoveryClaim{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[38]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4782,7 +4909,7 @@ func (x *ExecutionRecoveryClaim) String() string {
 func (*ExecutionRecoveryClaim) ProtoMessage() {}
 
 func (x *ExecutionRecoveryClaim) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[38]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4795,7 +4922,7 @@ func (x *ExecutionRecoveryClaim) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutionRecoveryClaim.ProtoReflect.Descriptor instead.
 func (*ExecutionRecoveryClaim) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{38}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ExecutionRecoveryClaim) GetRequestId() string {
@@ -4877,7 +5004,7 @@ type ClaimExecutionRecoveryResponse struct {
 
 func (x *ClaimExecutionRecoveryResponse) Reset() {
 	*x = ClaimExecutionRecoveryResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[39]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4889,7 +5016,7 @@ func (x *ClaimExecutionRecoveryResponse) String() string {
 func (*ClaimExecutionRecoveryResponse) ProtoMessage() {}
 
 func (x *ClaimExecutionRecoveryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[39]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4902,7 +5029,7 @@ func (x *ClaimExecutionRecoveryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimExecutionRecoveryResponse.ProtoReflect.Descriptor instead.
 func (*ClaimExecutionRecoveryResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{39}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ClaimExecutionRecoveryResponse) GetClaims() []*ExecutionRecoveryClaim {
@@ -4920,7 +5047,7 @@ type GetBillingCatalogStateRequest struct {
 
 func (x *GetBillingCatalogStateRequest) Reset() {
 	*x = GetBillingCatalogStateRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[40]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4932,7 +5059,7 @@ func (x *GetBillingCatalogStateRequest) String() string {
 func (*GetBillingCatalogStateRequest) ProtoMessage() {}
 
 func (x *GetBillingCatalogStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[40]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4945,7 +5072,7 @@ func (x *GetBillingCatalogStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBillingCatalogStateRequest.ProtoReflect.Descriptor instead.
 func (*GetBillingCatalogStateRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{40}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{41}
 }
 
 type GetBillingCatalogStateResponse struct {
@@ -4960,7 +5087,7 @@ type GetBillingCatalogStateResponse struct {
 
 func (x *GetBillingCatalogStateResponse) Reset() {
 	*x = GetBillingCatalogStateResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[41]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4972,7 +5099,7 @@ func (x *GetBillingCatalogStateResponse) String() string {
 func (*GetBillingCatalogStateResponse) ProtoMessage() {}
 
 func (x *GetBillingCatalogStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[41]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4985,7 +5112,7 @@ func (x *GetBillingCatalogStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBillingCatalogStateResponse.ProtoReflect.Descriptor instead.
 func (*GetBillingCatalogStateResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{41}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GetBillingCatalogStateResponse) GetActiveCatalogVersion() string {
@@ -5025,7 +5152,7 @@ type RegisterAccountRequest struct {
 
 func (x *RegisterAccountRequest) Reset() {
 	*x = RegisterAccountRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[42]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5037,7 +5164,7 @@ func (x *RegisterAccountRequest) String() string {
 func (*RegisterAccountRequest) ProtoMessage() {}
 
 func (x *RegisterAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[42]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5050,7 +5177,7 @@ func (x *RegisterAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterAccountRequest.ProtoReflect.Descriptor instead.
 func (*RegisterAccountRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{42}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *RegisterAccountRequest) GetRegistrationId() string {
@@ -5069,7 +5196,7 @@ type RegisterAccountResponse struct {
 
 func (x *RegisterAccountResponse) Reset() {
 	*x = RegisterAccountResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[43]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5081,7 +5208,7 @@ func (x *RegisterAccountResponse) String() string {
 func (*RegisterAccountResponse) ProtoMessage() {}
 
 func (x *RegisterAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[43]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5094,7 +5221,7 @@ func (x *RegisterAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterAccountResponse.ProtoReflect.Descriptor instead.
 func (*RegisterAccountResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{43}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *RegisterAccountResponse) GetAccountId() string {
@@ -5124,7 +5251,7 @@ type ApiKeyPolicy struct {
 
 func (x *ApiKeyPolicy) Reset() {
 	*x = ApiKeyPolicy{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[44]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5136,7 +5263,7 @@ func (x *ApiKeyPolicy) String() string {
 func (*ApiKeyPolicy) ProtoMessage() {}
 
 func (x *ApiKeyPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[44]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5149,7 +5276,7 @@ func (x *ApiKeyPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiKeyPolicy.ProtoReflect.Descriptor instead.
 func (*ApiKeyPolicy) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{44}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ApiKeyPolicy) GetFundingStrategy() v1.KeyFundingStrategy {
@@ -5250,7 +5377,7 @@ type ManagedApiKey struct {
 
 func (x *ManagedApiKey) Reset() {
 	*x = ManagedApiKey{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[45]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5262,7 +5389,7 @@ func (x *ManagedApiKey) String() string {
 func (*ManagedApiKey) ProtoMessage() {}
 
 func (x *ManagedApiKey) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[45]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5275,7 +5402,7 @@ func (x *ManagedApiKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ManagedApiKey.ProtoReflect.Descriptor instead.
 func (*ManagedApiKey) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{45}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ManagedApiKey) GetApiKeyId() string {
@@ -5332,7 +5459,7 @@ type CreateApiKeyRequest struct {
 
 func (x *CreateApiKeyRequest) Reset() {
 	*x = CreateApiKeyRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[46]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5344,7 +5471,7 @@ func (x *CreateApiKeyRequest) String() string {
 func (*CreateApiKeyRequest) ProtoMessage() {}
 
 func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[46]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5357,7 +5484,7 @@ func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{46}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *CreateApiKeyRequest) GetAccountId() string {
@@ -5398,7 +5525,7 @@ type CreateApiKeyResponse struct {
 
 func (x *CreateApiKeyResponse) Reset() {
 	*x = CreateApiKeyResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[47]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5410,7 +5537,7 @@ func (x *CreateApiKeyResponse) String() string {
 func (*CreateApiKeyResponse) ProtoMessage() {}
 
 func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[47]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5423,7 +5550,7 @@ func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{47}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *CreateApiKeyResponse) GetKey() *ManagedApiKey {
@@ -5455,7 +5582,7 @@ type UpdateApiKeyRequest struct {
 
 func (x *UpdateApiKeyRequest) Reset() {
 	*x = UpdateApiKeyRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[48]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5467,7 +5594,7 @@ func (x *UpdateApiKeyRequest) String() string {
 func (*UpdateApiKeyRequest) ProtoMessage() {}
 
 func (x *UpdateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[48]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5480,7 +5607,7 @@ func (x *UpdateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{48}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *UpdateApiKeyRequest) GetAccountId() string {
@@ -5534,7 +5661,7 @@ type UpdateApiKeyResponse struct {
 
 func (x *UpdateApiKeyResponse) Reset() {
 	*x = UpdateApiKeyResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[49]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5546,7 +5673,7 @@ func (x *UpdateApiKeyResponse) String() string {
 func (*UpdateApiKeyResponse) ProtoMessage() {}
 
 func (x *UpdateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[49]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5559,7 +5686,7 @@ func (x *UpdateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*UpdateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{49}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *UpdateApiKeyResponse) GetKey() *ManagedApiKey {
@@ -5580,7 +5707,7 @@ type RevokeApiKeyRequest struct {
 
 func (x *RevokeApiKeyRequest) Reset() {
 	*x = RevokeApiKeyRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[50]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5592,7 +5719,7 @@ func (x *RevokeApiKeyRequest) String() string {
 func (*RevokeApiKeyRequest) ProtoMessage() {}
 
 func (x *RevokeApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[50]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5605,7 +5732,7 @@ func (x *RevokeApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*RevokeApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{50}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *RevokeApiKeyRequest) GetAccountId() string {
@@ -5638,7 +5765,7 @@ type RevokeApiKeyResponse struct {
 
 func (x *RevokeApiKeyResponse) Reset() {
 	*x = RevokeApiKeyResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[51]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5650,7 +5777,7 @@ func (x *RevokeApiKeyResponse) String() string {
 func (*RevokeApiKeyResponse) ProtoMessage() {}
 
 func (x *RevokeApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[51]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5663,7 +5790,7 @@ func (x *RevokeApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*RevokeApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{51}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *RevokeApiKeyResponse) GetKey() *ManagedApiKey {
@@ -5683,7 +5810,7 @@ type ListApiKeysRequest struct {
 
 func (x *ListApiKeysRequest) Reset() {
 	*x = ListApiKeysRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[52]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5695,7 +5822,7 @@ func (x *ListApiKeysRequest) String() string {
 func (*ListApiKeysRequest) ProtoMessage() {}
 
 func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[52]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5708,7 +5835,7 @@ func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListApiKeysRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{52}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ListApiKeysRequest) GetAccountId() string {
@@ -5735,7 +5862,7 @@ type ListApiKeysResponse struct {
 
 func (x *ListApiKeysResponse) Reset() {
 	*x = ListApiKeysResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[53]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5747,7 +5874,7 @@ func (x *ListApiKeysResponse) String() string {
 func (*ListApiKeysResponse) ProtoMessage() {}
 
 func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[53]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5760,7 +5887,7 @@ func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListApiKeysResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{53}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ListApiKeysResponse) GetKeys() []*ManagedApiKey {
@@ -5789,7 +5916,7 @@ type AccountFundingSettings struct {
 
 func (x *AccountFundingSettings) Reset() {
 	*x = AccountFundingSettings{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[54]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5801,7 +5928,7 @@ func (x *AccountFundingSettings) String() string {
 func (*AccountFundingSettings) ProtoMessage() {}
 
 func (x *AccountFundingSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[54]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5814,7 +5941,7 @@ func (x *AccountFundingSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountFundingSettings.ProtoReflect.Descriptor instead.
 func (*AccountFundingSettings) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{54}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *AccountFundingSettings) GetWebDollarRelayEnabled() bool {
@@ -5854,7 +5981,7 @@ type GetAccountFundingRequest struct {
 
 func (x *GetAccountFundingRequest) Reset() {
 	*x = GetAccountFundingRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[55]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5866,7 +5993,7 @@ func (x *GetAccountFundingRequest) String() string {
 func (*GetAccountFundingRequest) ProtoMessage() {}
 
 func (x *GetAccountFundingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[55]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5879,7 +6006,7 @@ func (x *GetAccountFundingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountFundingRequest.ProtoReflect.Descriptor instead.
 func (*GetAccountFundingRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{55}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetAccountFundingRequest) GetAccountId() string {
@@ -5903,7 +6030,7 @@ type GetAccountFundingResponse struct {
 
 func (x *GetAccountFundingResponse) Reset() {
 	*x = GetAccountFundingResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[56]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5915,7 +6042,7 @@ func (x *GetAccountFundingResponse) String() string {
 func (*GetAccountFundingResponse) ProtoMessage() {}
 
 func (x *GetAccountFundingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[56]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5928,7 +6055,7 @@ func (x *GetAccountFundingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountFundingResponse.ProtoReflect.Descriptor instead.
 func (*GetAccountFundingResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{56}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetAccountFundingResponse) GetSettings() *AccountFundingSettings {
@@ -5985,7 +6112,7 @@ type UpdateAccountSettingsRequest struct {
 
 func (x *UpdateAccountSettingsRequest) Reset() {
 	*x = UpdateAccountSettingsRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[57]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5997,7 +6124,7 @@ func (x *UpdateAccountSettingsRequest) String() string {
 func (*UpdateAccountSettingsRequest) ProtoMessage() {}
 
 func (x *UpdateAccountSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[57]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6010,7 +6137,7 @@ func (x *UpdateAccountSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAccountSettingsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAccountSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{57}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *UpdateAccountSettingsRequest) GetAccountId() string {
@@ -6050,7 +6177,7 @@ type UpdateAccountSettingsResponse struct {
 
 func (x *UpdateAccountSettingsResponse) Reset() {
 	*x = UpdateAccountSettingsResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[58]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6062,7 +6189,7 @@ func (x *UpdateAccountSettingsResponse) String() string {
 func (*UpdateAccountSettingsResponse) ProtoMessage() {}
 
 func (x *UpdateAccountSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[58]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6075,7 +6202,7 @@ func (x *UpdateAccountSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAccountSettingsResponse.ProtoReflect.Descriptor instead.
 func (*UpdateAccountSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{58}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *UpdateAccountSettingsResponse) GetSettings() *AccountFundingSettings {
@@ -6101,7 +6228,7 @@ type SubscriptionPlanVersion struct {
 
 func (x *SubscriptionPlanVersion) Reset() {
 	*x = SubscriptionPlanVersion{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[59]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6113,7 +6240,7 @@ func (x *SubscriptionPlanVersion) String() string {
 func (*SubscriptionPlanVersion) ProtoMessage() {}
 
 func (x *SubscriptionPlanVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[59]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6126,7 +6253,7 @@ func (x *SubscriptionPlanVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubscriptionPlanVersion.ProtoReflect.Descriptor instead.
 func (*SubscriptionPlanVersion) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{59}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *SubscriptionPlanVersion) GetPlanId() string {
@@ -6197,7 +6324,7 @@ type AccountSubscription struct {
 
 func (x *AccountSubscription) Reset() {
 	*x = AccountSubscription{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[60]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6209,7 +6336,7 @@ func (x *AccountSubscription) String() string {
 func (*AccountSubscription) ProtoMessage() {}
 
 func (x *AccountSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[60]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6222,7 +6349,7 @@ func (x *AccountSubscription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountSubscription.ProtoReflect.Descriptor instead.
 func (*AccountSubscription) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{60}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *AccountSubscription) GetSubscriptionId() string {
@@ -6320,7 +6447,7 @@ type SubscriptionInvoice struct {
 
 func (x *SubscriptionInvoice) Reset() {
 	*x = SubscriptionInvoice{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[61]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6332,7 +6459,7 @@ func (x *SubscriptionInvoice) String() string {
 func (*SubscriptionInvoice) ProtoMessage() {}
 
 func (x *SubscriptionInvoice) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[61]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6345,7 +6472,7 @@ func (x *SubscriptionInvoice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubscriptionInvoice.ProtoReflect.Descriptor instead.
 func (*SubscriptionInvoice) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{61}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *SubscriptionInvoice) GetInvoiceId() string {
@@ -6426,7 +6553,7 @@ type ListSubscriptionPlansRequest struct {
 
 func (x *ListSubscriptionPlansRequest) Reset() {
 	*x = ListSubscriptionPlansRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[62]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6438,7 +6565,7 @@ func (x *ListSubscriptionPlansRequest) String() string {
 func (*ListSubscriptionPlansRequest) ProtoMessage() {}
 
 func (x *ListSubscriptionPlansRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[62]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6451,7 +6578,7 @@ func (x *ListSubscriptionPlansRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSubscriptionPlansRequest.ProtoReflect.Descriptor instead.
 func (*ListSubscriptionPlansRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{62}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{63}
 }
 
 type ListSubscriptionPlansResponse struct {
@@ -6463,7 +6590,7 @@ type ListSubscriptionPlansResponse struct {
 
 func (x *ListSubscriptionPlansResponse) Reset() {
 	*x = ListSubscriptionPlansResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[63]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6475,7 +6602,7 @@ func (x *ListSubscriptionPlansResponse) String() string {
 func (*ListSubscriptionPlansResponse) ProtoMessage() {}
 
 func (x *ListSubscriptionPlansResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[63]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6488,7 +6615,7 @@ func (x *ListSubscriptionPlansResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSubscriptionPlansResponse.ProtoReflect.Descriptor instead.
 func (*ListSubscriptionPlansResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{63}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListSubscriptionPlansResponse) GetPlans() []*SubscriptionPlanVersion {
@@ -6507,7 +6634,7 @@ type GetSubscriptionRequest struct {
 
 func (x *GetSubscriptionRequest) Reset() {
 	*x = GetSubscriptionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[64]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6519,7 +6646,7 @@ func (x *GetSubscriptionRequest) String() string {
 func (*GetSubscriptionRequest) ProtoMessage() {}
 
 func (x *GetSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[64]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6532,7 +6659,7 @@ func (x *GetSubscriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*GetSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{64}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *GetSubscriptionRequest) GetAccountId() string {
@@ -6551,7 +6678,7 @@ type GetSubscriptionResponse struct {
 
 func (x *GetSubscriptionResponse) Reset() {
 	*x = GetSubscriptionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[65]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6563,7 +6690,7 @@ func (x *GetSubscriptionResponse) String() string {
 func (*GetSubscriptionResponse) ProtoMessage() {}
 
 func (x *GetSubscriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[65]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6576,7 +6703,7 @@ func (x *GetSubscriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSubscriptionResponse.ProtoReflect.Descriptor instead.
 func (*GetSubscriptionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{65}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GetSubscriptionResponse) GetSubscription() *AccountSubscription {
@@ -6597,7 +6724,7 @@ type PurchaseSubscriptionRequest struct {
 
 func (x *PurchaseSubscriptionRequest) Reset() {
 	*x = PurchaseSubscriptionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[66]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6609,7 +6736,7 @@ func (x *PurchaseSubscriptionRequest) String() string {
 func (*PurchaseSubscriptionRequest) ProtoMessage() {}
 
 func (x *PurchaseSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[66]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6622,7 +6749,7 @@ func (x *PurchaseSubscriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurchaseSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*PurchaseSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{66}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *PurchaseSubscriptionRequest) GetAccountId() string {
@@ -6656,7 +6783,7 @@ type PurchaseSubscriptionResponse struct {
 
 func (x *PurchaseSubscriptionResponse) Reset() {
 	*x = PurchaseSubscriptionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[67]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6668,7 +6795,7 @@ func (x *PurchaseSubscriptionResponse) String() string {
 func (*PurchaseSubscriptionResponse) ProtoMessage() {}
 
 func (x *PurchaseSubscriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[67]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6681,7 +6808,7 @@ func (x *PurchaseSubscriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurchaseSubscriptionResponse.ProtoReflect.Descriptor instead.
 func (*PurchaseSubscriptionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{67}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *PurchaseSubscriptionResponse) GetSubscription() *AccountSubscription {
@@ -6709,7 +6836,7 @@ type RenewSubscriptionRequest struct {
 
 func (x *RenewSubscriptionRequest) Reset() {
 	*x = RenewSubscriptionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[68]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6721,7 +6848,7 @@ func (x *RenewSubscriptionRequest) String() string {
 func (*RenewSubscriptionRequest) ProtoMessage() {}
 
 func (x *RenewSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[68]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6734,7 +6861,7 @@ func (x *RenewSubscriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*RenewSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{68}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *RenewSubscriptionRequest) GetAccountId() string {
@@ -6768,7 +6895,7 @@ type RenewSubscriptionResponse struct {
 
 func (x *RenewSubscriptionResponse) Reset() {
 	*x = RenewSubscriptionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[69]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6780,7 +6907,7 @@ func (x *RenewSubscriptionResponse) String() string {
 func (*RenewSubscriptionResponse) ProtoMessage() {}
 
 func (x *RenewSubscriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[69]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6793,7 +6920,7 @@ func (x *RenewSubscriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewSubscriptionResponse.ProtoReflect.Descriptor instead.
 func (*RenewSubscriptionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{69}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *RenewSubscriptionResponse) GetSubscription() *AccountSubscription {
@@ -6821,7 +6948,7 @@ type CancelSubscriptionRequest struct {
 
 func (x *CancelSubscriptionRequest) Reset() {
 	*x = CancelSubscriptionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[70]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6833,7 +6960,7 @@ func (x *CancelSubscriptionRequest) String() string {
 func (*CancelSubscriptionRequest) ProtoMessage() {}
 
 func (x *CancelSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[70]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6846,7 +6973,7 @@ func (x *CancelSubscriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*CancelSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{70}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *CancelSubscriptionRequest) GetAccountId() string {
@@ -6879,7 +7006,7 @@ type CancelSubscriptionResponse struct {
 
 func (x *CancelSubscriptionResponse) Reset() {
 	*x = CancelSubscriptionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[71]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6891,7 +7018,7 @@ func (x *CancelSubscriptionResponse) String() string {
 func (*CancelSubscriptionResponse) ProtoMessage() {}
 
 func (x *CancelSubscriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[71]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6904,7 +7031,7 @@ func (x *CancelSubscriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelSubscriptionResponse.ProtoReflect.Descriptor instead.
 func (*CancelSubscriptionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{71}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *CancelSubscriptionResponse) GetSubscription() *AccountSubscription {
@@ -6925,7 +7052,7 @@ type SchedulePlanChangeRequest struct {
 
 func (x *SchedulePlanChangeRequest) Reset() {
 	*x = SchedulePlanChangeRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[72]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6937,7 +7064,7 @@ func (x *SchedulePlanChangeRequest) String() string {
 func (*SchedulePlanChangeRequest) ProtoMessage() {}
 
 func (x *SchedulePlanChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[72]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6950,7 +7077,7 @@ func (x *SchedulePlanChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchedulePlanChangeRequest.ProtoReflect.Descriptor instead.
 func (*SchedulePlanChangeRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{72}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *SchedulePlanChangeRequest) GetAccountId() string {
@@ -6983,7 +7110,7 @@ type SchedulePlanChangeResponse struct {
 
 func (x *SchedulePlanChangeResponse) Reset() {
 	*x = SchedulePlanChangeResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[73]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6995,7 +7122,7 @@ func (x *SchedulePlanChangeResponse) String() string {
 func (*SchedulePlanChangeResponse) ProtoMessage() {}
 
 func (x *SchedulePlanChangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[73]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7008,7 +7135,7 @@ func (x *SchedulePlanChangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchedulePlanChangeResponse.ProtoReflect.Descriptor instead.
 func (*SchedulePlanChangeResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{73}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *SchedulePlanChangeResponse) GetSubscription() *AccountSubscription {
@@ -7028,7 +7155,7 @@ type ListInvoicesRequest struct {
 
 func (x *ListInvoicesRequest) Reset() {
 	*x = ListInvoicesRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[74]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7040,7 +7167,7 @@ func (x *ListInvoicesRequest) String() string {
 func (*ListInvoicesRequest) ProtoMessage() {}
 
 func (x *ListInvoicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[74]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7053,7 +7180,7 @@ func (x *ListInvoicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInvoicesRequest.ProtoReflect.Descriptor instead.
 func (*ListInvoicesRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{74}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListInvoicesRequest) GetAccountId() string {
@@ -7080,7 +7207,7 @@ type ListInvoicesResponse struct {
 
 func (x *ListInvoicesResponse) Reset() {
 	*x = ListInvoicesResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[75]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7092,7 +7219,7 @@ func (x *ListInvoicesResponse) String() string {
 func (*ListInvoicesResponse) ProtoMessage() {}
 
 func (x *ListInvoicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[75]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7105,7 +7232,7 @@ func (x *ListInvoicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInvoicesResponse.ProtoReflect.Descriptor instead.
 func (*ListInvoicesResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{75}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListInvoicesResponse) GetInvoices() []*SubscriptionInvoice {
@@ -7132,7 +7259,7 @@ type GetInvoiceRequest struct {
 
 func (x *GetInvoiceRequest) Reset() {
 	*x = GetInvoiceRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[76]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7144,7 +7271,7 @@ func (x *GetInvoiceRequest) String() string {
 func (*GetInvoiceRequest) ProtoMessage() {}
 
 func (x *GetInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[76]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7157,7 +7284,7 @@ func (x *GetInvoiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInvoiceRequest.ProtoReflect.Descriptor instead.
 func (*GetInvoiceRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{76}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GetInvoiceRequest) GetAccountId() string {
@@ -7183,7 +7310,7 @@ type GetInvoiceResponse struct {
 
 func (x *GetInvoiceResponse) Reset() {
 	*x = GetInvoiceResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[77]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7195,7 +7322,7 @@ func (x *GetInvoiceResponse) String() string {
 func (*GetInvoiceResponse) ProtoMessage() {}
 
 func (x *GetInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[77]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7208,7 +7335,7 @@ func (x *GetInvoiceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInvoiceResponse.ProtoReflect.Descriptor instead.
 func (*GetInvoiceResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{77}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *GetInvoiceResponse) GetInvoice() *SubscriptionInvoice {
@@ -7228,7 +7355,7 @@ type GetDepositAddressRequest struct {
 
 func (x *GetDepositAddressRequest) Reset() {
 	*x = GetDepositAddressRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[78]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7240,7 +7367,7 @@ func (x *GetDepositAddressRequest) String() string {
 func (*GetDepositAddressRequest) ProtoMessage() {}
 
 func (x *GetDepositAddressRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[78]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7253,7 +7380,7 @@ func (x *GetDepositAddressRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDepositAddressRequest.ProtoReflect.Descriptor instead.
 func (*GetDepositAddressRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{78}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *GetDepositAddressRequest) GetAccountId() string {
@@ -7280,7 +7407,7 @@ type GetDepositAddressResponse struct {
 
 func (x *GetDepositAddressResponse) Reset() {
 	*x = GetDepositAddressResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[79]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7292,7 +7419,7 @@ func (x *GetDepositAddressResponse) String() string {
 func (*GetDepositAddressResponse) ProtoMessage() {}
 
 func (x *GetDepositAddressResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[79]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7305,7 +7432,7 @@ func (x *GetDepositAddressResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDepositAddressResponse.ProtoReflect.Descriptor instead.
 func (*GetDepositAddressResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{79}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *GetDepositAddressResponse) GetChainId() string {
@@ -7338,7 +7465,7 @@ type TopupOrder struct {
 
 func (x *TopupOrder) Reset() {
 	*x = TopupOrder{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[80]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7350,7 +7477,7 @@ func (x *TopupOrder) String() string {
 func (*TopupOrder) ProtoMessage() {}
 
 func (x *TopupOrder) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[80]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7363,7 +7490,7 @@ func (x *TopupOrder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TopupOrder.ProtoReflect.Descriptor instead.
 func (*TopupOrder) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{80}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *TopupOrder) GetOrderId() string {
@@ -7438,7 +7565,7 @@ type CreateTopupOrderRequest struct {
 
 func (x *CreateTopupOrderRequest) Reset() {
 	*x = CreateTopupOrderRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[81]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7450,7 +7577,7 @@ func (x *CreateTopupOrderRequest) String() string {
 func (*CreateTopupOrderRequest) ProtoMessage() {}
 
 func (x *CreateTopupOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[81]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7463,7 +7590,7 @@ func (x *CreateTopupOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTopupOrderRequest.ProtoReflect.Descriptor instead.
 func (*CreateTopupOrderRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{81}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *CreateTopupOrderRequest) GetAccountId() string {
@@ -7531,7 +7658,7 @@ type CreateTopupOrderResponse struct {
 
 func (x *CreateTopupOrderResponse) Reset() {
 	*x = CreateTopupOrderResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[82]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7543,7 +7670,7 @@ func (x *CreateTopupOrderResponse) String() string {
 func (*CreateTopupOrderResponse) ProtoMessage() {}
 
 func (x *CreateTopupOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[82]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7556,7 +7683,7 @@ func (x *CreateTopupOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTopupOrderResponse.ProtoReflect.Descriptor instead.
 func (*CreateTopupOrderResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{82}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *CreateTopupOrderResponse) GetOrder() *TopupOrder {
@@ -7580,7 +7707,7 @@ type RecordStripePaymentRequest struct {
 
 func (x *RecordStripePaymentRequest) Reset() {
 	*x = RecordStripePaymentRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[83]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7592,7 +7719,7 @@ func (x *RecordStripePaymentRequest) String() string {
 func (*RecordStripePaymentRequest) ProtoMessage() {}
 
 func (x *RecordStripePaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[83]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7605,7 +7732,7 @@ func (x *RecordStripePaymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordStripePaymentRequest.ProtoReflect.Descriptor instead.
 func (*RecordStripePaymentRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{83}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *RecordStripePaymentRequest) GetEventId() string {
@@ -7659,7 +7786,7 @@ type RecordStripePaymentResponse struct {
 
 func (x *RecordStripePaymentResponse) Reset() {
 	*x = RecordStripePaymentResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[84]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7671,7 +7798,7 @@ func (x *RecordStripePaymentResponse) String() string {
 func (*RecordStripePaymentResponse) ProtoMessage() {}
 
 func (x *RecordStripePaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[84]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7684,7 +7811,7 @@ func (x *RecordStripePaymentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordStripePaymentResponse.ProtoReflect.Descriptor instead.
 func (*RecordStripePaymentResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{84}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *RecordStripePaymentResponse) GetOrder() *TopupOrder {
@@ -7705,7 +7832,7 @@ type ListTopupsRequest struct {
 
 func (x *ListTopupsRequest) Reset() {
 	*x = ListTopupsRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[85]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7717,7 +7844,7 @@ func (x *ListTopupsRequest) String() string {
 func (*ListTopupsRequest) ProtoMessage() {}
 
 func (x *ListTopupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[85]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7730,7 +7857,7 @@ func (x *ListTopupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTopupsRequest.ProtoReflect.Descriptor instead.
 func (*ListTopupsRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{85}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ListTopupsRequest) GetAccountId() string {
@@ -7764,7 +7891,7 @@ type ListTopupsResponse struct {
 
 func (x *ListTopupsResponse) Reset() {
 	*x = ListTopupsResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[86]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7776,7 +7903,7 @@ func (x *ListTopupsResponse) String() string {
 func (*ListTopupsResponse) ProtoMessage() {}
 
 func (x *ListTopupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[86]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7789,7 +7916,7 @@ func (x *ListTopupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTopupsResponse.ProtoReflect.Descriptor instead.
 func (*ListTopupsResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{86}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ListTopupsResponse) GetTopups() []*TopupOrder {
@@ -7819,7 +7946,7 @@ type LinkedWallet struct {
 
 func (x *LinkedWallet) Reset() {
 	*x = LinkedWallet{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[87]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7831,7 +7958,7 @@ func (x *LinkedWallet) String() string {
 func (*LinkedWallet) ProtoMessage() {}
 
 func (x *LinkedWallet) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[87]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7844,7 +7971,7 @@ func (x *LinkedWallet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkedWallet.ProtoReflect.Descriptor instead.
 func (*LinkedWallet) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{87}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *LinkedWallet) GetAccountId() string {
@@ -7897,7 +8024,7 @@ type LinkWalletRequest struct {
 
 func (x *LinkWalletRequest) Reset() {
 	*x = LinkWalletRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[88]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7909,7 +8036,7 @@ func (x *LinkWalletRequest) String() string {
 func (*LinkWalletRequest) ProtoMessage() {}
 
 func (x *LinkWalletRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[88]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7922,7 +8049,7 @@ func (x *LinkWalletRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkWalletRequest.ProtoReflect.Descriptor instead.
 func (*LinkWalletRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{88}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *LinkWalletRequest) GetAccountId() string {
@@ -7983,7 +8110,7 @@ type LinkWalletResponse struct {
 
 func (x *LinkWalletResponse) Reset() {
 	*x = LinkWalletResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[89]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7995,7 +8122,7 @@ func (x *LinkWalletResponse) String() string {
 func (*LinkWalletResponse) ProtoMessage() {}
 
 func (x *LinkWalletResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[89]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8008,7 +8135,7 @@ func (x *LinkWalletResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkWalletResponse.ProtoReflect.Descriptor instead.
 func (*LinkWalletResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{89}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *LinkWalletResponse) GetLink() *LinkedWallet {
@@ -8027,7 +8154,7 @@ type GetWalletLinkRequest struct {
 
 func (x *GetWalletLinkRequest) Reset() {
 	*x = GetWalletLinkRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[90]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8039,7 +8166,7 @@ func (x *GetWalletLinkRequest) String() string {
 func (*GetWalletLinkRequest) ProtoMessage() {}
 
 func (x *GetWalletLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[90]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8052,7 +8179,7 @@ func (x *GetWalletLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWalletLinkRequest.ProtoReflect.Descriptor instead.
 func (*GetWalletLinkRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{90}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *GetWalletLinkRequest) GetAccountId() string {
@@ -8071,7 +8198,7 @@ type GetWalletLinkResponse struct {
 
 func (x *GetWalletLinkResponse) Reset() {
 	*x = GetWalletLinkResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[91]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8083,7 +8210,7 @@ func (x *GetWalletLinkResponse) String() string {
 func (*GetWalletLinkResponse) ProtoMessage() {}
 
 func (x *GetWalletLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[91]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8096,7 +8223,7 @@ func (x *GetWalletLinkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWalletLinkResponse.ProtoReflect.Descriptor instead.
 func (*GetWalletLinkResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{91}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *GetWalletLinkResponse) GetLink() *LinkedWallet {
@@ -8118,7 +8245,7 @@ type AcceptFundedTermRequest struct {
 
 func (x *AcceptFundedTermRequest) Reset() {
 	*x = AcceptFundedTermRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[92]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8130,7 +8257,7 @@ func (x *AcceptFundedTermRequest) String() string {
 func (*AcceptFundedTermRequest) ProtoMessage() {}
 
 func (x *AcceptFundedTermRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[92]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8143,7 +8270,7 @@ func (x *AcceptFundedTermRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptFundedTermRequest.ProtoReflect.Descriptor instead.
 func (*AcceptFundedTermRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{92}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *AcceptFundedTermRequest) GetAccountId() string {
@@ -8183,7 +8310,7 @@ type AcceptFundedTermResponse struct {
 
 func (x *AcceptFundedTermResponse) Reset() {
 	*x = AcceptFundedTermResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[93]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8195,7 +8322,7 @@ func (x *AcceptFundedTermResponse) String() string {
 func (*AcceptFundedTermResponse) ProtoMessage() {}
 
 func (x *AcceptFundedTermResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[93]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8208,7 +8335,7 @@ func (x *AcceptFundedTermResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptFundedTermResponse.ProtoReflect.Descriptor instead.
 func (*AcceptFundedTermResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{93}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *AcceptFundedTermResponse) GetAcceptance() *v11.TermAcceptance {
@@ -8227,7 +8354,7 @@ type GetCurrentFundedTermRequest struct {
 
 func (x *GetCurrentFundedTermRequest) Reset() {
 	*x = GetCurrentFundedTermRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[94]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8239,7 +8366,7 @@ func (x *GetCurrentFundedTermRequest) String() string {
 func (*GetCurrentFundedTermRequest) ProtoMessage() {}
 
 func (x *GetCurrentFundedTermRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[94]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8252,7 +8379,7 @@ func (x *GetCurrentFundedTermRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentFundedTermRequest.ProtoReflect.Descriptor instead.
 func (*GetCurrentFundedTermRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{94}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *GetCurrentFundedTermRequest) GetAccountId() string {
@@ -8272,7 +8399,7 @@ type GetCurrentFundedTermResponse struct {
 
 func (x *GetCurrentFundedTermResponse) Reset() {
 	*x = GetCurrentFundedTermResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[95]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8284,7 +8411,7 @@ func (x *GetCurrentFundedTermResponse) String() string {
 func (*GetCurrentFundedTermResponse) ProtoMessage() {}
 
 func (x *GetCurrentFundedTermResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[95]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8297,7 +8424,7 @@ func (x *GetCurrentFundedTermResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentFundedTermResponse.ProtoReflect.Descriptor instead.
 func (*GetCurrentFundedTermResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{95}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *GetCurrentFundedTermResponse) GetCurrentTerm() *v11.FundedTermConfig {
@@ -8326,7 +8453,7 @@ type PrepareAccountMergeRequest struct {
 
 func (x *PrepareAccountMergeRequest) Reset() {
 	*x = PrepareAccountMergeRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[96]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8338,7 +8465,7 @@ func (x *PrepareAccountMergeRequest) String() string {
 func (*PrepareAccountMergeRequest) ProtoMessage() {}
 
 func (x *PrepareAccountMergeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[96]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8351,7 +8478,7 @@ func (x *PrepareAccountMergeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrepareAccountMergeRequest.ProtoReflect.Descriptor instead.
 func (*PrepareAccountMergeRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{96}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *PrepareAccountMergeRequest) GetAccountId() string {
@@ -8393,7 +8520,7 @@ type PrepareAccountMergeResponse struct {
 
 func (x *PrepareAccountMergeResponse) Reset() {
 	*x = PrepareAccountMergeResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[97]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8405,7 +8532,7 @@ func (x *PrepareAccountMergeResponse) String() string {
 func (*PrepareAccountMergeResponse) ProtoMessage() {}
 
 func (x *PrepareAccountMergeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[97]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8418,7 +8545,7 @@ func (x *PrepareAccountMergeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrepareAccountMergeResponse.ProtoReflect.Descriptor instead.
 func (*PrepareAccountMergeResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{97}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *PrepareAccountMergeResponse) GetMergeId() string {
@@ -8453,7 +8580,7 @@ type CommitAccountMergeRequest struct {
 
 func (x *CommitAccountMergeRequest) Reset() {
 	*x = CommitAccountMergeRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[98]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8465,7 +8592,7 @@ func (x *CommitAccountMergeRequest) String() string {
 func (*CommitAccountMergeRequest) ProtoMessage() {}
 
 func (x *CommitAccountMergeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[98]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8478,7 +8605,7 @@ func (x *CommitAccountMergeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitAccountMergeRequest.ProtoReflect.Descriptor instead.
 func (*CommitAccountMergeRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{98}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *CommitAccountMergeRequest) GetAccountId() string {
@@ -8511,7 +8638,7 @@ type CommitAccountMergeResponse struct {
 
 func (x *CommitAccountMergeResponse) Reset() {
 	*x = CommitAccountMergeResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[99]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8523,7 +8650,7 @@ func (x *CommitAccountMergeResponse) String() string {
 func (*CommitAccountMergeResponse) ProtoMessage() {}
 
 func (x *CommitAccountMergeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[99]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8536,7 +8663,7 @@ func (x *CommitAccountMergeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitAccountMergeResponse.ProtoReflect.Descriptor instead.
 func (*CommitAccountMergeResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{99}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *CommitAccountMergeResponse) GetStatus() string {
@@ -8566,7 +8693,7 @@ type AccountUsage struct {
 
 func (x *AccountUsage) Reset() {
 	*x = AccountUsage{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[100]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8578,7 +8705,7 @@ func (x *AccountUsage) String() string {
 func (*AccountUsage) ProtoMessage() {}
 
 func (x *AccountUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[100]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8591,7 +8718,7 @@ func (x *AccountUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountUsage.ProtoReflect.Descriptor instead.
 func (*AccountUsage) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{100}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *AccountUsage) GetRequestId() string {
@@ -8692,7 +8819,7 @@ type ListUsageRequest struct {
 
 func (x *ListUsageRequest) Reset() {
 	*x = ListUsageRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[101]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8704,7 +8831,7 @@ func (x *ListUsageRequest) String() string {
 func (*ListUsageRequest) ProtoMessage() {}
 
 func (x *ListUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[101]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8717,7 +8844,7 @@ func (x *ListUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsageRequest.ProtoReflect.Descriptor instead.
 func (*ListUsageRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{101}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ListUsageRequest) GetAccountId() string {
@@ -8772,7 +8899,7 @@ type ListUsageResponse struct {
 
 func (x *ListUsageResponse) Reset() {
 	*x = ListUsageResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[102]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8784,7 +8911,7 @@ func (x *ListUsageResponse) String() string {
 func (*ListUsageResponse) ProtoMessage() {}
 
 func (x *ListUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[102]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8797,7 +8924,7 @@ func (x *ListUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsageResponse.ProtoReflect.Descriptor instead.
 func (*ListUsageResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{102}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ListUsageResponse) GetRecords() []*AccountUsage {
@@ -8824,7 +8951,7 @@ type GetUsageDetailRequest struct {
 
 func (x *GetUsageDetailRequest) Reset() {
 	*x = GetUsageDetailRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[103]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8836,7 +8963,7 @@ func (x *GetUsageDetailRequest) String() string {
 func (*GetUsageDetailRequest) ProtoMessage() {}
 
 func (x *GetUsageDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[103]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8849,7 +8976,7 @@ func (x *GetUsageDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageDetailRequest.ProtoReflect.Descriptor instead.
 func (*GetUsageDetailRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{103}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *GetUsageDetailRequest) GetAccountId() string {
@@ -8875,7 +9002,7 @@ type GetUsageDetailResponse struct {
 
 func (x *GetUsageDetailResponse) Reset() {
 	*x = GetUsageDetailResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[104]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8887,7 +9014,7 @@ func (x *GetUsageDetailResponse) String() string {
 func (*GetUsageDetailResponse) ProtoMessage() {}
 
 func (x *GetUsageDetailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[104]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8900,7 +9027,7 @@ func (x *GetUsageDetailResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageDetailResponse.ProtoReflect.Descriptor instead.
 func (*GetUsageDetailResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{104}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *GetUsageDetailResponse) GetUsage() *AccountUsage {
@@ -8924,7 +9051,7 @@ type AccountNotice struct {
 
 func (x *AccountNotice) Reset() {
 	*x = AccountNotice{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[105]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8936,7 +9063,7 @@ func (x *AccountNotice) String() string {
 func (*AccountNotice) ProtoMessage() {}
 
 func (x *AccountNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[105]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8949,7 +9076,7 @@ func (x *AccountNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountNotice.ProtoReflect.Descriptor instead.
 func (*AccountNotice) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{105}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *AccountNotice) GetNoticeId() string {
@@ -9004,7 +9131,7 @@ type ListAccountNoticesRequest struct {
 
 func (x *ListAccountNoticesRequest) Reset() {
 	*x = ListAccountNoticesRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[106]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9016,7 +9143,7 @@ func (x *ListAccountNoticesRequest) String() string {
 func (*ListAccountNoticesRequest) ProtoMessage() {}
 
 func (x *ListAccountNoticesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[106]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9029,7 +9156,7 @@ func (x *ListAccountNoticesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountNoticesRequest.ProtoReflect.Descriptor instead.
 func (*ListAccountNoticesRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{106}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *ListAccountNoticesRequest) GetAccountId() string {
@@ -9056,7 +9183,7 @@ type ListAccountNoticesResponse struct {
 
 func (x *ListAccountNoticesResponse) Reset() {
 	*x = ListAccountNoticesResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[107]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9068,7 +9195,7 @@ func (x *ListAccountNoticesResponse) String() string {
 func (*ListAccountNoticesResponse) ProtoMessage() {}
 
 func (x *ListAccountNoticesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[107]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9081,7 +9208,7 @@ func (x *ListAccountNoticesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountNoticesResponse.ProtoReflect.Descriptor instead.
 func (*ListAccountNoticesResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{107}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ListAccountNoticesResponse) GetNotices() []*AccountNotice {
@@ -9108,7 +9235,7 @@ type AckAccountNoticeRequest struct {
 
 func (x *AckAccountNoticeRequest) Reset() {
 	*x = AckAccountNoticeRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[108]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9120,7 +9247,7 @@ func (x *AckAccountNoticeRequest) String() string {
 func (*AckAccountNoticeRequest) ProtoMessage() {}
 
 func (x *AckAccountNoticeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[108]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9133,7 +9260,7 @@ func (x *AckAccountNoticeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AckAccountNoticeRequest.ProtoReflect.Descriptor instead.
 func (*AckAccountNoticeRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{108}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *AckAccountNoticeRequest) GetAccountId() string {
@@ -9159,7 +9286,7 @@ type AckAccountNoticeResponse struct {
 
 func (x *AckAccountNoticeResponse) Reset() {
 	*x = AckAccountNoticeResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[109]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9171,7 +9298,7 @@ func (x *AckAccountNoticeResponse) String() string {
 func (*AckAccountNoticeResponse) ProtoMessage() {}
 
 func (x *AckAccountNoticeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[109]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9184,7 +9311,7 @@ func (x *AckAccountNoticeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AckAccountNoticeResponse.ProtoReflect.Descriptor instead.
 func (*AckAccountNoticeResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{109}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *AckAccountNoticeResponse) GetNotice() *AccountNotice {
@@ -9203,7 +9330,7 @@ type GetReferralSummaryRequest struct {
 
 func (x *GetReferralSummaryRequest) Reset() {
 	*x = GetReferralSummaryRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[110]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9215,7 +9342,7 @@ func (x *GetReferralSummaryRequest) String() string {
 func (*GetReferralSummaryRequest) ProtoMessage() {}
 
 func (x *GetReferralSummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[110]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9228,7 +9355,7 @@ func (x *GetReferralSummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReferralSummaryRequest.ProtoReflect.Descriptor instead.
 func (*GetReferralSummaryRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{110}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *GetReferralSummaryRequest) GetAccountId() string {
@@ -9250,7 +9377,7 @@ type GetReferralSummaryResponse struct {
 
 func (x *GetReferralSummaryResponse) Reset() {
 	*x = GetReferralSummaryResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[111]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9262,7 +9389,7 @@ func (x *GetReferralSummaryResponse) String() string {
 func (*GetReferralSummaryResponse) ProtoMessage() {}
 
 func (x *GetReferralSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[111]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9275,7 +9402,7 @@ func (x *GetReferralSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReferralSummaryResponse.ProtoReflect.Descriptor instead.
 func (*GetReferralSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{111}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *GetReferralSummaryResponse) GetReferralCode() string {
@@ -9317,7 +9444,7 @@ type SetReferralAttributionRequest struct {
 
 func (x *SetReferralAttributionRequest) Reset() {
 	*x = SetReferralAttributionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[112]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9329,7 +9456,7 @@ func (x *SetReferralAttributionRequest) String() string {
 func (*SetReferralAttributionRequest) ProtoMessage() {}
 
 func (x *SetReferralAttributionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[112]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9342,7 +9469,7 @@ func (x *SetReferralAttributionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetReferralAttributionRequest.ProtoReflect.Descriptor instead.
 func (*SetReferralAttributionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{112}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *SetReferralAttributionRequest) GetAccountId() string {
@@ -9375,7 +9502,7 @@ type SetReferralAttributionResponse struct {
 
 func (x *SetReferralAttributionResponse) Reset() {
 	*x = SetReferralAttributionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[113]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9387,7 +9514,7 @@ func (x *SetReferralAttributionResponse) String() string {
 func (*SetReferralAttributionResponse) ProtoMessage() {}
 
 func (x *SetReferralAttributionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[113]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9400,7 +9527,7 @@ func (x *SetReferralAttributionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetReferralAttributionResponse.ProtoReflect.Descriptor instead.
 func (*SetReferralAttributionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{113}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *SetReferralAttributionResponse) GetAttributed() bool {
@@ -9426,7 +9553,7 @@ type OperatorContext struct {
 
 func (x *OperatorContext) Reset() {
 	*x = OperatorContext{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[114]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9438,7 +9565,7 @@ func (x *OperatorContext) String() string {
 func (*OperatorContext) ProtoMessage() {}
 
 func (x *OperatorContext) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[114]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9451,7 +9578,7 @@ func (x *OperatorContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperatorContext.ProtoReflect.Descriptor instead.
 func (*OperatorContext) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{114}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *OperatorContext) GetOperatorId() string {
@@ -9514,7 +9641,7 @@ type AdminMutationResult struct {
 
 func (x *AdminMutationResult) Reset() {
 	*x = AdminMutationResult{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[115]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9526,7 +9653,7 @@ func (x *AdminMutationResult) String() string {
 func (*AdminMutationResult) ProtoMessage() {}
 
 func (x *AdminMutationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[115]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9539,7 +9666,7 @@ func (x *AdminMutationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminMutationResult.ProtoReflect.Descriptor instead.
 func (*AdminMutationResult) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{115}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *AdminMutationResult) GetAuditId() string {
@@ -9576,7 +9703,7 @@ type PlanCostValidation struct {
 
 func (x *PlanCostValidation) Reset() {
 	*x = PlanCostValidation{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[116]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9588,7 +9715,7 @@ func (x *PlanCostValidation) String() string {
 func (*PlanCostValidation) ProtoMessage() {}
 
 func (x *PlanCostValidation) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[116]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9601,7 +9728,7 @@ func (x *PlanCostValidation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanCostValidation.ProtoReflect.Descriptor instead.
 func (*PlanCostValidation) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{116}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *PlanCostValidation) GetCatalogVersion() string {
@@ -9649,7 +9776,7 @@ type CreatePlanDraftRequest struct {
 
 func (x *CreatePlanDraftRequest) Reset() {
 	*x = CreatePlanDraftRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[117]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9661,7 +9788,7 @@ func (x *CreatePlanDraftRequest) String() string {
 func (*CreatePlanDraftRequest) ProtoMessage() {}
 
 func (x *CreatePlanDraftRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[117]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9674,7 +9801,7 @@ func (x *CreatePlanDraftRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePlanDraftRequest.ProtoReflect.Descriptor instead.
 func (*CreatePlanDraftRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{117}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *CreatePlanDraftRequest) GetOperator() *OperatorContext {
@@ -9700,7 +9827,7 @@ type CreatePlanDraftResponse struct {
 
 func (x *CreatePlanDraftResponse) Reset() {
 	*x = CreatePlanDraftResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[118]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9712,7 +9839,7 @@ func (x *CreatePlanDraftResponse) String() string {
 func (*CreatePlanDraftResponse) ProtoMessage() {}
 
 func (x *CreatePlanDraftResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[118]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9725,7 +9852,7 @@ func (x *CreatePlanDraftResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePlanDraftResponse.ProtoReflect.Descriptor instead.
 func (*CreatePlanDraftResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{118}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *CreatePlanDraftResponse) GetResult() *AdminMutationResult {
@@ -9744,7 +9871,7 @@ type ValidatePlanVersionRequest struct {
 
 func (x *ValidatePlanVersionRequest) Reset() {
 	*x = ValidatePlanVersionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[119]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9756,7 +9883,7 @@ func (x *ValidatePlanVersionRequest) String() string {
 func (*ValidatePlanVersionRequest) ProtoMessage() {}
 
 func (x *ValidatePlanVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[119]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9769,7 +9896,7 @@ func (x *ValidatePlanVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePlanVersionRequest.ProtoReflect.Descriptor instead.
 func (*ValidatePlanVersionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{119}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *ValidatePlanVersionRequest) GetVersionId() string {
@@ -9788,7 +9915,7 @@ type ValidatePlanVersionResponse struct {
 
 func (x *ValidatePlanVersionResponse) Reset() {
 	*x = ValidatePlanVersionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[120]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9800,7 +9927,7 @@ func (x *ValidatePlanVersionResponse) String() string {
 func (*ValidatePlanVersionResponse) ProtoMessage() {}
 
 func (x *ValidatePlanVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[120]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9813,7 +9940,7 @@ func (x *ValidatePlanVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePlanVersionResponse.ProtoReflect.Descriptor instead.
 func (*ValidatePlanVersionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{120}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *ValidatePlanVersionResponse) GetValidation() *PlanCostValidation {
@@ -9832,7 +9959,7 @@ type PreviewPlanImpactRequest struct {
 
 func (x *PreviewPlanImpactRequest) Reset() {
 	*x = PreviewPlanImpactRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[121]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9844,7 +9971,7 @@ func (x *PreviewPlanImpactRequest) String() string {
 func (*PreviewPlanImpactRequest) ProtoMessage() {}
 
 func (x *PreviewPlanImpactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[121]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9857,7 +9984,7 @@ func (x *PreviewPlanImpactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewPlanImpactRequest.ProtoReflect.Descriptor instead.
 func (*PreviewPlanImpactRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{121}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *PreviewPlanImpactRequest) GetVersionId() string {
@@ -9878,7 +10005,7 @@ type PreviewPlanImpactResponse struct {
 
 func (x *PreviewPlanImpactResponse) Reset() {
 	*x = PreviewPlanImpactResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[122]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9890,7 +10017,7 @@ func (x *PreviewPlanImpactResponse) String() string {
 func (*PreviewPlanImpactResponse) ProtoMessage() {}
 
 func (x *PreviewPlanImpactResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[122]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9903,7 +10030,7 @@ func (x *PreviewPlanImpactResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewPlanImpactResponse.ProtoReflect.Descriptor instead.
 func (*PreviewPlanImpactResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{122}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *PreviewPlanImpactResponse) GetAffectedSubscriptions() int64 {
@@ -9938,7 +10065,7 @@ type PublishPlanVersionRequest struct {
 
 func (x *PublishPlanVersionRequest) Reset() {
 	*x = PublishPlanVersionRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[123]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9950,7 +10077,7 @@ func (x *PublishPlanVersionRequest) String() string {
 func (*PublishPlanVersionRequest) ProtoMessage() {}
 
 func (x *PublishPlanVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[123]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9963,7 +10090,7 @@ func (x *PublishPlanVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishPlanVersionRequest.ProtoReflect.Descriptor instead.
 func (*PublishPlanVersionRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{123}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *PublishPlanVersionRequest) GetOperator() *OperatorContext {
@@ -9996,7 +10123,7 @@ type PublishPlanVersionResponse struct {
 
 func (x *PublishPlanVersionResponse) Reset() {
 	*x = PublishPlanVersionResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[124]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10008,7 +10135,7 @@ func (x *PublishPlanVersionResponse) String() string {
 func (*PublishPlanVersionResponse) ProtoMessage() {}
 
 func (x *PublishPlanVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[124]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10021,7 +10148,7 @@ func (x *PublishPlanVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishPlanVersionResponse.ProtoReflect.Descriptor instead.
 func (*PublishPlanVersionResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{124}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *PublishPlanVersionResponse) GetResult() *AdminMutationResult {
@@ -10042,7 +10169,7 @@ type SetPlanSalesStatusRequest struct {
 
 func (x *SetPlanSalesStatusRequest) Reset() {
 	*x = SetPlanSalesStatusRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[125]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10054,7 +10181,7 @@ func (x *SetPlanSalesStatusRequest) String() string {
 func (*SetPlanSalesStatusRequest) ProtoMessage() {}
 
 func (x *SetPlanSalesStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[125]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10067,7 +10194,7 @@ func (x *SetPlanSalesStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPlanSalesStatusRequest.ProtoReflect.Descriptor instead.
 func (*SetPlanSalesStatusRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{125}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *SetPlanSalesStatusRequest) GetOperator() *OperatorContext {
@@ -10100,7 +10227,7 @@ type SetPlanSalesStatusResponse struct {
 
 func (x *SetPlanSalesStatusResponse) Reset() {
 	*x = SetPlanSalesStatusResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[126]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10112,7 +10239,7 @@ func (x *SetPlanSalesStatusResponse) String() string {
 func (*SetPlanSalesStatusResponse) ProtoMessage() {}
 
 func (x *SetPlanSalesStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[126]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10125,7 +10252,7 @@ func (x *SetPlanSalesStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPlanSalesStatusResponse.ProtoReflect.Descriptor instead.
 func (*SetPlanSalesStatusResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{126}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *SetPlanSalesStatusResponse) GetResult() *AdminMutationResult {
@@ -10146,7 +10273,7 @@ type SetSpendingLockRequest struct {
 
 func (x *SetSpendingLockRequest) Reset() {
 	*x = SetSpendingLockRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[127]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10158,7 +10285,7 @@ func (x *SetSpendingLockRequest) String() string {
 func (*SetSpendingLockRequest) ProtoMessage() {}
 
 func (x *SetSpendingLockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[127]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10171,7 +10298,7 @@ func (x *SetSpendingLockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSpendingLockRequest.ProtoReflect.Descriptor instead.
 func (*SetSpendingLockRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{127}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *SetSpendingLockRequest) GetOperator() *OperatorContext {
@@ -10204,7 +10331,7 @@ type SetSpendingLockResponse struct {
 
 func (x *SetSpendingLockResponse) Reset() {
 	*x = SetSpendingLockResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[128]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10216,7 +10343,7 @@ func (x *SetSpendingLockResponse) String() string {
 func (*SetSpendingLockResponse) ProtoMessage() {}
 
 func (x *SetSpendingLockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[128]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10229,7 +10356,7 @@ func (x *SetSpendingLockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSpendingLockResponse.ProtoReflect.Descriptor instead.
 func (*SetSpendingLockResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{128}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *SetSpendingLockResponse) GetResult() *AdminMutationResult {
@@ -10253,7 +10380,7 @@ type ManualLedgerAdjustmentRequest struct {
 
 func (x *ManualLedgerAdjustmentRequest) Reset() {
 	*x = ManualLedgerAdjustmentRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[129]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10265,7 +10392,7 @@ func (x *ManualLedgerAdjustmentRequest) String() string {
 func (*ManualLedgerAdjustmentRequest) ProtoMessage() {}
 
 func (x *ManualLedgerAdjustmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[129]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10278,7 +10405,7 @@ func (x *ManualLedgerAdjustmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ManualLedgerAdjustmentRequest.ProtoReflect.Descriptor instead.
 func (*ManualLedgerAdjustmentRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{129}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *ManualLedgerAdjustmentRequest) GetOperator() *OperatorContext {
@@ -10332,7 +10459,7 @@ type ManualLedgerAdjustmentResponse struct {
 
 func (x *ManualLedgerAdjustmentResponse) Reset() {
 	*x = ManualLedgerAdjustmentResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[130]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10344,7 +10471,7 @@ func (x *ManualLedgerAdjustmentResponse) String() string {
 func (*ManualLedgerAdjustmentResponse) ProtoMessage() {}
 
 func (x *ManualLedgerAdjustmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[130]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10357,7 +10484,7 @@ func (x *ManualLedgerAdjustmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ManualLedgerAdjustmentResponse.ProtoReflect.Descriptor instead.
 func (*ManualLedgerAdjustmentResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{130}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *ManualLedgerAdjustmentResponse) GetResult() *AdminMutationResult {
@@ -10378,7 +10505,7 @@ type ResolveDepositReorgHoldRequest struct {
 
 func (x *ResolveDepositReorgHoldRequest) Reset() {
 	*x = ResolveDepositReorgHoldRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[131]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10390,7 +10517,7 @@ func (x *ResolveDepositReorgHoldRequest) String() string {
 func (*ResolveDepositReorgHoldRequest) ProtoMessage() {}
 
 func (x *ResolveDepositReorgHoldRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[131]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10403,7 +10530,7 @@ func (x *ResolveDepositReorgHoldRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveDepositReorgHoldRequest.ProtoReflect.Descriptor instead.
 func (*ResolveDepositReorgHoldRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{131}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *ResolveDepositReorgHoldRequest) GetOperator() *OperatorContext {
@@ -10436,7 +10563,7 @@ type ResolveDepositReorgHoldResponse struct {
 
 func (x *ResolveDepositReorgHoldResponse) Reset() {
 	*x = ResolveDepositReorgHoldResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[132]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10448,7 +10575,7 @@ func (x *ResolveDepositReorgHoldResponse) String() string {
 func (*ResolveDepositReorgHoldResponse) ProtoMessage() {}
 
 func (x *ResolveDepositReorgHoldResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[132]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10461,7 +10588,7 @@ func (x *ResolveDepositReorgHoldResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveDepositReorgHoldResponse.ProtoReflect.Descriptor instead.
 func (*ResolveDepositReorgHoldResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{132}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *ResolveDepositReorgHoldResponse) GetResult() *AdminMutationResult {
@@ -10483,7 +10610,7 @@ type ReviewTopupRequest struct {
 
 func (x *ReviewTopupRequest) Reset() {
 	*x = ReviewTopupRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[133]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10495,7 +10622,7 @@ func (x *ReviewTopupRequest) String() string {
 func (*ReviewTopupRequest) ProtoMessage() {}
 
 func (x *ReviewTopupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[133]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10508,7 +10635,7 @@ func (x *ReviewTopupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReviewTopupRequest.ProtoReflect.Descriptor instead.
 func (*ReviewTopupRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{133}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *ReviewTopupRequest) GetOperator() *OperatorContext {
@@ -10548,7 +10675,7 @@ type ReviewTopupResponse struct {
 
 func (x *ReviewTopupResponse) Reset() {
 	*x = ReviewTopupResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[134]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10560,7 +10687,7 @@ func (x *ReviewTopupResponse) String() string {
 func (*ReviewTopupResponse) ProtoMessage() {}
 
 func (x *ReviewTopupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[134]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10573,7 +10700,7 @@ func (x *ReviewTopupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReviewTopupResponse.ProtoReflect.Descriptor instead.
 func (*ReviewTopupResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{134}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *ReviewTopupResponse) GetResult() *AdminMutationResult {
@@ -10593,7 +10720,7 @@ type RevokeReferralRewardRequest struct {
 
 func (x *RevokeReferralRewardRequest) Reset() {
 	*x = RevokeReferralRewardRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[135]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10605,7 +10732,7 @@ func (x *RevokeReferralRewardRequest) String() string {
 func (*RevokeReferralRewardRequest) ProtoMessage() {}
 
 func (x *RevokeReferralRewardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[135]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10618,7 +10745,7 @@ func (x *RevokeReferralRewardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeReferralRewardRequest.ProtoReflect.Descriptor instead.
 func (*RevokeReferralRewardRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{135}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *RevokeReferralRewardRequest) GetOperator() *OperatorContext {
@@ -10644,7 +10771,7 @@ type RevokeReferralRewardResponse struct {
 
 func (x *RevokeReferralRewardResponse) Reset() {
 	*x = RevokeReferralRewardResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[136]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10656,7 +10783,7 @@ func (x *RevokeReferralRewardResponse) String() string {
 func (*RevokeReferralRewardResponse) ProtoMessage() {}
 
 func (x *RevokeReferralRewardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[136]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10669,7 +10796,7 @@ func (x *RevokeReferralRewardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeReferralRewardResponse.ProtoReflect.Descriptor instead.
 func (*RevokeReferralRewardResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{136}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *RevokeReferralRewardResponse) GetResult() *AdminMutationResult {
@@ -10690,7 +10817,7 @@ type ResolveDiscrepancyRequest struct {
 
 func (x *ResolveDiscrepancyRequest) Reset() {
 	*x = ResolveDiscrepancyRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[137]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10702,7 +10829,7 @@ func (x *ResolveDiscrepancyRequest) String() string {
 func (*ResolveDiscrepancyRequest) ProtoMessage() {}
 
 func (x *ResolveDiscrepancyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[137]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10715,7 +10842,7 @@ func (x *ResolveDiscrepancyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveDiscrepancyRequest.ProtoReflect.Descriptor instead.
 func (*ResolveDiscrepancyRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{137}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *ResolveDiscrepancyRequest) GetOperator() *OperatorContext {
@@ -10748,7 +10875,7 @@ type ResolveDiscrepancyResponse struct {
 
 func (x *ResolveDiscrepancyResponse) Reset() {
 	*x = ResolveDiscrepancyResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[138]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10760,7 +10887,7 @@ func (x *ResolveDiscrepancyResponse) String() string {
 func (*ResolveDiscrepancyResponse) ProtoMessage() {}
 
 func (x *ResolveDiscrepancyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[138]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10773,7 +10900,7 @@ func (x *ResolveDiscrepancyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveDiscrepancyResponse.ProtoReflect.Descriptor instead.
 func (*ResolveDiscrepancyResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{138}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *ResolveDiscrepancyResponse) GetResult() *AdminMutationResult {
@@ -10793,7 +10920,7 @@ type RefundSettledRequestRequest struct {
 
 func (x *RefundSettledRequestRequest) Reset() {
 	*x = RefundSettledRequestRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[139]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10805,7 +10932,7 @@ func (x *RefundSettledRequestRequest) String() string {
 func (*RefundSettledRequestRequest) ProtoMessage() {}
 
 func (x *RefundSettledRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[139]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10818,7 +10945,7 @@ func (x *RefundSettledRequestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefundSettledRequestRequest.ProtoReflect.Descriptor instead.
 func (*RefundSettledRequestRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{139}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *RefundSettledRequestRequest) GetOperator() *OperatorContext {
@@ -10844,7 +10971,7 @@ type RefundSettledRequestResponse struct {
 
 func (x *RefundSettledRequestResponse) Reset() {
 	*x = RefundSettledRequestResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[140]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10856,7 +10983,7 @@ func (x *RefundSettledRequestResponse) String() string {
 func (*RefundSettledRequestResponse) ProtoMessage() {}
 
 func (x *RefundSettledRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[140]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10869,7 +10996,7 @@ func (x *RefundSettledRequestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefundSettledRequestResponse.ProtoReflect.Descriptor instead.
 func (*RefundSettledRequestResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{140}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *RefundSettledRequestResponse) GetResult() *AdminMutationResult {
@@ -10890,7 +11017,7 @@ type UpsertFundedTermRequest struct {
 
 func (x *UpsertFundedTermRequest) Reset() {
 	*x = UpsertFundedTermRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[141]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10902,7 +11029,7 @@ func (x *UpsertFundedTermRequest) String() string {
 func (*UpsertFundedTermRequest) ProtoMessage() {}
 
 func (x *UpsertFundedTermRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[141]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10915,7 +11042,7 @@ func (x *UpsertFundedTermRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertFundedTermRequest.ProtoReflect.Descriptor instead.
 func (*UpsertFundedTermRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{141}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *UpsertFundedTermRequest) GetOperator() *OperatorContext {
@@ -10948,7 +11075,7 @@ type UpsertFundedTermResponse struct {
 
 func (x *UpsertFundedTermResponse) Reset() {
 	*x = UpsertFundedTermResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[142]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10960,7 +11087,7 @@ func (x *UpsertFundedTermResponse) String() string {
 func (*UpsertFundedTermResponse) ProtoMessage() {}
 
 func (x *UpsertFundedTermResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[142]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10973,7 +11100,7 @@ func (x *UpsertFundedTermResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertFundedTermResponse.ProtoReflect.Descriptor instead.
 func (*UpsertFundedTermResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{142}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *UpsertFundedTermResponse) GetResult() *AdminMutationResult {
@@ -10994,7 +11121,7 @@ type LockFundedTermRequest struct {
 
 func (x *LockFundedTermRequest) Reset() {
 	*x = LockFundedTermRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[143]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11006,7 +11133,7 @@ func (x *LockFundedTermRequest) String() string {
 func (*LockFundedTermRequest) ProtoMessage() {}
 
 func (x *LockFundedTermRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[143]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11019,7 +11146,7 @@ func (x *LockFundedTermRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockFundedTermRequest.ProtoReflect.Descriptor instead.
 func (*LockFundedTermRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{143}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *LockFundedTermRequest) GetOperator() *OperatorContext {
@@ -11052,7 +11179,7 @@ type LockFundedTermResponse struct {
 
 func (x *LockFundedTermResponse) Reset() {
 	*x = LockFundedTermResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[144]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11064,7 +11191,7 @@ func (x *LockFundedTermResponse) String() string {
 func (*LockFundedTermResponse) ProtoMessage() {}
 
 func (x *LockFundedTermResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[144]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11077,7 +11204,7 @@ func (x *LockFundedTermResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockFundedTermResponse.ProtoReflect.Descriptor instead.
 func (*LockFundedTermResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{144}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *LockFundedTermResponse) GetResult() *AdminMutationResult {
@@ -11097,7 +11224,7 @@ type SetCoverageThrottlePolicyRequest struct {
 
 func (x *SetCoverageThrottlePolicyRequest) Reset() {
 	*x = SetCoverageThrottlePolicyRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[145]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11109,7 +11236,7 @@ func (x *SetCoverageThrottlePolicyRequest) String() string {
 func (*SetCoverageThrottlePolicyRequest) ProtoMessage() {}
 
 func (x *SetCoverageThrottlePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[145]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11122,7 +11249,7 @@ func (x *SetCoverageThrottlePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCoverageThrottlePolicyRequest.ProtoReflect.Descriptor instead.
 func (*SetCoverageThrottlePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{145}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *SetCoverageThrottlePolicyRequest) GetOperator() *OperatorContext {
@@ -11148,7 +11275,7 @@ type SetCoverageThrottlePolicyResponse struct {
 
 func (x *SetCoverageThrottlePolicyResponse) Reset() {
 	*x = SetCoverageThrottlePolicyResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[146]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11160,7 +11287,7 @@ func (x *SetCoverageThrottlePolicyResponse) String() string {
 func (*SetCoverageThrottlePolicyResponse) ProtoMessage() {}
 
 func (x *SetCoverageThrottlePolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[146]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11173,7 +11300,7 @@ func (x *SetCoverageThrottlePolicyResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use SetCoverageThrottlePolicyResponse.ProtoReflect.Descriptor instead.
 func (*SetCoverageThrottlePolicyResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{146}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *SetCoverageThrottlePolicyResponse) GetResult() *AdminMutationResult {
@@ -11194,7 +11321,7 @@ type UpdateSystemSettingRequest struct {
 
 func (x *UpdateSystemSettingRequest) Reset() {
 	*x = UpdateSystemSettingRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[147]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11206,7 +11333,7 @@ func (x *UpdateSystemSettingRequest) String() string {
 func (*UpdateSystemSettingRequest) ProtoMessage() {}
 
 func (x *UpdateSystemSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[147]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11219,7 +11346,7 @@ func (x *UpdateSystemSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSystemSettingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSystemSettingRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{147}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{148}
 }
 
 func (x *UpdateSystemSettingRequest) GetOperator() *OperatorContext {
@@ -11252,7 +11379,7 @@ type UpdateSystemSettingResponse struct {
 
 func (x *UpdateSystemSettingResponse) Reset() {
 	*x = UpdateSystemSettingResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[148]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11264,7 +11391,7 @@ func (x *UpdateSystemSettingResponse) String() string {
 func (*UpdateSystemSettingResponse) ProtoMessage() {}
 
 func (x *UpdateSystemSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[148]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11277,7 +11404,7 @@ func (x *UpdateSystemSettingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSystemSettingResponse.ProtoReflect.Descriptor instead.
 func (*UpdateSystemSettingResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{148}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{149}
 }
 
 func (x *UpdateSystemSettingResponse) GetResult() *AdminMutationResult {
@@ -11299,7 +11426,7 @@ type UpdateFreeModelQuotaPolicyRequest struct {
 
 func (x *UpdateFreeModelQuotaPolicyRequest) Reset() {
 	*x = UpdateFreeModelQuotaPolicyRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[149]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11311,7 +11438,7 @@ func (x *UpdateFreeModelQuotaPolicyRequest) String() string {
 func (*UpdateFreeModelQuotaPolicyRequest) ProtoMessage() {}
 
 func (x *UpdateFreeModelQuotaPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[149]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11324,7 +11451,7 @@ func (x *UpdateFreeModelQuotaPolicyRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use UpdateFreeModelQuotaPolicyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFreeModelQuotaPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{149}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{150}
 }
 
 func (x *UpdateFreeModelQuotaPolicyRequest) GetOperator() *OperatorContext {
@@ -11364,7 +11491,7 @@ type UpdateFreeModelQuotaPolicyResponse struct {
 
 func (x *UpdateFreeModelQuotaPolicyResponse) Reset() {
 	*x = UpdateFreeModelQuotaPolicyResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[150]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11376,7 +11503,7 @@ func (x *UpdateFreeModelQuotaPolicyResponse) String() string {
 func (*UpdateFreeModelQuotaPolicyResponse) ProtoMessage() {}
 
 func (x *UpdateFreeModelQuotaPolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[150]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11389,7 +11516,7 @@ func (x *UpdateFreeModelQuotaPolicyResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use UpdateFreeModelQuotaPolicyResponse.ProtoReflect.Descriptor instead.
 func (*UpdateFreeModelQuotaPolicyResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{150}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{151}
 }
 
 func (x *UpdateFreeModelQuotaPolicyResponse) GetResult() *AdminMutationResult {
@@ -11412,7 +11539,7 @@ type ResolveUncertainJobRequest struct {
 
 func (x *ResolveUncertainJobRequest) Reset() {
 	*x = ResolveUncertainJobRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[151]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11424,7 +11551,7 @@ func (x *ResolveUncertainJobRequest) String() string {
 func (*ResolveUncertainJobRequest) ProtoMessage() {}
 
 func (x *ResolveUncertainJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[151]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11437,7 +11564,7 @@ func (x *ResolveUncertainJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveUncertainJobRequest.ProtoReflect.Descriptor instead.
 func (*ResolveUncertainJobRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{151}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{152}
 }
 
 func (x *ResolveUncertainJobRequest) GetOperator() *OperatorContext {
@@ -11484,7 +11611,7 @@ type ResolveUncertainJobResponse struct {
 
 func (x *ResolveUncertainJobResponse) Reset() {
 	*x = ResolveUncertainJobResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[152]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11496,7 +11623,7 @@ func (x *ResolveUncertainJobResponse) String() string {
 func (*ResolveUncertainJobResponse) ProtoMessage() {}
 
 func (x *ResolveUncertainJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[152]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11509,7 +11636,7 @@ func (x *ResolveUncertainJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveUncertainJobResponse.ProtoReflect.Descriptor instead.
 func (*ResolveUncertainJobResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{152}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{153}
 }
 
 func (x *ResolveUncertainJobResponse) GetResult() *AdminMutationResult {
@@ -11530,7 +11657,7 @@ type ModerateMaterialRequest struct {
 
 func (x *ModerateMaterialRequest) Reset() {
 	*x = ModerateMaterialRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[153]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11542,7 +11669,7 @@ func (x *ModerateMaterialRequest) String() string {
 func (*ModerateMaterialRequest) ProtoMessage() {}
 
 func (x *ModerateMaterialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[153]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11555,7 +11682,7 @@ func (x *ModerateMaterialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModerateMaterialRequest.ProtoReflect.Descriptor instead.
 func (*ModerateMaterialRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{153}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{154}
 }
 
 func (x *ModerateMaterialRequest) GetOperator() *OperatorContext {
@@ -11588,7 +11715,7 @@ type ModerateMaterialResponse struct {
 
 func (x *ModerateMaterialResponse) Reset() {
 	*x = ModerateMaterialResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[154]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11600,7 +11727,7 @@ func (x *ModerateMaterialResponse) String() string {
 func (*ModerateMaterialResponse) ProtoMessage() {}
 
 func (x *ModerateMaterialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[154]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11613,7 +11740,7 @@ func (x *ModerateMaterialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModerateMaterialResponse.ProtoReflect.Descriptor instead.
 func (*ModerateMaterialResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{154}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{155}
 }
 
 func (x *ModerateMaterialResponse) GetResult() *AdminMutationResult {
@@ -11634,7 +11761,7 @@ type ResolveAppealRequest struct {
 
 func (x *ResolveAppealRequest) Reset() {
 	*x = ResolveAppealRequest{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[155]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11646,7 +11773,7 @@ func (x *ResolveAppealRequest) String() string {
 func (*ResolveAppealRequest) ProtoMessage() {}
 
 func (x *ResolveAppealRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[155]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11659,7 +11786,7 @@ func (x *ResolveAppealRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveAppealRequest.ProtoReflect.Descriptor instead.
 func (*ResolveAppealRequest) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{155}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{156}
 }
 
 func (x *ResolveAppealRequest) GetOperator() *OperatorContext {
@@ -11692,7 +11819,7 @@ type ResolveAppealResponse struct {
 
 func (x *ResolveAppealResponse) Reset() {
 	*x = ResolveAppealResponse{}
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[156]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11704,7 +11831,7 @@ func (x *ResolveAppealResponse) String() string {
 func (*ResolveAppealResponse) ProtoMessage() {}
 
 func (x *ResolveAppealResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[156]
+	mi := &file_maxshot_gateway_internal_v1_execution_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11717,7 +11844,7 @@ func (x *ResolveAppealResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveAppealResponse.ProtoReflect.Descriptor instead.
 func (*ResolveAppealResponse) Descriptor() ([]byte, []int) {
-	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{156}
+	return file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP(), []int{157}
 }
 
 func (x *ResolveAppealResponse) GetResult() *AdminMutationResult {
@@ -11837,11 +11964,13 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x15daily_limit_micro_usd\x18\x01 \x01(\x03R\x12dailyLimitMicroUsd\x12/\n" +
 	"\x14daily_used_micro_usd\x18\x02 \x01(\x03R\x11dailyUsedMicroUsd\x125\n" +
 	"\x17monthly_limit_micro_usd\x18\x03 \x01(\x03R\x14monthlyLimitMicroUsd\x123\n" +
-	"\x16monthly_used_micro_usd\x18\x04 \x01(\x03R\x13monthlyUsedMicroUsd\"\x99\x01\n" +
+	"\x16monthly_used_micro_usd\x18\x04 \x01(\x03R\x13monthlyUsedMicroUsd\"\xe5\x01\n" +
 	"\x1cResolvePrincipalScopeRequest\x12$\n" +
 	"\x0eapi_key_sha256\x18\x01 \x01(\tR\fapiKeySha256\x12.\n" +
 	"\x13internal_account_id\x18\x02 \x01(\tR\x11internalAccountId\x12#\n" +
-	"\rclient_region\x18\x03 \x01(\tR\fclientRegion\"\xeb\b\n" +
+	"\rclient_region\x18\x03 \x01(\tR\fclientRegion\x122\n" +
+	"\x13internal_api_key_id\x18\x04 \x01(\tH\x00R\x10internalApiKeyId\x88\x01\x01B\x16\n" +
+	"\x14_internal_api_key_id\"\xeb\b\n" +
 	"\x1dResolvePrincipalScopeResponse\x12$\n" +
 	"\rauthenticated\x18\x01 \x01(\bR\rauthenticated\x12>\n" +
 	"\vreject_code\x18\x02 \x01(\x0e2\x1d.maxshot.common.v1.RejectCodeR\n" +
@@ -11891,7 +12020,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x0fbucket_balances\x18\x03 \x03(\v2..maxshot.gateway_internal.v1.BucketBalanceViewR\x0ebucketBalances\x12J\n" +
 	"\awindows\x18\x04 \x03(\v20.maxshot.gateway_internal.v1.FundingWindowStatusR\awindows\x12[\n" +
 	"\x10key_gross_window\x18\x05 \x01(\v21.maxshot.gateway_internal.v1.KeyGrossWindowStatusR\x0ekeyGrossWindow\x12M\n" +
-	"\x06models\x18\x06 \x03(\v25.maxshot.gateway_internal.v1.ModelDiscoveryEvaluationR\x06models\"\x88\b\n" +
+	"\x06models\x18\x06 \x03(\v25.maxshot.gateway_internal.v1.ModelDiscoveryEvaluationR\x06models\"\xd4\b\n" +
 	"\x13PreviewQuoteRequest\x12$\n" +
 	"\x0eapi_key_sha256\x18\x01 \x01(\tR\fapiKeySha256\x12.\n" +
 	"\x13internal_account_id\x18\x02 \x01(\tR\x11internalAccountId\x12G\n" +
@@ -11912,8 +12041,10 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\frequest_hash\x18\x10 \x01(\tR\vrequestHash\x12+\n" +
 	"\x11effective_channel\x18\x11 \x01(\tR\x10effectiveChannel\x12.\n" +
 	"\x13request_body_sha256\x18\x12 \x01(\tR\x11requestBodySha256\x127\n" +
-	"\x15quote_idempotency_key\x18\x13 \x01(\tH\x00R\x13quoteIdempotencyKey\x88\x01\x01B\x18\n" +
-	"\x16_quote_idempotency_key\"\xa1\x10\n" +
+	"\x15quote_idempotency_key\x18\x13 \x01(\tH\x00R\x13quoteIdempotencyKey\x88\x01\x01\x122\n" +
+	"\x13internal_api_key_id\x18\x14 \x01(\tH\x01R\x10internalApiKeyId\x88\x01\x01B\x18\n" +
+	"\x16_quote_idempotency_keyB\x16\n" +
+	"\x14_internal_api_key_id\"\xa1\x10\n" +
 	"\x14PreviewQuoteResponse\x12\x1a\n" +
 	"\beligible\x18\x01 \x01(\bR\beligible\x12>\n" +
 	"\vreject_code\x18\x02 \x01(\x0e2\x1d.maxshot.common.v1.RejectCodeR\n" +
@@ -11951,8 +12082,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x14_subsidy_campaign_idB\x1b\n" +
 	"\x19_subsidy_campaign_versionB\x1d\n" +
 	"\x1b_subsidy_reserved_micro_usdB\x1e\n" +
-	"\x1c_subsidy_fallback_to_regular\"\xe7\n" +
-	"\n" +
+	"\x1c_subsidy_fallback_to_regular\"\xb3\v\n" +
 	"\x17AuthorizeAndHoldRequest\x12\x19\n" +
 	"\btrace_id\x18\x01 \x01(\tR\atraceId\x12+\n" +
 	"\x11idempotency_scope\x18\x02 \x01(\tR\x10idempotencyScope\x12'\n" +
@@ -11981,7 +12111,9 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\bquote_id\x18\x18 \x01(\tR\aquoteId\x12!\n" +
 	"\frequest_hash\x18\x19 \x01(\tR\vrequestHash\x12h\n" +
 	"\x1dcustomer_charge_mode_override\x18\x1a \x01(\x0e2%.maxshot.common.v1.CustomerChargeModeR\x1acustomerChargeModeOverride\x12+\n" +
-	"\x11effective_channel\x18\x1b \x01(\tR\x10effectiveChannel\"\xe6\x0f\n" +
+	"\x11effective_channel\x18\x1b \x01(\tR\x10effectiveChannel\x122\n" +
+	"\x13internal_api_key_id\x18\x1c \x01(\tH\x00R\x10internalApiKeyId\x88\x01\x01B\x16\n" +
+	"\x14_internal_api_key_id\"\xe6\x0f\n" +
 	"\x18AuthorizeAndHoldResponse\x12G\n" +
 	"\x06status\x18\x01 \x01(\x0e2/.maxshot.gateway_internal.v1.HoldDecisionStatusR\x06status\x12\x1a\n" +
 	"\badmitted\x18\x02 \x01(\bR\badmitted\x12>\n" +
@@ -12048,7 +12180,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\rextend_ttl_ms\x18\x03 \x01(\x03R\vextendTtlMs\"r\n" +
 	"\x1cExtendExecutionLeaseResponse\x12\x1a\n" +
 	"\baccepted\x18\x01 \x01(\bR\baccepted\x126\n" +
-	"\x18lease_expires_at_unix_ms\x18\x02 \x01(\x03R\x14leaseExpiresAtUnixMs\"\x88\x02\n" +
+	"\x18lease_expires_at_unix_ms\x18\x02 \x01(\x03R\x14leaseExpiresAtUnixMs\"\xc1\x03\n" +
 	"\x19MediaOutputSettlementItem\x12\x1b\n" +
 	"\toutput_id\x18\x01 \x01(\tR\boutputId\x12!\n" +
 	"\foutput_index\x18\x02 \x01(\x05R\voutputIndex\x12\x1c\n" +
@@ -12058,7 +12190,20 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\thas_audio\x18\x05 \x01(\bR\bhasAudio\x12\x14\n" +
 	"\x05width\x18\x06 \x01(\x05R\x05width\x12\x16\n" +
 	"\x06height\x18\a \x01(\x05R\x06height\x12!\n" +
-	"\ffailure_code\x18\b \x01(\tR\vfailureCode\"\xee\x06\n" +
+	"\ffailure_code\x18\b \x01(\tR\vfailureCode\x12G\n" +
+	"\x1eprovider_reported_cost_usd_dec\x18\t \x01(\tH\x00R\x1aproviderReportedCostUsdDec\x88\x01\x01\x123\n" +
+	"\x13provider_receipt_id\x18\n" +
+	" \x01(\tH\x01R\x11providerReceiptId\x88\x01\x01B!\n" +
+	"\x1f_provider_reported_cost_usd_decB\x16\n" +
+	"\x14_provider_receipt_id\"\x84\x02\n" +
+	" PreprocessingComponentSettlement\x12%\n" +
+	"\x0ecomponent_code\x18\x01 \x01(\tR\rcomponentCode\x12\x1a\n" +
+	"\bquantity\x18\x02 \x01(\x03R\bquantity\x12G\n" +
+	"\x1eprovider_reported_cost_usd_dec\x18\x03 \x01(\tH\x00R\x1aproviderReportedCostUsdDec\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"receipt_id\x18\x04 \x01(\tH\x01R\treceiptId\x88\x01\x01B!\n" +
+	"\x1f_provider_reported_cost_usd_decB\r\n" +
+	"\v_receipt_id\"\xee\x06\n" +
 	"\x11AttemptCostRecord\x12\x1d\n" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12\x1f\n" +
@@ -12087,7 +12232,7 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\x05nonce\x18\x01 \x01(\tR\x05nonce\x12+\n" +
 	"\x12signed_at_unix_sec\x18\x02 \x01(\x03R\x0fsignedAtUnixSec\"7\n" +
 	"\x1bClaimDataplaneNonceResponse\x12\x18\n" +
-	"\aclaimed\x18\x01 \x01(\bR\aclaimed\"\x90\b\n" +
+	"\aclaimed\x18\x01 \x01(\bR\aclaimed\"\x8a\t\n" +
 	"\rSettleRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12<\n" +
@@ -12107,7 +12252,8 @@ const file_maxshot_gateway_internal_v1_execution_proto_rawDesc = "" +
 	"\battempts\x18\r \x03(\v2..maxshot.gateway_internal.v1.AttemptCostRecordR\battempts\x12W\n" +
 	"\x14customer_charge_mode\x18\x0e \x01(\x0e2%.maxshot.common.v1.CustomerChargeModeR\x12customerChargeMode\x12\\\n" +
 	",provider_reported_customer_base_cost_usd_dec\x18\x0f \x01(\tR&providerReportedCustomerBaseCostUsdDec\x12X\n" +
-	"\rhttp_response\x18\x10 \x01(\v23.maxshot.gateway_internal.v1.IdempotentHttpResponseR\fhttpResponse\"\xec\t\n" +
+	"\rhttp_response\x18\x10 \x01(\v23.maxshot.gateway_internal.v1.IdempotentHttpResponseR\fhttpResponse\x12x\n" +
+	"\x18preprocessing_components\x18\x11 \x03(\v2=.maxshot.gateway_internal.v1.PreprocessingComponentSettlementR\x17preprocessingComponents\"\xec\t\n" +
 	"\x0eSettleResponse\x12\x18\n" +
 	"\asettled\x18\x01 \x01(\bR\asettled\x124\n" +
 	"\x16final_customer_credits\x18\x02 \x01(\x03R\x14finalCustomerCredits\x12D\n" +
@@ -12891,7 +13037,7 @@ func file_maxshot_gateway_internal_v1_execution_proto_rawDescGZIP() []byte {
 }
 
 var file_maxshot_gateway_internal_v1_execution_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
-var file_maxshot_gateway_internal_v1_execution_proto_msgTypes = make([]protoimpl.MessageInfo, 157)
+var file_maxshot_gateway_internal_v1_execution_proto_msgTypes = make([]protoimpl.MessageInfo, 158)
 var file_maxshot_gateway_internal_v1_execution_proto_goTypes = []any{
 	(ExecutionChannel)(0),                      // 0: maxshot.gateway_internal.v1.ExecutionChannel
 	(RouteSelectionMode)(0),                    // 1: maxshot.gateway_internal.v1.RouteSelectionMode
@@ -12929,175 +13075,176 @@ var file_maxshot_gateway_internal_v1_execution_proto_goTypes = []any{
 	(*ExtendExecutionLeaseRequest)(nil),        // 33: maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
 	(*ExtendExecutionLeaseResponse)(nil),       // 34: maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
 	(*MediaOutputSettlementItem)(nil),          // 35: maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	(*AttemptCostRecord)(nil),                  // 36: maxshot.gateway_internal.v1.AttemptCostRecord
-	(*ClaimDataplaneNonceRequest)(nil),         // 37: maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
-	(*ClaimDataplaneNonceResponse)(nil),        // 38: maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
-	(*SettleRequest)(nil),                      // 39: maxshot.gateway_internal.v1.SettleRequest
-	(*SettleResponse)(nil),                     // 40: maxshot.gateway_internal.v1.SettleResponse
-	(*MarkUncertainRequest)(nil),               // 41: maxshot.gateway_internal.v1.MarkUncertainRequest
-	(*MarkUncertainResponse)(nil),              // 42: maxshot.gateway_internal.v1.MarkUncertainResponse
-	(*ResolveUncertainRequest)(nil),            // 43: maxshot.gateway_internal.v1.ResolveUncertainRequest
-	(*ResolveUncertainResponse)(nil),           // 44: maxshot.gateway_internal.v1.ResolveUncertainResponse
-	(*IdempotentHttpResponse)(nil),             // 45: maxshot.gateway_internal.v1.IdempotentHttpResponse
-	(*RecordAttemptObservationRequest)(nil),    // 46: maxshot.gateway_internal.v1.RecordAttemptObservationRequest
-	(*RecordAttemptObservationResponse)(nil),   // 47: maxshot.gateway_internal.v1.RecordAttemptObservationResponse
-	(*ClaimExecutionRecoveryRequest)(nil),      // 48: maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
-	(*ExecutionRecoveryClaim)(nil),             // 49: maxshot.gateway_internal.v1.ExecutionRecoveryClaim
-	(*ClaimExecutionRecoveryResponse)(nil),     // 50: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
-	(*GetBillingCatalogStateRequest)(nil),      // 51: maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
-	(*GetBillingCatalogStateResponse)(nil),     // 52: maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
-	(*RegisterAccountRequest)(nil),             // 53: maxshot.gateway_internal.v1.RegisterAccountRequest
-	(*RegisterAccountResponse)(nil),            // 54: maxshot.gateway_internal.v1.RegisterAccountResponse
-	(*ApiKeyPolicy)(nil),                       // 55: maxshot.gateway_internal.v1.ApiKeyPolicy
-	(*ManagedApiKey)(nil),                      // 56: maxshot.gateway_internal.v1.ManagedApiKey
-	(*CreateApiKeyRequest)(nil),                // 57: maxshot.gateway_internal.v1.CreateApiKeyRequest
-	(*CreateApiKeyResponse)(nil),               // 58: maxshot.gateway_internal.v1.CreateApiKeyResponse
-	(*UpdateApiKeyRequest)(nil),                // 59: maxshot.gateway_internal.v1.UpdateApiKeyRequest
-	(*UpdateApiKeyResponse)(nil),               // 60: maxshot.gateway_internal.v1.UpdateApiKeyResponse
-	(*RevokeApiKeyRequest)(nil),                // 61: maxshot.gateway_internal.v1.RevokeApiKeyRequest
-	(*RevokeApiKeyResponse)(nil),               // 62: maxshot.gateway_internal.v1.RevokeApiKeyResponse
-	(*ListApiKeysRequest)(nil),                 // 63: maxshot.gateway_internal.v1.ListApiKeysRequest
-	(*ListApiKeysResponse)(nil),                // 64: maxshot.gateway_internal.v1.ListApiKeysResponse
-	(*AccountFundingSettings)(nil),             // 65: maxshot.gateway_internal.v1.AccountFundingSettings
-	(*GetAccountFundingRequest)(nil),           // 66: maxshot.gateway_internal.v1.GetAccountFundingRequest
-	(*GetAccountFundingResponse)(nil),          // 67: maxshot.gateway_internal.v1.GetAccountFundingResponse
-	(*UpdateAccountSettingsRequest)(nil),       // 68: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
-	(*UpdateAccountSettingsResponse)(nil),      // 69: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
-	(*SubscriptionPlanVersion)(nil),            // 70: maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	(*AccountSubscription)(nil),                // 71: maxshot.gateway_internal.v1.AccountSubscription
-	(*SubscriptionInvoice)(nil),                // 72: maxshot.gateway_internal.v1.SubscriptionInvoice
-	(*ListSubscriptionPlansRequest)(nil),       // 73: maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
-	(*ListSubscriptionPlansResponse)(nil),      // 74: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
-	(*GetSubscriptionRequest)(nil),             // 75: maxshot.gateway_internal.v1.GetSubscriptionRequest
-	(*GetSubscriptionResponse)(nil),            // 76: maxshot.gateway_internal.v1.GetSubscriptionResponse
-	(*PurchaseSubscriptionRequest)(nil),        // 77: maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
-	(*PurchaseSubscriptionResponse)(nil),       // 78: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
-	(*RenewSubscriptionRequest)(nil),           // 79: maxshot.gateway_internal.v1.RenewSubscriptionRequest
-	(*RenewSubscriptionResponse)(nil),          // 80: maxshot.gateway_internal.v1.RenewSubscriptionResponse
-	(*CancelSubscriptionRequest)(nil),          // 81: maxshot.gateway_internal.v1.CancelSubscriptionRequest
-	(*CancelSubscriptionResponse)(nil),         // 82: maxshot.gateway_internal.v1.CancelSubscriptionResponse
-	(*SchedulePlanChangeRequest)(nil),          // 83: maxshot.gateway_internal.v1.SchedulePlanChangeRequest
-	(*SchedulePlanChangeResponse)(nil),         // 84: maxshot.gateway_internal.v1.SchedulePlanChangeResponse
-	(*ListInvoicesRequest)(nil),                // 85: maxshot.gateway_internal.v1.ListInvoicesRequest
-	(*ListInvoicesResponse)(nil),               // 86: maxshot.gateway_internal.v1.ListInvoicesResponse
-	(*GetInvoiceRequest)(nil),                  // 87: maxshot.gateway_internal.v1.GetInvoiceRequest
-	(*GetInvoiceResponse)(nil),                 // 88: maxshot.gateway_internal.v1.GetInvoiceResponse
-	(*GetDepositAddressRequest)(nil),           // 89: maxshot.gateway_internal.v1.GetDepositAddressRequest
-	(*GetDepositAddressResponse)(nil),          // 90: maxshot.gateway_internal.v1.GetDepositAddressResponse
-	(*TopupOrder)(nil),                         // 91: maxshot.gateway_internal.v1.TopupOrder
-	(*CreateTopupOrderRequest)(nil),            // 92: maxshot.gateway_internal.v1.CreateTopupOrderRequest
-	(*CreateTopupOrderResponse)(nil),           // 93: maxshot.gateway_internal.v1.CreateTopupOrderResponse
-	(*RecordStripePaymentRequest)(nil),         // 94: maxshot.gateway_internal.v1.RecordStripePaymentRequest
-	(*RecordStripePaymentResponse)(nil),        // 95: maxshot.gateway_internal.v1.RecordStripePaymentResponse
-	(*ListTopupsRequest)(nil),                  // 96: maxshot.gateway_internal.v1.ListTopupsRequest
-	(*ListTopupsResponse)(nil),                 // 97: maxshot.gateway_internal.v1.ListTopupsResponse
-	(*LinkedWallet)(nil),                       // 98: maxshot.gateway_internal.v1.LinkedWallet
-	(*LinkWalletRequest)(nil),                  // 99: maxshot.gateway_internal.v1.LinkWalletRequest
-	(*LinkWalletResponse)(nil),                 // 100: maxshot.gateway_internal.v1.LinkWalletResponse
-	(*GetWalletLinkRequest)(nil),               // 101: maxshot.gateway_internal.v1.GetWalletLinkRequest
-	(*GetWalletLinkResponse)(nil),              // 102: maxshot.gateway_internal.v1.GetWalletLinkResponse
-	(*AcceptFundedTermRequest)(nil),            // 103: maxshot.gateway_internal.v1.AcceptFundedTermRequest
-	(*AcceptFundedTermResponse)(nil),           // 104: maxshot.gateway_internal.v1.AcceptFundedTermResponse
-	(*GetCurrentFundedTermRequest)(nil),        // 105: maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
-	(*GetCurrentFundedTermResponse)(nil),       // 106: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
-	(*PrepareAccountMergeRequest)(nil),         // 107: maxshot.gateway_internal.v1.PrepareAccountMergeRequest
-	(*PrepareAccountMergeResponse)(nil),        // 108: maxshot.gateway_internal.v1.PrepareAccountMergeResponse
-	(*CommitAccountMergeRequest)(nil),          // 109: maxshot.gateway_internal.v1.CommitAccountMergeRequest
-	(*CommitAccountMergeResponse)(nil),         // 110: maxshot.gateway_internal.v1.CommitAccountMergeResponse
-	(*AccountUsage)(nil),                       // 111: maxshot.gateway_internal.v1.AccountUsage
-	(*ListUsageRequest)(nil),                   // 112: maxshot.gateway_internal.v1.ListUsageRequest
-	(*ListUsageResponse)(nil),                  // 113: maxshot.gateway_internal.v1.ListUsageResponse
-	(*GetUsageDetailRequest)(nil),              // 114: maxshot.gateway_internal.v1.GetUsageDetailRequest
-	(*GetUsageDetailResponse)(nil),             // 115: maxshot.gateway_internal.v1.GetUsageDetailResponse
-	(*AccountNotice)(nil),                      // 116: maxshot.gateway_internal.v1.AccountNotice
-	(*ListAccountNoticesRequest)(nil),          // 117: maxshot.gateway_internal.v1.ListAccountNoticesRequest
-	(*ListAccountNoticesResponse)(nil),         // 118: maxshot.gateway_internal.v1.ListAccountNoticesResponse
-	(*AckAccountNoticeRequest)(nil),            // 119: maxshot.gateway_internal.v1.AckAccountNoticeRequest
-	(*AckAccountNoticeResponse)(nil),           // 120: maxshot.gateway_internal.v1.AckAccountNoticeResponse
-	(*GetReferralSummaryRequest)(nil),          // 121: maxshot.gateway_internal.v1.GetReferralSummaryRequest
-	(*GetReferralSummaryResponse)(nil),         // 122: maxshot.gateway_internal.v1.GetReferralSummaryResponse
-	(*SetReferralAttributionRequest)(nil),      // 123: maxshot.gateway_internal.v1.SetReferralAttributionRequest
-	(*SetReferralAttributionResponse)(nil),     // 124: maxshot.gateway_internal.v1.SetReferralAttributionResponse
-	(*OperatorContext)(nil),                    // 125: maxshot.gateway_internal.v1.OperatorContext
-	(*AdminMutationResult)(nil),                // 126: maxshot.gateway_internal.v1.AdminMutationResult
-	(*PlanCostValidation)(nil),                 // 127: maxshot.gateway_internal.v1.PlanCostValidation
-	(*CreatePlanDraftRequest)(nil),             // 128: maxshot.gateway_internal.v1.CreatePlanDraftRequest
-	(*CreatePlanDraftResponse)(nil),            // 129: maxshot.gateway_internal.v1.CreatePlanDraftResponse
-	(*ValidatePlanVersionRequest)(nil),         // 130: maxshot.gateway_internal.v1.ValidatePlanVersionRequest
-	(*ValidatePlanVersionResponse)(nil),        // 131: maxshot.gateway_internal.v1.ValidatePlanVersionResponse
-	(*PreviewPlanImpactRequest)(nil),           // 132: maxshot.gateway_internal.v1.PreviewPlanImpactRequest
-	(*PreviewPlanImpactResponse)(nil),          // 133: maxshot.gateway_internal.v1.PreviewPlanImpactResponse
-	(*PublishPlanVersionRequest)(nil),          // 134: maxshot.gateway_internal.v1.PublishPlanVersionRequest
-	(*PublishPlanVersionResponse)(nil),         // 135: maxshot.gateway_internal.v1.PublishPlanVersionResponse
-	(*SetPlanSalesStatusRequest)(nil),          // 136: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
-	(*SetPlanSalesStatusResponse)(nil),         // 137: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
-	(*SetSpendingLockRequest)(nil),             // 138: maxshot.gateway_internal.v1.SetSpendingLockRequest
-	(*SetSpendingLockResponse)(nil),            // 139: maxshot.gateway_internal.v1.SetSpendingLockResponse
-	(*ManualLedgerAdjustmentRequest)(nil),      // 140: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
-	(*ManualLedgerAdjustmentResponse)(nil),     // 141: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
-	(*ResolveDepositReorgHoldRequest)(nil),     // 142: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
-	(*ResolveDepositReorgHoldResponse)(nil),    // 143: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
-	(*ReviewTopupRequest)(nil),                 // 144: maxshot.gateway_internal.v1.ReviewTopupRequest
-	(*ReviewTopupResponse)(nil),                // 145: maxshot.gateway_internal.v1.ReviewTopupResponse
-	(*RevokeReferralRewardRequest)(nil),        // 146: maxshot.gateway_internal.v1.RevokeReferralRewardRequest
-	(*RevokeReferralRewardResponse)(nil),       // 147: maxshot.gateway_internal.v1.RevokeReferralRewardResponse
-	(*ResolveDiscrepancyRequest)(nil),          // 148: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
-	(*ResolveDiscrepancyResponse)(nil),         // 149: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
-	(*RefundSettledRequestRequest)(nil),        // 150: maxshot.gateway_internal.v1.RefundSettledRequestRequest
-	(*RefundSettledRequestResponse)(nil),       // 151: maxshot.gateway_internal.v1.RefundSettledRequestResponse
-	(*UpsertFundedTermRequest)(nil),            // 152: maxshot.gateway_internal.v1.UpsertFundedTermRequest
-	(*UpsertFundedTermResponse)(nil),           // 153: maxshot.gateway_internal.v1.UpsertFundedTermResponse
-	(*LockFundedTermRequest)(nil),              // 154: maxshot.gateway_internal.v1.LockFundedTermRequest
-	(*LockFundedTermResponse)(nil),             // 155: maxshot.gateway_internal.v1.LockFundedTermResponse
-	(*SetCoverageThrottlePolicyRequest)(nil),   // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
-	(*SetCoverageThrottlePolicyResponse)(nil),  // 157: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
-	(*UpdateSystemSettingRequest)(nil),         // 158: maxshot.gateway_internal.v1.UpdateSystemSettingRequest
-	(*UpdateSystemSettingResponse)(nil),        // 159: maxshot.gateway_internal.v1.UpdateSystemSettingResponse
-	(*UpdateFreeModelQuotaPolicyRequest)(nil),  // 160: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
-	(*UpdateFreeModelQuotaPolicyResponse)(nil), // 161: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
-	(*ResolveUncertainJobRequest)(nil),         // 162: maxshot.gateway_internal.v1.ResolveUncertainJobRequest
-	(*ResolveUncertainJobResponse)(nil),        // 163: maxshot.gateway_internal.v1.ResolveUncertainJobResponse
-	(*ModerateMaterialRequest)(nil),            // 164: maxshot.gateway_internal.v1.ModerateMaterialRequest
-	(*ModerateMaterialResponse)(nil),           // 165: maxshot.gateway_internal.v1.ModerateMaterialResponse
-	(*ResolveAppealRequest)(nil),               // 166: maxshot.gateway_internal.v1.ResolveAppealRequest
-	(*ResolveAppealResponse)(nil),              // 167: maxshot.gateway_internal.v1.ResolveAppealResponse
-	(*v1.KeyValueAttribute)(nil),               // 168: maxshot.common.v1.KeyValueAttribute
-	(v1.FundingBucket)(0),                      // 169: maxshot.common.v1.FundingBucket
-	(v1.BudgetPeriodKind)(0),                   // 170: maxshot.common.v1.BudgetPeriodKind
-	(v1.RejectCode)(0),                         // 171: maxshot.common.v1.RejectCode
-	(v1.KeyFundingStrategy)(0),                 // 172: maxshot.common.v1.KeyFundingStrategy
-	(v1.SearchPolicy)(0),                       // 173: maxshot.common.v1.SearchPolicy
-	(v1.Modality)(0),                           // 174: maxshot.common.v1.Modality
-	(v1.CustomerChargeMode)(0),                 // 175: maxshot.common.v1.CustomerChargeMode
-	(*v1.BudgetPeriodRule)(nil),                // 176: maxshot.common.v1.BudgetPeriodRule
-	(*v1.CursorPageRequest)(nil),               // 177: maxshot.common.v1.CursorPageRequest
-	(*v1.CursorPageResponse)(nil),              // 178: maxshot.common.v1.CursorPageResponse
-	(*v11.TermAcceptance)(nil),                 // 179: maxshot.contract_grant.v1.TermAcceptance
-	(*v11.FundedTermConfig)(nil),               // 180: maxshot.contract_grant.v1.FundedTermConfig
-	(*v11.AitCoverageThrottlePolicy)(nil),      // 181: maxshot.contract_grant.v1.AitCoverageThrottlePolicy
+	(*PreprocessingComponentSettlement)(nil),   // 36: maxshot.gateway_internal.v1.PreprocessingComponentSettlement
+	(*AttemptCostRecord)(nil),                  // 37: maxshot.gateway_internal.v1.AttemptCostRecord
+	(*ClaimDataplaneNonceRequest)(nil),         // 38: maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
+	(*ClaimDataplaneNonceResponse)(nil),        // 39: maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
+	(*SettleRequest)(nil),                      // 40: maxshot.gateway_internal.v1.SettleRequest
+	(*SettleResponse)(nil),                     // 41: maxshot.gateway_internal.v1.SettleResponse
+	(*MarkUncertainRequest)(nil),               // 42: maxshot.gateway_internal.v1.MarkUncertainRequest
+	(*MarkUncertainResponse)(nil),              // 43: maxshot.gateway_internal.v1.MarkUncertainResponse
+	(*ResolveUncertainRequest)(nil),            // 44: maxshot.gateway_internal.v1.ResolveUncertainRequest
+	(*ResolveUncertainResponse)(nil),           // 45: maxshot.gateway_internal.v1.ResolveUncertainResponse
+	(*IdempotentHttpResponse)(nil),             // 46: maxshot.gateway_internal.v1.IdempotentHttpResponse
+	(*RecordAttemptObservationRequest)(nil),    // 47: maxshot.gateway_internal.v1.RecordAttemptObservationRequest
+	(*RecordAttemptObservationResponse)(nil),   // 48: maxshot.gateway_internal.v1.RecordAttemptObservationResponse
+	(*ClaimExecutionRecoveryRequest)(nil),      // 49: maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
+	(*ExecutionRecoveryClaim)(nil),             // 50: maxshot.gateway_internal.v1.ExecutionRecoveryClaim
+	(*ClaimExecutionRecoveryResponse)(nil),     // 51: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
+	(*GetBillingCatalogStateRequest)(nil),      // 52: maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
+	(*GetBillingCatalogStateResponse)(nil),     // 53: maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
+	(*RegisterAccountRequest)(nil),             // 54: maxshot.gateway_internal.v1.RegisterAccountRequest
+	(*RegisterAccountResponse)(nil),            // 55: maxshot.gateway_internal.v1.RegisterAccountResponse
+	(*ApiKeyPolicy)(nil),                       // 56: maxshot.gateway_internal.v1.ApiKeyPolicy
+	(*ManagedApiKey)(nil),                      // 57: maxshot.gateway_internal.v1.ManagedApiKey
+	(*CreateApiKeyRequest)(nil),                // 58: maxshot.gateway_internal.v1.CreateApiKeyRequest
+	(*CreateApiKeyResponse)(nil),               // 59: maxshot.gateway_internal.v1.CreateApiKeyResponse
+	(*UpdateApiKeyRequest)(nil),                // 60: maxshot.gateway_internal.v1.UpdateApiKeyRequest
+	(*UpdateApiKeyResponse)(nil),               // 61: maxshot.gateway_internal.v1.UpdateApiKeyResponse
+	(*RevokeApiKeyRequest)(nil),                // 62: maxshot.gateway_internal.v1.RevokeApiKeyRequest
+	(*RevokeApiKeyResponse)(nil),               // 63: maxshot.gateway_internal.v1.RevokeApiKeyResponse
+	(*ListApiKeysRequest)(nil),                 // 64: maxshot.gateway_internal.v1.ListApiKeysRequest
+	(*ListApiKeysResponse)(nil),                // 65: maxshot.gateway_internal.v1.ListApiKeysResponse
+	(*AccountFundingSettings)(nil),             // 66: maxshot.gateway_internal.v1.AccountFundingSettings
+	(*GetAccountFundingRequest)(nil),           // 67: maxshot.gateway_internal.v1.GetAccountFundingRequest
+	(*GetAccountFundingResponse)(nil),          // 68: maxshot.gateway_internal.v1.GetAccountFundingResponse
+	(*UpdateAccountSettingsRequest)(nil),       // 69: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
+	(*UpdateAccountSettingsResponse)(nil),      // 70: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
+	(*SubscriptionPlanVersion)(nil),            // 71: maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	(*AccountSubscription)(nil),                // 72: maxshot.gateway_internal.v1.AccountSubscription
+	(*SubscriptionInvoice)(nil),                // 73: maxshot.gateway_internal.v1.SubscriptionInvoice
+	(*ListSubscriptionPlansRequest)(nil),       // 74: maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
+	(*ListSubscriptionPlansResponse)(nil),      // 75: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
+	(*GetSubscriptionRequest)(nil),             // 76: maxshot.gateway_internal.v1.GetSubscriptionRequest
+	(*GetSubscriptionResponse)(nil),            // 77: maxshot.gateway_internal.v1.GetSubscriptionResponse
+	(*PurchaseSubscriptionRequest)(nil),        // 78: maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
+	(*PurchaseSubscriptionResponse)(nil),       // 79: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
+	(*RenewSubscriptionRequest)(nil),           // 80: maxshot.gateway_internal.v1.RenewSubscriptionRequest
+	(*RenewSubscriptionResponse)(nil),          // 81: maxshot.gateway_internal.v1.RenewSubscriptionResponse
+	(*CancelSubscriptionRequest)(nil),          // 82: maxshot.gateway_internal.v1.CancelSubscriptionRequest
+	(*CancelSubscriptionResponse)(nil),         // 83: maxshot.gateway_internal.v1.CancelSubscriptionResponse
+	(*SchedulePlanChangeRequest)(nil),          // 84: maxshot.gateway_internal.v1.SchedulePlanChangeRequest
+	(*SchedulePlanChangeResponse)(nil),         // 85: maxshot.gateway_internal.v1.SchedulePlanChangeResponse
+	(*ListInvoicesRequest)(nil),                // 86: maxshot.gateway_internal.v1.ListInvoicesRequest
+	(*ListInvoicesResponse)(nil),               // 87: maxshot.gateway_internal.v1.ListInvoicesResponse
+	(*GetInvoiceRequest)(nil),                  // 88: maxshot.gateway_internal.v1.GetInvoiceRequest
+	(*GetInvoiceResponse)(nil),                 // 89: maxshot.gateway_internal.v1.GetInvoiceResponse
+	(*GetDepositAddressRequest)(nil),           // 90: maxshot.gateway_internal.v1.GetDepositAddressRequest
+	(*GetDepositAddressResponse)(nil),          // 91: maxshot.gateway_internal.v1.GetDepositAddressResponse
+	(*TopupOrder)(nil),                         // 92: maxshot.gateway_internal.v1.TopupOrder
+	(*CreateTopupOrderRequest)(nil),            // 93: maxshot.gateway_internal.v1.CreateTopupOrderRequest
+	(*CreateTopupOrderResponse)(nil),           // 94: maxshot.gateway_internal.v1.CreateTopupOrderResponse
+	(*RecordStripePaymentRequest)(nil),         // 95: maxshot.gateway_internal.v1.RecordStripePaymentRequest
+	(*RecordStripePaymentResponse)(nil),        // 96: maxshot.gateway_internal.v1.RecordStripePaymentResponse
+	(*ListTopupsRequest)(nil),                  // 97: maxshot.gateway_internal.v1.ListTopupsRequest
+	(*ListTopupsResponse)(nil),                 // 98: maxshot.gateway_internal.v1.ListTopupsResponse
+	(*LinkedWallet)(nil),                       // 99: maxshot.gateway_internal.v1.LinkedWallet
+	(*LinkWalletRequest)(nil),                  // 100: maxshot.gateway_internal.v1.LinkWalletRequest
+	(*LinkWalletResponse)(nil),                 // 101: maxshot.gateway_internal.v1.LinkWalletResponse
+	(*GetWalletLinkRequest)(nil),               // 102: maxshot.gateway_internal.v1.GetWalletLinkRequest
+	(*GetWalletLinkResponse)(nil),              // 103: maxshot.gateway_internal.v1.GetWalletLinkResponse
+	(*AcceptFundedTermRequest)(nil),            // 104: maxshot.gateway_internal.v1.AcceptFundedTermRequest
+	(*AcceptFundedTermResponse)(nil),           // 105: maxshot.gateway_internal.v1.AcceptFundedTermResponse
+	(*GetCurrentFundedTermRequest)(nil),        // 106: maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
+	(*GetCurrentFundedTermResponse)(nil),       // 107: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
+	(*PrepareAccountMergeRequest)(nil),         // 108: maxshot.gateway_internal.v1.PrepareAccountMergeRequest
+	(*PrepareAccountMergeResponse)(nil),        // 109: maxshot.gateway_internal.v1.PrepareAccountMergeResponse
+	(*CommitAccountMergeRequest)(nil),          // 110: maxshot.gateway_internal.v1.CommitAccountMergeRequest
+	(*CommitAccountMergeResponse)(nil),         // 111: maxshot.gateway_internal.v1.CommitAccountMergeResponse
+	(*AccountUsage)(nil),                       // 112: maxshot.gateway_internal.v1.AccountUsage
+	(*ListUsageRequest)(nil),                   // 113: maxshot.gateway_internal.v1.ListUsageRequest
+	(*ListUsageResponse)(nil),                  // 114: maxshot.gateway_internal.v1.ListUsageResponse
+	(*GetUsageDetailRequest)(nil),              // 115: maxshot.gateway_internal.v1.GetUsageDetailRequest
+	(*GetUsageDetailResponse)(nil),             // 116: maxshot.gateway_internal.v1.GetUsageDetailResponse
+	(*AccountNotice)(nil),                      // 117: maxshot.gateway_internal.v1.AccountNotice
+	(*ListAccountNoticesRequest)(nil),          // 118: maxshot.gateway_internal.v1.ListAccountNoticesRequest
+	(*ListAccountNoticesResponse)(nil),         // 119: maxshot.gateway_internal.v1.ListAccountNoticesResponse
+	(*AckAccountNoticeRequest)(nil),            // 120: maxshot.gateway_internal.v1.AckAccountNoticeRequest
+	(*AckAccountNoticeResponse)(nil),           // 121: maxshot.gateway_internal.v1.AckAccountNoticeResponse
+	(*GetReferralSummaryRequest)(nil),          // 122: maxshot.gateway_internal.v1.GetReferralSummaryRequest
+	(*GetReferralSummaryResponse)(nil),         // 123: maxshot.gateway_internal.v1.GetReferralSummaryResponse
+	(*SetReferralAttributionRequest)(nil),      // 124: maxshot.gateway_internal.v1.SetReferralAttributionRequest
+	(*SetReferralAttributionResponse)(nil),     // 125: maxshot.gateway_internal.v1.SetReferralAttributionResponse
+	(*OperatorContext)(nil),                    // 126: maxshot.gateway_internal.v1.OperatorContext
+	(*AdminMutationResult)(nil),                // 127: maxshot.gateway_internal.v1.AdminMutationResult
+	(*PlanCostValidation)(nil),                 // 128: maxshot.gateway_internal.v1.PlanCostValidation
+	(*CreatePlanDraftRequest)(nil),             // 129: maxshot.gateway_internal.v1.CreatePlanDraftRequest
+	(*CreatePlanDraftResponse)(nil),            // 130: maxshot.gateway_internal.v1.CreatePlanDraftResponse
+	(*ValidatePlanVersionRequest)(nil),         // 131: maxshot.gateway_internal.v1.ValidatePlanVersionRequest
+	(*ValidatePlanVersionResponse)(nil),        // 132: maxshot.gateway_internal.v1.ValidatePlanVersionResponse
+	(*PreviewPlanImpactRequest)(nil),           // 133: maxshot.gateway_internal.v1.PreviewPlanImpactRequest
+	(*PreviewPlanImpactResponse)(nil),          // 134: maxshot.gateway_internal.v1.PreviewPlanImpactResponse
+	(*PublishPlanVersionRequest)(nil),          // 135: maxshot.gateway_internal.v1.PublishPlanVersionRequest
+	(*PublishPlanVersionResponse)(nil),         // 136: maxshot.gateway_internal.v1.PublishPlanVersionResponse
+	(*SetPlanSalesStatusRequest)(nil),          // 137: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
+	(*SetPlanSalesStatusResponse)(nil),         // 138: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
+	(*SetSpendingLockRequest)(nil),             // 139: maxshot.gateway_internal.v1.SetSpendingLockRequest
+	(*SetSpendingLockResponse)(nil),            // 140: maxshot.gateway_internal.v1.SetSpendingLockResponse
+	(*ManualLedgerAdjustmentRequest)(nil),      // 141: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
+	(*ManualLedgerAdjustmentResponse)(nil),     // 142: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
+	(*ResolveDepositReorgHoldRequest)(nil),     // 143: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
+	(*ResolveDepositReorgHoldResponse)(nil),    // 144: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
+	(*ReviewTopupRequest)(nil),                 // 145: maxshot.gateway_internal.v1.ReviewTopupRequest
+	(*ReviewTopupResponse)(nil),                // 146: maxshot.gateway_internal.v1.ReviewTopupResponse
+	(*RevokeReferralRewardRequest)(nil),        // 147: maxshot.gateway_internal.v1.RevokeReferralRewardRequest
+	(*RevokeReferralRewardResponse)(nil),       // 148: maxshot.gateway_internal.v1.RevokeReferralRewardResponse
+	(*ResolveDiscrepancyRequest)(nil),          // 149: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
+	(*ResolveDiscrepancyResponse)(nil),         // 150: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
+	(*RefundSettledRequestRequest)(nil),        // 151: maxshot.gateway_internal.v1.RefundSettledRequestRequest
+	(*RefundSettledRequestResponse)(nil),       // 152: maxshot.gateway_internal.v1.RefundSettledRequestResponse
+	(*UpsertFundedTermRequest)(nil),            // 153: maxshot.gateway_internal.v1.UpsertFundedTermRequest
+	(*UpsertFundedTermResponse)(nil),           // 154: maxshot.gateway_internal.v1.UpsertFundedTermResponse
+	(*LockFundedTermRequest)(nil),              // 155: maxshot.gateway_internal.v1.LockFundedTermRequest
+	(*LockFundedTermResponse)(nil),             // 156: maxshot.gateway_internal.v1.LockFundedTermResponse
+	(*SetCoverageThrottlePolicyRequest)(nil),   // 157: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
+	(*SetCoverageThrottlePolicyResponse)(nil),  // 158: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
+	(*UpdateSystemSettingRequest)(nil),         // 159: maxshot.gateway_internal.v1.UpdateSystemSettingRequest
+	(*UpdateSystemSettingResponse)(nil),        // 160: maxshot.gateway_internal.v1.UpdateSystemSettingResponse
+	(*UpdateFreeModelQuotaPolicyRequest)(nil),  // 161: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
+	(*UpdateFreeModelQuotaPolicyResponse)(nil), // 162: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
+	(*ResolveUncertainJobRequest)(nil),         // 163: maxshot.gateway_internal.v1.ResolveUncertainJobRequest
+	(*ResolveUncertainJobResponse)(nil),        // 164: maxshot.gateway_internal.v1.ResolveUncertainJobResponse
+	(*ModerateMaterialRequest)(nil),            // 165: maxshot.gateway_internal.v1.ModerateMaterialRequest
+	(*ModerateMaterialResponse)(nil),           // 166: maxshot.gateway_internal.v1.ModerateMaterialResponse
+	(*ResolveAppealRequest)(nil),               // 167: maxshot.gateway_internal.v1.ResolveAppealRequest
+	(*ResolveAppealResponse)(nil),              // 168: maxshot.gateway_internal.v1.ResolveAppealResponse
+	(*v1.KeyValueAttribute)(nil),               // 169: maxshot.common.v1.KeyValueAttribute
+	(v1.FundingBucket)(0),                      // 170: maxshot.common.v1.FundingBucket
+	(v1.BudgetPeriodKind)(0),                   // 171: maxshot.common.v1.BudgetPeriodKind
+	(v1.RejectCode)(0),                         // 172: maxshot.common.v1.RejectCode
+	(v1.KeyFundingStrategy)(0),                 // 173: maxshot.common.v1.KeyFundingStrategy
+	(v1.SearchPolicy)(0),                       // 174: maxshot.common.v1.SearchPolicy
+	(v1.Modality)(0),                           // 175: maxshot.common.v1.Modality
+	(v1.CustomerChargeMode)(0),                 // 176: maxshot.common.v1.CustomerChargeMode
+	(*v1.BudgetPeriodRule)(nil),                // 177: maxshot.common.v1.BudgetPeriodRule
+	(*v1.CursorPageRequest)(nil),               // 178: maxshot.common.v1.CursorPageRequest
+	(*v1.CursorPageResponse)(nil),              // 179: maxshot.common.v1.CursorPageResponse
+	(*v11.TermAcceptance)(nil),                 // 180: maxshot.contract_grant.v1.TermAcceptance
+	(*v11.FundedTermConfig)(nil),               // 181: maxshot.contract_grant.v1.FundedTermConfig
+	(*v11.AitCoverageThrottlePolicy)(nil),      // 182: maxshot.contract_grant.v1.AitCoverageThrottlePolicy
 }
 var file_maxshot_gateway_internal_v1_execution_proto_depIdxs = []int32{
-	168, // 0: maxshot.gateway_internal.v1.UsageBound.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
+	169, // 0: maxshot.gateway_internal.v1.UsageBound.media_attributes:type_name -> maxshot.common.v1.KeyValueAttribute
 	11,  // 1: maxshot.gateway_internal.v1.UsageBound.media_dimensions:type_name -> maxshot.gateway_internal.v1.MediaPricingDimensions
-	169, // 2: maxshot.gateway_internal.v1.BucketAllocationLine.bucket:type_name -> maxshot.common.v1.FundingBucket
-	170, // 3: maxshot.gateway_internal.v1.SpendingLimitDiagnostic.period:type_name -> maxshot.common.v1.BudgetPeriodKind
-	169, // 4: maxshot.gateway_internal.v1.BucketBalanceView.bucket:type_name -> maxshot.common.v1.FundingBucket
-	171, // 5: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
-	172, // 6: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.key_funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
-	173, // 7: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.search_policy:type_name -> maxshot.common.v1.SearchPolicy
+	170, // 2: maxshot.gateway_internal.v1.BucketAllocationLine.bucket:type_name -> maxshot.common.v1.FundingBucket
+	171, // 3: maxshot.gateway_internal.v1.SpendingLimitDiagnostic.period:type_name -> maxshot.common.v1.BudgetPeriodKind
+	170, // 4: maxshot.gateway_internal.v1.BucketBalanceView.bucket:type_name -> maxshot.common.v1.FundingBucket
+	172, // 5: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
+	173, // 6: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.key_funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
+	174, // 7: maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse.search_policy:type_name -> maxshot.common.v1.SearchPolicy
 	0,   // 8: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	169, // 9: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.spendable_buckets:type_name -> maxshot.common.v1.FundingBucket
-	171, // 10: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.block_reason:type_name -> maxshot.common.v1.RejectCode
+	170, // 9: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.spendable_buckets:type_name -> maxshot.common.v1.FundingBucket
+	172, // 10: maxshot.gateway_internal.v1.ModelDiscoveryEvaluation.block_reason:type_name -> maxshot.common.v1.RejectCode
 	19,  // 11: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.bucket_balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
 	20,  // 12: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
 	21,  // 13: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.key_gross_window:type_name -> maxshot.gateway_internal.v1.KeyGrossWindowStatus
 	25,  // 14: maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse.models:type_name -> maxshot.gateway_internal.v1.ModelDiscoveryEvaluation
 	0,   // 15: maxshot.gateway_internal.v1.PreviewQuoteRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	174, // 16: maxshot.gateway_internal.v1.PreviewQuoteRequest.modality:type_name -> maxshot.common.v1.Modality
+	175, // 16: maxshot.gateway_internal.v1.PreviewQuoteRequest.modality:type_name -> maxshot.common.v1.Modality
 	1,   // 17: maxshot.gateway_internal.v1.PreviewQuoteRequest.selection_mode:type_name -> maxshot.gateway_internal.v1.RouteSelectionMode
 	12,  // 18: maxshot.gateway_internal.v1.PreviewQuoteRequest.estimate_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
 	12,  // 19: maxshot.gateway_internal.v1.PreviewQuoteRequest.hard_max_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	171, // 20: maxshot.gateway_internal.v1.PreviewQuoteResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
+	172, // 20: maxshot.gateway_internal.v1.PreviewQuoteResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
 	13,  // 21: maxshot.gateway_internal.v1.PreviewQuoteResponse.breakdown:type_name -> maxshot.gateway_internal.v1.QuoteComponentLine
 	14,  // 22: maxshot.gateway_internal.v1.PreviewQuoteResponse.projected_hold_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
 	15,  // 23: maxshot.gateway_internal.v1.PreviewQuoteResponse.budget_diagnostic:type_name -> maxshot.gateway_internal.v1.SpendingLimitDiagnostic
@@ -13107,20 +13254,20 @@ var file_maxshot_gateway_internal_v1_execution_proto_depIdxs = []int32{
 	21,  // 27: maxshot.gateway_internal.v1.PreviewQuoteResponse.key_gross_window:type_name -> maxshot.gateway_internal.v1.KeyGrossWindowStatus
 	6,   // 28: maxshot.gateway_internal.v1.PreviewQuoteResponse.free_quota_bypass_reason:type_name -> maxshot.gateway_internal.v1.FreeQuotaBypassReason
 	0,   // 29: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	174, // 30: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.modality:type_name -> maxshot.common.v1.Modality
+	175, // 30: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.modality:type_name -> maxshot.common.v1.Modality
 	1,   // 31: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.selection_mode:type_name -> maxshot.gateway_internal.v1.RouteSelectionMode
 	12,  // 32: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.estimate_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
 	12,  // 33: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.hard_max_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
-	175, // 34: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.customer_charge_mode_override:type_name -> maxshot.common.v1.CustomerChargeMode
+	176, // 34: maxshot.gateway_internal.v1.AuthorizeAndHoldRequest.customer_charge_mode_override:type_name -> maxshot.common.v1.CustomerChargeMode
 	2,   // 35: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.status:type_name -> maxshot.gateway_internal.v1.HoldDecisionStatus
-	171, // 36: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
+	172, // 36: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.reject_code:type_name -> maxshot.common.v1.RejectCode
 	18,  // 37: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.locked_versions:type_name -> maxshot.gateway_internal.v1.LockedVersionSet
 	14,  // 38: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.held_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
 	17,  // 39: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.threshold_warnings:type_name -> maxshot.gateway_internal.v1.ThresholdWarning
 	15,  // 40: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.budget_diagnostic:type_name -> maxshot.gateway_internal.v1.SpendingLimitDiagnostic
 	16,  // 41: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.credit_diagnostic:type_name -> maxshot.gateway_internal.v1.CreditShortfallDiagnostic
-	40,  // 42: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
-	45,  // 43: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
+	41,  // 42: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
+	46,  // 43: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.cached_http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
 	12,  // 44: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.effective_primary_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
 	12,  // 45: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.effective_backup_bound:type_name -> maxshot.gateway_internal.v1.UsageBound
 	28,  // 46: maxshot.gateway_internal.v1.AuthorizeAndHoldResponse.replacement_quote:type_name -> maxshot.gateway_internal.v1.PreviewQuoteResponse
@@ -13131,256 +13278,257 @@ var file_maxshot_gateway_internal_v1_execution_proto_depIdxs = []int32{
 	3,   // 51: maxshot.gateway_internal.v1.SettleRequest.outcome:type_name -> maxshot.gateway_internal.v1.SettlementOutcome
 	12,  // 52: maxshot.gateway_internal.v1.SettleRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
 	35,  // 53: maxshot.gateway_internal.v1.SettleRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	36,  // 54: maxshot.gateway_internal.v1.SettleRequest.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
-	175, // 55: maxshot.gateway_internal.v1.SettleRequest.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
-	45,  // 56: maxshot.gateway_internal.v1.SettleRequest.http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
-	14,  // 57: maxshot.gateway_internal.v1.SettleResponse.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	14,  // 58: maxshot.gateway_internal.v1.SettleResponse.released_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	8,   // 59: maxshot.gateway_internal.v1.SettleResponse.disposition:type_name -> maxshot.gateway_internal.v1.SettlementDisposition
-	5,   // 60: maxshot.gateway_internal.v1.ResolveUncertainRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
-	12,  // 61: maxshot.gateway_internal.v1.ResolveUncertainRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	35,  // 62: maxshot.gateway_internal.v1.ResolveUncertainRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	125, // 63: maxshot.gateway_internal.v1.ResolveUncertainRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	40,  // 64: maxshot.gateway_internal.v1.ResolveUncertainResponse.settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
-	168, // 65: maxshot.gateway_internal.v1.IdempotentHttpResponse.headers:type_name -> maxshot.common.v1.KeyValueAttribute
-	36,  // 66: maxshot.gateway_internal.v1.RecordAttemptObservationRequest.attempt:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
-	7,   // 67: maxshot.gateway_internal.v1.RecordAttemptObservationResponse.dispatch_state:type_name -> maxshot.gateway_internal.v1.AttemptDispatchState
-	0,   // 68: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
-	36,  // 69: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
-	175, // 70: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
-	49,  // 71: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse.claims:type_name -> maxshot.gateway_internal.v1.ExecutionRecoveryClaim
-	172, // 72: maxshot.gateway_internal.v1.ApiKeyPolicy.funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
-	176, // 73: maxshot.gateway_internal.v1.ApiKeyPolicy.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
-	173, // 74: maxshot.gateway_internal.v1.ApiKeyPolicy.search_policy:type_name -> maxshot.common.v1.SearchPolicy
-	55,  // 75: maxshot.gateway_internal.v1.ManagedApiKey.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
-	55,  // 76: maxshot.gateway_internal.v1.CreateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
-	56,  // 77: maxshot.gateway_internal.v1.CreateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	55,  // 78: maxshot.gateway_internal.v1.UpdateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
-	56,  // 79: maxshot.gateway_internal.v1.UpdateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	56,  // 80: maxshot.gateway_internal.v1.RevokeApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	177, // 81: maxshot.gateway_internal.v1.ListApiKeysRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	56,  // 82: maxshot.gateway_internal.v1.ListApiKeysResponse.keys:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
-	178, // 83: maxshot.gateway_internal.v1.ListApiKeysResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	176, // 84: maxshot.gateway_internal.v1.AccountFundingSettings.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
-	65,  // 85: maxshot.gateway_internal.v1.GetAccountFundingResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
-	19,  // 86: maxshot.gateway_internal.v1.GetAccountFundingResponse.balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
-	20,  // 87: maxshot.gateway_internal.v1.GetAccountFundingResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
-	65,  // 88: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
-	65,  // 89: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
-	70,  // 90: maxshot.gateway_internal.v1.AccountSubscription.current_plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	19,  // 91: maxshot.gateway_internal.v1.AccountSubscription.remaining_pools:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
-	20,  // 92: maxshot.gateway_internal.v1.AccountSubscription.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
-	70,  // 93: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse.plans:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	71,  // 94: maxshot.gateway_internal.v1.GetSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	71,  // 95: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	72,  // 96: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	71,  // 97: maxshot.gateway_internal.v1.RenewSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	72,  // 98: maxshot.gateway_internal.v1.RenewSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	71,  // 99: maxshot.gateway_internal.v1.CancelSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	71,  // 100: maxshot.gateway_internal.v1.SchedulePlanChangeResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
-	177, // 101: maxshot.gateway_internal.v1.ListInvoicesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	72,  // 102: maxshot.gateway_internal.v1.ListInvoicesResponse.invoices:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	178, // 103: maxshot.gateway_internal.v1.ListInvoicesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	72,  // 104: maxshot.gateway_internal.v1.GetInvoiceResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
-	91,  // 105: maxshot.gateway_internal.v1.CreateTopupOrderResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
-	91,  // 106: maxshot.gateway_internal.v1.RecordStripePaymentResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
-	177, // 107: maxshot.gateway_internal.v1.ListTopupsRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	91,  // 108: maxshot.gateway_internal.v1.ListTopupsResponse.topups:type_name -> maxshot.gateway_internal.v1.TopupOrder
-	178, // 109: maxshot.gateway_internal.v1.ListTopupsResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	98,  // 110: maxshot.gateway_internal.v1.LinkWalletResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
-	98,  // 111: maxshot.gateway_internal.v1.GetWalletLinkResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
-	179, // 112: maxshot.gateway_internal.v1.AcceptFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
-	180, // 113: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.current_term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
-	179, // 114: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
-	14,  // 115: maxshot.gateway_internal.v1.AccountUsage.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
-	12,  // 116: maxshot.gateway_internal.v1.AccountUsage.usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	177, // 117: maxshot.gateway_internal.v1.ListUsageRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	111, // 118: maxshot.gateway_internal.v1.ListUsageResponse.records:type_name -> maxshot.gateway_internal.v1.AccountUsage
-	178, // 119: maxshot.gateway_internal.v1.ListUsageResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	111, // 120: maxshot.gateway_internal.v1.GetUsageDetailResponse.usage:type_name -> maxshot.gateway_internal.v1.AccountUsage
-	177, // 121: maxshot.gateway_internal.v1.ListAccountNoticesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
-	116, // 122: maxshot.gateway_internal.v1.ListAccountNoticesResponse.notices:type_name -> maxshot.gateway_internal.v1.AccountNotice
-	178, // 123: maxshot.gateway_internal.v1.ListAccountNoticesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
-	116, // 124: maxshot.gateway_internal.v1.AckAccountNoticeResponse.notice:type_name -> maxshot.gateway_internal.v1.AccountNotice
-	10,  // 125: maxshot.gateway_internal.v1.OperatorContext.authentication_method:type_name -> maxshot.gateway_internal.v1.OperatorAuthenticationMethod
-	125, // 126: maxshot.gateway_internal.v1.CreatePlanDraftRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	70,  // 127: maxshot.gateway_internal.v1.CreatePlanDraftRequest.plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
-	126, // 128: maxshot.gateway_internal.v1.CreatePlanDraftResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	127, // 129: maxshot.gateway_internal.v1.ValidatePlanVersionResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
-	127, // 130: maxshot.gateway_internal.v1.PreviewPlanImpactResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
-	125, // 131: maxshot.gateway_internal.v1.PublishPlanVersionRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 132: maxshot.gateway_internal.v1.PublishPlanVersionResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 133: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 134: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 135: maxshot.gateway_internal.v1.SetSpendingLockRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 136: maxshot.gateway_internal.v1.SetSpendingLockResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 137: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	169, // 138: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.funding_bucket:type_name -> maxshot.common.v1.FundingBucket
-	126, // 139: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 140: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 141: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 142: maxshot.gateway_internal.v1.ReviewTopupRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 143: maxshot.gateway_internal.v1.ReviewTopupResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 144: maxshot.gateway_internal.v1.RevokeReferralRewardRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 145: maxshot.gateway_internal.v1.RevokeReferralRewardResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 146: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 147: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 148: maxshot.gateway_internal.v1.RefundSettledRequestRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 149: maxshot.gateway_internal.v1.RefundSettledRequestResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 150: maxshot.gateway_internal.v1.UpsertFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	180, // 151: maxshot.gateway_internal.v1.UpsertFundedTermRequest.term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
-	126, // 152: maxshot.gateway_internal.v1.UpsertFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 153: maxshot.gateway_internal.v1.LockFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 154: maxshot.gateway_internal.v1.LockFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 155: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	181, // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.policy:type_name -> maxshot.contract_grant.v1.AitCoverageThrottlePolicy
-	126, // 157: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 158: maxshot.gateway_internal.v1.UpdateSystemSettingRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 159: maxshot.gateway_internal.v1.UpdateSystemSettingResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 160: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 161: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 162: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	5,   // 163: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
-	35,  // 164: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
-	12,  // 165: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
-	126, // 166: maxshot.gateway_internal.v1.ResolveUncertainJobResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 167: maxshot.gateway_internal.v1.ModerateMaterialRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 168: maxshot.gateway_internal.v1.ModerateMaterialResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	125, // 169: maxshot.gateway_internal.v1.ResolveAppealRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
-	126, // 170: maxshot.gateway_internal.v1.ResolveAppealResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
-	22,  // 171: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:input_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeRequest
-	24,  // 172: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:input_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest
-	27,  // 173: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:input_type -> maxshot.gateway_internal.v1.PreviewQuoteRequest
-	29,  // 174: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:input_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldRequest
-	31,  // 175: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:input_type -> maxshot.gateway_internal.v1.MarkSendingRequest
-	33,  // 176: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:input_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
-	39,  // 177: maxshot.gateway_internal.v1.BillingExecutionService.Settle:input_type -> maxshot.gateway_internal.v1.SettleRequest
-	41,  // 178: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:input_type -> maxshot.gateway_internal.v1.MarkUncertainRequest
-	43,  // 179: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:input_type -> maxshot.gateway_internal.v1.ResolveUncertainRequest
-	46,  // 180: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:input_type -> maxshot.gateway_internal.v1.RecordAttemptObservationRequest
-	48,  // 181: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:input_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
-	51,  // 182: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:input_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
-	37,  // 183: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:input_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
-	53,  // 184: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:input_type -> maxshot.gateway_internal.v1.RegisterAccountRequest
-	57,  // 185: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:input_type -> maxshot.gateway_internal.v1.CreateApiKeyRequest
-	59,  // 186: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:input_type -> maxshot.gateway_internal.v1.UpdateApiKeyRequest
-	61,  // 187: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:input_type -> maxshot.gateway_internal.v1.RevokeApiKeyRequest
-	63,  // 188: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:input_type -> maxshot.gateway_internal.v1.ListApiKeysRequest
-	66,  // 189: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:input_type -> maxshot.gateway_internal.v1.GetAccountFundingRequest
-	68,  // 190: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:input_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
-	73,  // 191: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:input_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
-	75,  // 192: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:input_type -> maxshot.gateway_internal.v1.GetSubscriptionRequest
-	77,  // 193: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:input_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
-	79,  // 194: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:input_type -> maxshot.gateway_internal.v1.RenewSubscriptionRequest
-	81,  // 195: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:input_type -> maxshot.gateway_internal.v1.CancelSubscriptionRequest
-	83,  // 196: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:input_type -> maxshot.gateway_internal.v1.SchedulePlanChangeRequest
-	85,  // 197: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:input_type -> maxshot.gateway_internal.v1.ListInvoicesRequest
-	87,  // 198: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:input_type -> maxshot.gateway_internal.v1.GetInvoiceRequest
-	89,  // 199: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:input_type -> maxshot.gateway_internal.v1.GetDepositAddressRequest
-	92,  // 200: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:input_type -> maxshot.gateway_internal.v1.CreateTopupOrderRequest
-	94,  // 201: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:input_type -> maxshot.gateway_internal.v1.RecordStripePaymentRequest
-	96,  // 202: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:input_type -> maxshot.gateway_internal.v1.ListTopupsRequest
-	99,  // 203: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:input_type -> maxshot.gateway_internal.v1.LinkWalletRequest
-	101, // 204: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:input_type -> maxshot.gateway_internal.v1.GetWalletLinkRequest
-	103, // 205: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:input_type -> maxshot.gateway_internal.v1.AcceptFundedTermRequest
-	105, // 206: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:input_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
-	107, // 207: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:input_type -> maxshot.gateway_internal.v1.PrepareAccountMergeRequest
-	109, // 208: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:input_type -> maxshot.gateway_internal.v1.CommitAccountMergeRequest
-	112, // 209: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:input_type -> maxshot.gateway_internal.v1.ListUsageRequest
-	114, // 210: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:input_type -> maxshot.gateway_internal.v1.GetUsageDetailRequest
-	117, // 211: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:input_type -> maxshot.gateway_internal.v1.ListAccountNoticesRequest
-	119, // 212: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:input_type -> maxshot.gateway_internal.v1.AckAccountNoticeRequest
-	121, // 213: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:input_type -> maxshot.gateway_internal.v1.GetReferralSummaryRequest
-	123, // 214: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:input_type -> maxshot.gateway_internal.v1.SetReferralAttributionRequest
-	128, // 215: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:input_type -> maxshot.gateway_internal.v1.CreatePlanDraftRequest
-	130, // 216: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:input_type -> maxshot.gateway_internal.v1.ValidatePlanVersionRequest
-	132, // 217: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:input_type -> maxshot.gateway_internal.v1.PreviewPlanImpactRequest
-	134, // 218: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:input_type -> maxshot.gateway_internal.v1.PublishPlanVersionRequest
-	136, // 219: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:input_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
-	138, // 220: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:input_type -> maxshot.gateway_internal.v1.SetSpendingLockRequest
-	140, // 221: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:input_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
-	142, // 222: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:input_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
-	144, // 223: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:input_type -> maxshot.gateway_internal.v1.ReviewTopupRequest
-	146, // 224: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:input_type -> maxshot.gateway_internal.v1.RevokeReferralRewardRequest
-	148, // 225: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:input_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
-	150, // 226: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:input_type -> maxshot.gateway_internal.v1.RefundSettledRequestRequest
-	152, // 227: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:input_type -> maxshot.gateway_internal.v1.UpsertFundedTermRequest
-	154, // 228: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:input_type -> maxshot.gateway_internal.v1.LockFundedTermRequest
-	156, // 229: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:input_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
-	158, // 230: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:input_type -> maxshot.gateway_internal.v1.UpdateSystemSettingRequest
-	160, // 231: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:input_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
-	162, // 232: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:input_type -> maxshot.gateway_internal.v1.ResolveUncertainJobRequest
-	164, // 233: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:input_type -> maxshot.gateway_internal.v1.ModerateMaterialRequest
-	166, // 234: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:input_type -> maxshot.gateway_internal.v1.ResolveAppealRequest
-	23,  // 235: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:output_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse
-	26,  // 236: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:output_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse
-	28,  // 237: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:output_type -> maxshot.gateway_internal.v1.PreviewQuoteResponse
-	30,  // 238: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:output_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldResponse
-	32,  // 239: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:output_type -> maxshot.gateway_internal.v1.MarkSendingResponse
-	34,  // 240: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:output_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
-	40,  // 241: maxshot.gateway_internal.v1.BillingExecutionService.Settle:output_type -> maxshot.gateway_internal.v1.SettleResponse
-	42,  // 242: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:output_type -> maxshot.gateway_internal.v1.MarkUncertainResponse
-	44,  // 243: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:output_type -> maxshot.gateway_internal.v1.ResolveUncertainResponse
-	47,  // 244: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:output_type -> maxshot.gateway_internal.v1.RecordAttemptObservationResponse
-	50,  // 245: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:output_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
-	52,  // 246: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:output_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
-	38,  // 247: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:output_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
-	54,  // 248: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:output_type -> maxshot.gateway_internal.v1.RegisterAccountResponse
-	58,  // 249: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:output_type -> maxshot.gateway_internal.v1.CreateApiKeyResponse
-	60,  // 250: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:output_type -> maxshot.gateway_internal.v1.UpdateApiKeyResponse
-	62,  // 251: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:output_type -> maxshot.gateway_internal.v1.RevokeApiKeyResponse
-	64,  // 252: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:output_type -> maxshot.gateway_internal.v1.ListApiKeysResponse
-	67,  // 253: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:output_type -> maxshot.gateway_internal.v1.GetAccountFundingResponse
-	69,  // 254: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:output_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
-	74,  // 255: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:output_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
-	76,  // 256: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:output_type -> maxshot.gateway_internal.v1.GetSubscriptionResponse
-	78,  // 257: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:output_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
-	80,  // 258: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:output_type -> maxshot.gateway_internal.v1.RenewSubscriptionResponse
-	82,  // 259: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:output_type -> maxshot.gateway_internal.v1.CancelSubscriptionResponse
-	84,  // 260: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:output_type -> maxshot.gateway_internal.v1.SchedulePlanChangeResponse
-	86,  // 261: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:output_type -> maxshot.gateway_internal.v1.ListInvoicesResponse
-	88,  // 262: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:output_type -> maxshot.gateway_internal.v1.GetInvoiceResponse
-	90,  // 263: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:output_type -> maxshot.gateway_internal.v1.GetDepositAddressResponse
-	93,  // 264: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:output_type -> maxshot.gateway_internal.v1.CreateTopupOrderResponse
-	95,  // 265: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:output_type -> maxshot.gateway_internal.v1.RecordStripePaymentResponse
-	97,  // 266: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:output_type -> maxshot.gateway_internal.v1.ListTopupsResponse
-	100, // 267: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:output_type -> maxshot.gateway_internal.v1.LinkWalletResponse
-	102, // 268: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:output_type -> maxshot.gateway_internal.v1.GetWalletLinkResponse
-	104, // 269: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:output_type -> maxshot.gateway_internal.v1.AcceptFundedTermResponse
-	106, // 270: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:output_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
-	108, // 271: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:output_type -> maxshot.gateway_internal.v1.PrepareAccountMergeResponse
-	110, // 272: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:output_type -> maxshot.gateway_internal.v1.CommitAccountMergeResponse
-	113, // 273: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:output_type -> maxshot.gateway_internal.v1.ListUsageResponse
-	115, // 274: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:output_type -> maxshot.gateway_internal.v1.GetUsageDetailResponse
-	118, // 275: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:output_type -> maxshot.gateway_internal.v1.ListAccountNoticesResponse
-	120, // 276: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:output_type -> maxshot.gateway_internal.v1.AckAccountNoticeResponse
-	122, // 277: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:output_type -> maxshot.gateway_internal.v1.GetReferralSummaryResponse
-	124, // 278: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:output_type -> maxshot.gateway_internal.v1.SetReferralAttributionResponse
-	129, // 279: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:output_type -> maxshot.gateway_internal.v1.CreatePlanDraftResponse
-	131, // 280: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:output_type -> maxshot.gateway_internal.v1.ValidatePlanVersionResponse
-	133, // 281: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:output_type -> maxshot.gateway_internal.v1.PreviewPlanImpactResponse
-	135, // 282: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:output_type -> maxshot.gateway_internal.v1.PublishPlanVersionResponse
-	137, // 283: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:output_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
-	139, // 284: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:output_type -> maxshot.gateway_internal.v1.SetSpendingLockResponse
-	141, // 285: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:output_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
-	143, // 286: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:output_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
-	145, // 287: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:output_type -> maxshot.gateway_internal.v1.ReviewTopupResponse
-	147, // 288: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:output_type -> maxshot.gateway_internal.v1.RevokeReferralRewardResponse
-	149, // 289: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:output_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
-	151, // 290: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:output_type -> maxshot.gateway_internal.v1.RefundSettledRequestResponse
-	153, // 291: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:output_type -> maxshot.gateway_internal.v1.UpsertFundedTermResponse
-	155, // 292: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:output_type -> maxshot.gateway_internal.v1.LockFundedTermResponse
-	157, // 293: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:output_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
-	159, // 294: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:output_type -> maxshot.gateway_internal.v1.UpdateSystemSettingResponse
-	161, // 295: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:output_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
-	163, // 296: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:output_type -> maxshot.gateway_internal.v1.ResolveUncertainJobResponse
-	165, // 297: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:output_type -> maxshot.gateway_internal.v1.ModerateMaterialResponse
-	167, // 298: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:output_type -> maxshot.gateway_internal.v1.ResolveAppealResponse
-	235, // [235:299] is the sub-list for method output_type
-	171, // [171:235] is the sub-list for method input_type
-	171, // [171:171] is the sub-list for extension type_name
-	171, // [171:171] is the sub-list for extension extendee
-	0,   // [0:171] is the sub-list for field type_name
+	37,  // 54: maxshot.gateway_internal.v1.SettleRequest.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
+	176, // 55: maxshot.gateway_internal.v1.SettleRequest.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
+	46,  // 56: maxshot.gateway_internal.v1.SettleRequest.http_response:type_name -> maxshot.gateway_internal.v1.IdempotentHttpResponse
+	36,  // 57: maxshot.gateway_internal.v1.SettleRequest.preprocessing_components:type_name -> maxshot.gateway_internal.v1.PreprocessingComponentSettlement
+	14,  // 58: maxshot.gateway_internal.v1.SettleResponse.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	14,  // 59: maxshot.gateway_internal.v1.SettleResponse.released_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	8,   // 60: maxshot.gateway_internal.v1.SettleResponse.disposition:type_name -> maxshot.gateway_internal.v1.SettlementDisposition
+	5,   // 61: maxshot.gateway_internal.v1.ResolveUncertainRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
+	12,  // 62: maxshot.gateway_internal.v1.ResolveUncertainRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	35,  // 63: maxshot.gateway_internal.v1.ResolveUncertainRequest.media_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
+	126, // 64: maxshot.gateway_internal.v1.ResolveUncertainRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	41,  // 65: maxshot.gateway_internal.v1.ResolveUncertainResponse.settlement:type_name -> maxshot.gateway_internal.v1.SettleResponse
+	169, // 66: maxshot.gateway_internal.v1.IdempotentHttpResponse.headers:type_name -> maxshot.common.v1.KeyValueAttribute
+	37,  // 67: maxshot.gateway_internal.v1.RecordAttemptObservationRequest.attempt:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
+	7,   // 68: maxshot.gateway_internal.v1.RecordAttemptObservationResponse.dispatch_state:type_name -> maxshot.gateway_internal.v1.AttemptDispatchState
+	0,   // 69: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.channel:type_name -> maxshot.gateway_internal.v1.ExecutionChannel
+	37,  // 70: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.attempts:type_name -> maxshot.gateway_internal.v1.AttemptCostRecord
+	176, // 71: maxshot.gateway_internal.v1.ExecutionRecoveryClaim.customer_charge_mode:type_name -> maxshot.common.v1.CustomerChargeMode
+	50,  // 72: maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse.claims:type_name -> maxshot.gateway_internal.v1.ExecutionRecoveryClaim
+	173, // 73: maxshot.gateway_internal.v1.ApiKeyPolicy.funding_strategy:type_name -> maxshot.common.v1.KeyFundingStrategy
+	177, // 74: maxshot.gateway_internal.v1.ApiKeyPolicy.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
+	174, // 75: maxshot.gateway_internal.v1.ApiKeyPolicy.search_policy:type_name -> maxshot.common.v1.SearchPolicy
+	56,  // 76: maxshot.gateway_internal.v1.ManagedApiKey.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
+	56,  // 77: maxshot.gateway_internal.v1.CreateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
+	57,  // 78: maxshot.gateway_internal.v1.CreateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	56,  // 79: maxshot.gateway_internal.v1.UpdateApiKeyRequest.policy:type_name -> maxshot.gateway_internal.v1.ApiKeyPolicy
+	57,  // 80: maxshot.gateway_internal.v1.UpdateApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	57,  // 81: maxshot.gateway_internal.v1.RevokeApiKeyResponse.key:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	178, // 82: maxshot.gateway_internal.v1.ListApiKeysRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	57,  // 83: maxshot.gateway_internal.v1.ListApiKeysResponse.keys:type_name -> maxshot.gateway_internal.v1.ManagedApiKey
+	179, // 84: maxshot.gateway_internal.v1.ListApiKeysResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	177, // 85: maxshot.gateway_internal.v1.AccountFundingSettings.spending_limits:type_name -> maxshot.common.v1.BudgetPeriodRule
+	66,  // 86: maxshot.gateway_internal.v1.GetAccountFundingResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
+	19,  // 87: maxshot.gateway_internal.v1.GetAccountFundingResponse.balances:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
+	20,  // 88: maxshot.gateway_internal.v1.GetAccountFundingResponse.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
+	66,  // 89: maxshot.gateway_internal.v1.UpdateAccountSettingsRequest.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
+	66,  // 90: maxshot.gateway_internal.v1.UpdateAccountSettingsResponse.settings:type_name -> maxshot.gateway_internal.v1.AccountFundingSettings
+	71,  // 91: maxshot.gateway_internal.v1.AccountSubscription.current_plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	19,  // 92: maxshot.gateway_internal.v1.AccountSubscription.remaining_pools:type_name -> maxshot.gateway_internal.v1.BucketBalanceView
+	20,  // 93: maxshot.gateway_internal.v1.AccountSubscription.windows:type_name -> maxshot.gateway_internal.v1.FundingWindowStatus
+	71,  // 94: maxshot.gateway_internal.v1.ListSubscriptionPlansResponse.plans:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	72,  // 95: maxshot.gateway_internal.v1.GetSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	72,  // 96: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	73,  // 97: maxshot.gateway_internal.v1.PurchaseSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	72,  // 98: maxshot.gateway_internal.v1.RenewSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	73,  // 99: maxshot.gateway_internal.v1.RenewSubscriptionResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	72,  // 100: maxshot.gateway_internal.v1.CancelSubscriptionResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	72,  // 101: maxshot.gateway_internal.v1.SchedulePlanChangeResponse.subscription:type_name -> maxshot.gateway_internal.v1.AccountSubscription
+	178, // 102: maxshot.gateway_internal.v1.ListInvoicesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	73,  // 103: maxshot.gateway_internal.v1.ListInvoicesResponse.invoices:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	179, // 104: maxshot.gateway_internal.v1.ListInvoicesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	73,  // 105: maxshot.gateway_internal.v1.GetInvoiceResponse.invoice:type_name -> maxshot.gateway_internal.v1.SubscriptionInvoice
+	92,  // 106: maxshot.gateway_internal.v1.CreateTopupOrderResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
+	92,  // 107: maxshot.gateway_internal.v1.RecordStripePaymentResponse.order:type_name -> maxshot.gateway_internal.v1.TopupOrder
+	178, // 108: maxshot.gateway_internal.v1.ListTopupsRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	92,  // 109: maxshot.gateway_internal.v1.ListTopupsResponse.topups:type_name -> maxshot.gateway_internal.v1.TopupOrder
+	179, // 110: maxshot.gateway_internal.v1.ListTopupsResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	99,  // 111: maxshot.gateway_internal.v1.LinkWalletResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
+	99,  // 112: maxshot.gateway_internal.v1.GetWalletLinkResponse.link:type_name -> maxshot.gateway_internal.v1.LinkedWallet
+	180, // 113: maxshot.gateway_internal.v1.AcceptFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
+	181, // 114: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.current_term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
+	180, // 115: maxshot.gateway_internal.v1.GetCurrentFundedTermResponse.acceptance:type_name -> maxshot.contract_grant.v1.TermAcceptance
+	14,  // 116: maxshot.gateway_internal.v1.AccountUsage.settled_buckets:type_name -> maxshot.gateway_internal.v1.BucketAllocationLine
+	12,  // 117: maxshot.gateway_internal.v1.AccountUsage.usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	178, // 118: maxshot.gateway_internal.v1.ListUsageRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	112, // 119: maxshot.gateway_internal.v1.ListUsageResponse.records:type_name -> maxshot.gateway_internal.v1.AccountUsage
+	179, // 120: maxshot.gateway_internal.v1.ListUsageResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	112, // 121: maxshot.gateway_internal.v1.GetUsageDetailResponse.usage:type_name -> maxshot.gateway_internal.v1.AccountUsage
+	178, // 122: maxshot.gateway_internal.v1.ListAccountNoticesRequest.page:type_name -> maxshot.common.v1.CursorPageRequest
+	117, // 123: maxshot.gateway_internal.v1.ListAccountNoticesResponse.notices:type_name -> maxshot.gateway_internal.v1.AccountNotice
+	179, // 124: maxshot.gateway_internal.v1.ListAccountNoticesResponse.page:type_name -> maxshot.common.v1.CursorPageResponse
+	117, // 125: maxshot.gateway_internal.v1.AckAccountNoticeResponse.notice:type_name -> maxshot.gateway_internal.v1.AccountNotice
+	10,  // 126: maxshot.gateway_internal.v1.OperatorContext.authentication_method:type_name -> maxshot.gateway_internal.v1.OperatorAuthenticationMethod
+	126, // 127: maxshot.gateway_internal.v1.CreatePlanDraftRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	71,  // 128: maxshot.gateway_internal.v1.CreatePlanDraftRequest.plan:type_name -> maxshot.gateway_internal.v1.SubscriptionPlanVersion
+	127, // 129: maxshot.gateway_internal.v1.CreatePlanDraftResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	128, // 130: maxshot.gateway_internal.v1.ValidatePlanVersionResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
+	128, // 131: maxshot.gateway_internal.v1.PreviewPlanImpactResponse.validation:type_name -> maxshot.gateway_internal.v1.PlanCostValidation
+	126, // 132: maxshot.gateway_internal.v1.PublishPlanVersionRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 133: maxshot.gateway_internal.v1.PublishPlanVersionResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 134: maxshot.gateway_internal.v1.SetPlanSalesStatusRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 135: maxshot.gateway_internal.v1.SetPlanSalesStatusResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 136: maxshot.gateway_internal.v1.SetSpendingLockRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 137: maxshot.gateway_internal.v1.SetSpendingLockResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 138: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	170, // 139: maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest.funding_bucket:type_name -> maxshot.common.v1.FundingBucket
+	127, // 140: maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 141: maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 142: maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 143: maxshot.gateway_internal.v1.ReviewTopupRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 144: maxshot.gateway_internal.v1.ReviewTopupResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 145: maxshot.gateway_internal.v1.RevokeReferralRewardRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 146: maxshot.gateway_internal.v1.RevokeReferralRewardResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 147: maxshot.gateway_internal.v1.ResolveDiscrepancyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 148: maxshot.gateway_internal.v1.ResolveDiscrepancyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 149: maxshot.gateway_internal.v1.RefundSettledRequestRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 150: maxshot.gateway_internal.v1.RefundSettledRequestResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 151: maxshot.gateway_internal.v1.UpsertFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	181, // 152: maxshot.gateway_internal.v1.UpsertFundedTermRequest.term:type_name -> maxshot.contract_grant.v1.FundedTermConfig
+	127, // 153: maxshot.gateway_internal.v1.UpsertFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 154: maxshot.gateway_internal.v1.LockFundedTermRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 155: maxshot.gateway_internal.v1.LockFundedTermResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 156: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	182, // 157: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest.policy:type_name -> maxshot.contract_grant.v1.AitCoverageThrottlePolicy
+	127, // 158: maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 159: maxshot.gateway_internal.v1.UpdateSystemSettingRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 160: maxshot.gateway_internal.v1.UpdateSystemSettingResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 161: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 162: maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 163: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	5,   // 164: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.action:type_name -> maxshot.gateway_internal.v1.UncertainResolutionAction
+	35,  // 165: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_outputs:type_name -> maxshot.gateway_internal.v1.MediaOutputSettlementItem
+	12,  // 166: maxshot.gateway_internal.v1.ResolveUncertainJobRequest.verified_usage:type_name -> maxshot.gateway_internal.v1.UsageBound
+	127, // 167: maxshot.gateway_internal.v1.ResolveUncertainJobResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 168: maxshot.gateway_internal.v1.ModerateMaterialRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 169: maxshot.gateway_internal.v1.ModerateMaterialResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	126, // 170: maxshot.gateway_internal.v1.ResolveAppealRequest.operator:type_name -> maxshot.gateway_internal.v1.OperatorContext
+	127, // 171: maxshot.gateway_internal.v1.ResolveAppealResponse.result:type_name -> maxshot.gateway_internal.v1.AdminMutationResult
+	22,  // 172: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:input_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeRequest
+	24,  // 173: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:input_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryRequest
+	27,  // 174: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:input_type -> maxshot.gateway_internal.v1.PreviewQuoteRequest
+	29,  // 175: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:input_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldRequest
+	31,  // 176: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:input_type -> maxshot.gateway_internal.v1.MarkSendingRequest
+	33,  // 177: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:input_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseRequest
+	40,  // 178: maxshot.gateway_internal.v1.BillingExecutionService.Settle:input_type -> maxshot.gateway_internal.v1.SettleRequest
+	42,  // 179: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:input_type -> maxshot.gateway_internal.v1.MarkUncertainRequest
+	44,  // 180: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:input_type -> maxshot.gateway_internal.v1.ResolveUncertainRequest
+	47,  // 181: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:input_type -> maxshot.gateway_internal.v1.RecordAttemptObservationRequest
+	49,  // 182: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:input_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryRequest
+	52,  // 183: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:input_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateRequest
+	38,  // 184: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:input_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceRequest
+	54,  // 185: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:input_type -> maxshot.gateway_internal.v1.RegisterAccountRequest
+	58,  // 186: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:input_type -> maxshot.gateway_internal.v1.CreateApiKeyRequest
+	60,  // 187: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:input_type -> maxshot.gateway_internal.v1.UpdateApiKeyRequest
+	62,  // 188: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:input_type -> maxshot.gateway_internal.v1.RevokeApiKeyRequest
+	64,  // 189: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:input_type -> maxshot.gateway_internal.v1.ListApiKeysRequest
+	67,  // 190: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:input_type -> maxshot.gateway_internal.v1.GetAccountFundingRequest
+	69,  // 191: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:input_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsRequest
+	74,  // 192: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:input_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansRequest
+	76,  // 193: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:input_type -> maxshot.gateway_internal.v1.GetSubscriptionRequest
+	78,  // 194: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:input_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionRequest
+	80,  // 195: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:input_type -> maxshot.gateway_internal.v1.RenewSubscriptionRequest
+	82,  // 196: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:input_type -> maxshot.gateway_internal.v1.CancelSubscriptionRequest
+	84,  // 197: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:input_type -> maxshot.gateway_internal.v1.SchedulePlanChangeRequest
+	86,  // 198: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:input_type -> maxshot.gateway_internal.v1.ListInvoicesRequest
+	88,  // 199: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:input_type -> maxshot.gateway_internal.v1.GetInvoiceRequest
+	90,  // 200: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:input_type -> maxshot.gateway_internal.v1.GetDepositAddressRequest
+	93,  // 201: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:input_type -> maxshot.gateway_internal.v1.CreateTopupOrderRequest
+	95,  // 202: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:input_type -> maxshot.gateway_internal.v1.RecordStripePaymentRequest
+	97,  // 203: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:input_type -> maxshot.gateway_internal.v1.ListTopupsRequest
+	100, // 204: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:input_type -> maxshot.gateway_internal.v1.LinkWalletRequest
+	102, // 205: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:input_type -> maxshot.gateway_internal.v1.GetWalletLinkRequest
+	104, // 206: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:input_type -> maxshot.gateway_internal.v1.AcceptFundedTermRequest
+	106, // 207: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:input_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermRequest
+	108, // 208: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:input_type -> maxshot.gateway_internal.v1.PrepareAccountMergeRequest
+	110, // 209: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:input_type -> maxshot.gateway_internal.v1.CommitAccountMergeRequest
+	113, // 210: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:input_type -> maxshot.gateway_internal.v1.ListUsageRequest
+	115, // 211: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:input_type -> maxshot.gateway_internal.v1.GetUsageDetailRequest
+	118, // 212: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:input_type -> maxshot.gateway_internal.v1.ListAccountNoticesRequest
+	120, // 213: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:input_type -> maxshot.gateway_internal.v1.AckAccountNoticeRequest
+	122, // 214: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:input_type -> maxshot.gateway_internal.v1.GetReferralSummaryRequest
+	124, // 215: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:input_type -> maxshot.gateway_internal.v1.SetReferralAttributionRequest
+	129, // 216: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:input_type -> maxshot.gateway_internal.v1.CreatePlanDraftRequest
+	131, // 217: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:input_type -> maxshot.gateway_internal.v1.ValidatePlanVersionRequest
+	133, // 218: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:input_type -> maxshot.gateway_internal.v1.PreviewPlanImpactRequest
+	135, // 219: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:input_type -> maxshot.gateway_internal.v1.PublishPlanVersionRequest
+	137, // 220: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:input_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusRequest
+	139, // 221: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:input_type -> maxshot.gateway_internal.v1.SetSpendingLockRequest
+	141, // 222: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:input_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentRequest
+	143, // 223: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:input_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldRequest
+	145, // 224: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:input_type -> maxshot.gateway_internal.v1.ReviewTopupRequest
+	147, // 225: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:input_type -> maxshot.gateway_internal.v1.RevokeReferralRewardRequest
+	149, // 226: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:input_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyRequest
+	151, // 227: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:input_type -> maxshot.gateway_internal.v1.RefundSettledRequestRequest
+	153, // 228: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:input_type -> maxshot.gateway_internal.v1.UpsertFundedTermRequest
+	155, // 229: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:input_type -> maxshot.gateway_internal.v1.LockFundedTermRequest
+	157, // 230: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:input_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyRequest
+	159, // 231: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:input_type -> maxshot.gateway_internal.v1.UpdateSystemSettingRequest
+	161, // 232: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:input_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyRequest
+	163, // 233: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:input_type -> maxshot.gateway_internal.v1.ResolveUncertainJobRequest
+	165, // 234: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:input_type -> maxshot.gateway_internal.v1.ModerateMaterialRequest
+	167, // 235: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:input_type -> maxshot.gateway_internal.v1.ResolveAppealRequest
+	23,  // 236: maxshot.gateway_internal.v1.BillingExecutionService.ResolvePrincipalScope:output_type -> maxshot.gateway_internal.v1.ResolvePrincipalScopeResponse
+	26,  // 237: maxshot.gateway_internal.v1.BillingExecutionService.EvaluateCatalogDiscovery:output_type -> maxshot.gateway_internal.v1.EvaluateCatalogDiscoveryResponse
+	28,  // 238: maxshot.gateway_internal.v1.BillingExecutionService.PreviewQuote:output_type -> maxshot.gateway_internal.v1.PreviewQuoteResponse
+	30,  // 239: maxshot.gateway_internal.v1.BillingExecutionService.AuthorizeAndHold:output_type -> maxshot.gateway_internal.v1.AuthorizeAndHoldResponse
+	32,  // 240: maxshot.gateway_internal.v1.BillingExecutionService.MarkSending:output_type -> maxshot.gateway_internal.v1.MarkSendingResponse
+	34,  // 241: maxshot.gateway_internal.v1.BillingExecutionService.ExtendExecutionLease:output_type -> maxshot.gateway_internal.v1.ExtendExecutionLeaseResponse
+	41,  // 242: maxshot.gateway_internal.v1.BillingExecutionService.Settle:output_type -> maxshot.gateway_internal.v1.SettleResponse
+	43,  // 243: maxshot.gateway_internal.v1.BillingExecutionService.MarkUncertain:output_type -> maxshot.gateway_internal.v1.MarkUncertainResponse
+	45,  // 244: maxshot.gateway_internal.v1.BillingExecutionService.ResolveUncertain:output_type -> maxshot.gateway_internal.v1.ResolveUncertainResponse
+	48,  // 245: maxshot.gateway_internal.v1.BillingExecutionService.RecordAttemptObservation:output_type -> maxshot.gateway_internal.v1.RecordAttemptObservationResponse
+	51,  // 246: maxshot.gateway_internal.v1.BillingExecutionService.ClaimExecutionRecovery:output_type -> maxshot.gateway_internal.v1.ClaimExecutionRecoveryResponse
+	53,  // 247: maxshot.gateway_internal.v1.BillingExecutionService.GetBillingCatalogState:output_type -> maxshot.gateway_internal.v1.GetBillingCatalogStateResponse
+	39,  // 248: maxshot.gateway_internal.v1.BillingExecutionService.ClaimDataplaneNonce:output_type -> maxshot.gateway_internal.v1.ClaimDataplaneNonceResponse
+	55,  // 249: maxshot.gateway_internal.v1.AccountManagementService.RegisterAccount:output_type -> maxshot.gateway_internal.v1.RegisterAccountResponse
+	59,  // 250: maxshot.gateway_internal.v1.AccountManagementService.CreateApiKey:output_type -> maxshot.gateway_internal.v1.CreateApiKeyResponse
+	61,  // 251: maxshot.gateway_internal.v1.AccountManagementService.UpdateApiKey:output_type -> maxshot.gateway_internal.v1.UpdateApiKeyResponse
+	63,  // 252: maxshot.gateway_internal.v1.AccountManagementService.RevokeApiKey:output_type -> maxshot.gateway_internal.v1.RevokeApiKeyResponse
+	65,  // 253: maxshot.gateway_internal.v1.AccountManagementService.ListApiKeys:output_type -> maxshot.gateway_internal.v1.ListApiKeysResponse
+	68,  // 254: maxshot.gateway_internal.v1.AccountManagementService.GetAccountFunding:output_type -> maxshot.gateway_internal.v1.GetAccountFundingResponse
+	70,  // 255: maxshot.gateway_internal.v1.AccountManagementService.UpdateAccountSettings:output_type -> maxshot.gateway_internal.v1.UpdateAccountSettingsResponse
+	75,  // 256: maxshot.gateway_internal.v1.AccountManagementService.ListSubscriptionPlans:output_type -> maxshot.gateway_internal.v1.ListSubscriptionPlansResponse
+	77,  // 257: maxshot.gateway_internal.v1.AccountManagementService.GetSubscription:output_type -> maxshot.gateway_internal.v1.GetSubscriptionResponse
+	79,  // 258: maxshot.gateway_internal.v1.AccountManagementService.PurchaseSubscription:output_type -> maxshot.gateway_internal.v1.PurchaseSubscriptionResponse
+	81,  // 259: maxshot.gateway_internal.v1.AccountManagementService.RenewSubscription:output_type -> maxshot.gateway_internal.v1.RenewSubscriptionResponse
+	83,  // 260: maxshot.gateway_internal.v1.AccountManagementService.CancelSubscription:output_type -> maxshot.gateway_internal.v1.CancelSubscriptionResponse
+	85,  // 261: maxshot.gateway_internal.v1.AccountManagementService.SchedulePlanChange:output_type -> maxshot.gateway_internal.v1.SchedulePlanChangeResponse
+	87,  // 262: maxshot.gateway_internal.v1.AccountManagementService.ListInvoices:output_type -> maxshot.gateway_internal.v1.ListInvoicesResponse
+	89,  // 263: maxshot.gateway_internal.v1.AccountManagementService.GetInvoice:output_type -> maxshot.gateway_internal.v1.GetInvoiceResponse
+	91,  // 264: maxshot.gateway_internal.v1.AccountManagementService.GetDepositAddress:output_type -> maxshot.gateway_internal.v1.GetDepositAddressResponse
+	94,  // 265: maxshot.gateway_internal.v1.AccountManagementService.CreateTopupOrder:output_type -> maxshot.gateway_internal.v1.CreateTopupOrderResponse
+	96,  // 266: maxshot.gateway_internal.v1.AccountManagementService.RecordStripePayment:output_type -> maxshot.gateway_internal.v1.RecordStripePaymentResponse
+	98,  // 267: maxshot.gateway_internal.v1.AccountManagementService.ListTopups:output_type -> maxshot.gateway_internal.v1.ListTopupsResponse
+	101, // 268: maxshot.gateway_internal.v1.AccountManagementService.LinkWallet:output_type -> maxshot.gateway_internal.v1.LinkWalletResponse
+	103, // 269: maxshot.gateway_internal.v1.AccountManagementService.GetWalletLink:output_type -> maxshot.gateway_internal.v1.GetWalletLinkResponse
+	105, // 270: maxshot.gateway_internal.v1.AccountManagementService.AcceptFundedTerm:output_type -> maxshot.gateway_internal.v1.AcceptFundedTermResponse
+	107, // 271: maxshot.gateway_internal.v1.AccountManagementService.GetCurrentFundedTerm:output_type -> maxshot.gateway_internal.v1.GetCurrentFundedTermResponse
+	109, // 272: maxshot.gateway_internal.v1.AccountManagementService.PrepareAccountMerge:output_type -> maxshot.gateway_internal.v1.PrepareAccountMergeResponse
+	111, // 273: maxshot.gateway_internal.v1.AccountManagementService.CommitAccountMerge:output_type -> maxshot.gateway_internal.v1.CommitAccountMergeResponse
+	114, // 274: maxshot.gateway_internal.v1.AccountManagementService.ListUsage:output_type -> maxshot.gateway_internal.v1.ListUsageResponse
+	116, // 275: maxshot.gateway_internal.v1.AccountManagementService.GetUsageDetail:output_type -> maxshot.gateway_internal.v1.GetUsageDetailResponse
+	119, // 276: maxshot.gateway_internal.v1.AccountManagementService.ListAccountNotices:output_type -> maxshot.gateway_internal.v1.ListAccountNoticesResponse
+	121, // 277: maxshot.gateway_internal.v1.AccountManagementService.AckAccountNotice:output_type -> maxshot.gateway_internal.v1.AckAccountNoticeResponse
+	123, // 278: maxshot.gateway_internal.v1.AccountManagementService.GetReferralSummary:output_type -> maxshot.gateway_internal.v1.GetReferralSummaryResponse
+	125, // 279: maxshot.gateway_internal.v1.AccountManagementService.SetReferralAttribution:output_type -> maxshot.gateway_internal.v1.SetReferralAttributionResponse
+	130, // 280: maxshot.gateway_internal.v1.BillingAdminService.CreatePlanDraft:output_type -> maxshot.gateway_internal.v1.CreatePlanDraftResponse
+	132, // 281: maxshot.gateway_internal.v1.BillingAdminService.ValidatePlanVersion:output_type -> maxshot.gateway_internal.v1.ValidatePlanVersionResponse
+	134, // 282: maxshot.gateway_internal.v1.BillingAdminService.PreviewPlanImpact:output_type -> maxshot.gateway_internal.v1.PreviewPlanImpactResponse
+	136, // 283: maxshot.gateway_internal.v1.BillingAdminService.PublishPlanVersion:output_type -> maxshot.gateway_internal.v1.PublishPlanVersionResponse
+	138, // 284: maxshot.gateway_internal.v1.BillingAdminService.SetPlanSalesStatus:output_type -> maxshot.gateway_internal.v1.SetPlanSalesStatusResponse
+	140, // 285: maxshot.gateway_internal.v1.BillingAdminService.SetSpendingLock:output_type -> maxshot.gateway_internal.v1.SetSpendingLockResponse
+	142, // 286: maxshot.gateway_internal.v1.BillingAdminService.ManualLedgerAdjustment:output_type -> maxshot.gateway_internal.v1.ManualLedgerAdjustmentResponse
+	144, // 287: maxshot.gateway_internal.v1.BillingAdminService.ResolveDepositReorgHold:output_type -> maxshot.gateway_internal.v1.ResolveDepositReorgHoldResponse
+	146, // 288: maxshot.gateway_internal.v1.BillingAdminService.ReviewTopup:output_type -> maxshot.gateway_internal.v1.ReviewTopupResponse
+	148, // 289: maxshot.gateway_internal.v1.BillingAdminService.RevokeReferralReward:output_type -> maxshot.gateway_internal.v1.RevokeReferralRewardResponse
+	150, // 290: maxshot.gateway_internal.v1.BillingAdminService.ResolveDiscrepancy:output_type -> maxshot.gateway_internal.v1.ResolveDiscrepancyResponse
+	152, // 291: maxshot.gateway_internal.v1.BillingAdminService.RefundSettledRequest:output_type -> maxshot.gateway_internal.v1.RefundSettledRequestResponse
+	154, // 292: maxshot.gateway_internal.v1.BillingAdminService.UpsertFundedTerm:output_type -> maxshot.gateway_internal.v1.UpsertFundedTermResponse
+	156, // 293: maxshot.gateway_internal.v1.BillingAdminService.LockFundedTerm:output_type -> maxshot.gateway_internal.v1.LockFundedTermResponse
+	158, // 294: maxshot.gateway_internal.v1.BillingAdminService.SetCoverageThrottlePolicy:output_type -> maxshot.gateway_internal.v1.SetCoverageThrottlePolicyResponse
+	160, // 295: maxshot.gateway_internal.v1.BillingAdminService.UpdateSystemSetting:output_type -> maxshot.gateway_internal.v1.UpdateSystemSettingResponse
+	162, // 296: maxshot.gateway_internal.v1.BillingAdminService.UpdateFreeModelQuotaPolicy:output_type -> maxshot.gateway_internal.v1.UpdateFreeModelQuotaPolicyResponse
+	164, // 297: maxshot.gateway_internal.v1.StudioAdminService.ResolveUncertainJob:output_type -> maxshot.gateway_internal.v1.ResolveUncertainJobResponse
+	166, // 298: maxshot.gateway_internal.v1.StudioAdminService.ModerateMaterial:output_type -> maxshot.gateway_internal.v1.ModerateMaterialResponse
+	168, // 299: maxshot.gateway_internal.v1.StudioAdminService.ResolveAppeal:output_type -> maxshot.gateway_internal.v1.ResolveAppealResponse
+	236, // [236:300] is the sub-list for method output_type
+	172, // [172:236] is the sub-list for method input_type
+	172, // [172:172] is the sub-list for extension type_name
+	172, // [172:172] is the sub-list for extension extendee
+	0,   // [0:172] is the sub-list for field type_name
 }
 
 func init() { file_maxshot_gateway_internal_v1_execution_proto_init() }
@@ -13389,24 +13537,28 @@ func file_maxshot_gateway_internal_v1_execution_proto_init() {
 		return
 	}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[7].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[11].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[16].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[17].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[18].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[19].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[21].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[24].OneofWrappers = []any{}
 	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[25].OneofWrappers = []any{}
-	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[29].OneofWrappers = []any{}
-	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[41].OneofWrappers = []any{}
-	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[44].OneofWrappers = []any{}
-	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[48].OneofWrappers = []any{}
-	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[54].OneofWrappers = []any{}
-	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[141].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[26].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[30].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[42].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[45].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[49].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[55].OneofWrappers = []any{}
+	file_maxshot_gateway_internal_v1_execution_proto_msgTypes[142].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_maxshot_gateway_internal_v1_execution_proto_rawDesc), len(file_maxshot_gateway_internal_v1_execution_proto_rawDesc)),
 			NumEnums:      11,
-			NumMessages:   157,
+			NumMessages:   158,
 			NumExtensions: 0,
 			NumServices:   4,
 		},
